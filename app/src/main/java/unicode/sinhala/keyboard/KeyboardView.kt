@@ -407,7 +407,7 @@ class KeyboardView(
                         if (button is KeyboardButton)
                             button.textSize = textSize.toFloat()
 
-            binding.panel.textSize = min(textSize.toFloat(), 14f)
+            binding.panel.textSize = min(textSize.toFloat(), 10f)
             binding.panel.isSingleLine = true
 
             // Calculate padding to ensure icon size scales with text size
