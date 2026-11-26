@@ -630,17 +630,18 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
-                    android:layout_width="28dp"
+                    android:layout_width="34dp"
                     android:layout_height="40dp"
-                    android:layout_gravity="center_vertical">
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="4dp">
                     <unicode.sinhala.keyboard.KeyboardButton
                         android:id="@+id/panel"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:tag=""
                         android:text="@string/keyboard_text_123_40bd001"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:gravity="center"
                         android:singleLine="true"
                         android:maxLines="1"
