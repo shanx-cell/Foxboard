@@ -1169,9 +1169,9 @@ class KeyboardView(
                     refreshQuickEmojiRow()
                 }
             }
-            val params = LayoutParams(size, LayoutParams.MATCH_PARENT)
-            params.marginStart = 2
-            params.marginEnd = 2
+            val params = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
+            params.marginStart = 1
+            params.marginEnd = 1
             row.addView(item, params)
         }
         applyEmojiQuickRowVisibility()

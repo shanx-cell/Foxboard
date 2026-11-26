@@ -220,13 +220,14 @@
     <HorizontalScrollView
         android:id="@+id/emoji_quick_access"
         android:layout_width="match_parent"
-        android:layout_height="26dp"
+        android:layout_height="32dp"
         android:background="?attr/fox_background"
+        android:fillViewport="true"
         android:scrollbars="none"
         android:overScrollMode="never">
         <LinearLayout
             android:id="@+id/emoji_quick_row"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical"
