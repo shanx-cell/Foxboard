@@ -190,8 +190,8 @@ fun SettingsScreen() {
 
         val keySound = rememberBooleanPreference(context, "key_sound_enabled", false)
         SwitchPreference(
-            title = "Key Sound Settings",
-            summary = "Play the system keyboard click sound when keys are pressed",
+            title = "Keypress Sound",
+            summary = "Play the device's system keyboard click sound when keys are pressed",
             checked = keySound.value,
             onCheckedChange = { keySound.value = it }
         )
