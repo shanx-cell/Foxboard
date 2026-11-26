@@ -82,6 +82,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     private var systemAudioManager: AudioManager? = null
     private var keySoundEnabled = false
     private var keySoundVolume = 60
+    private val keySoundCategoryEnabled = mutableMapOf<KeySoundCategory, Boolean>()
 
     private var caps = false
     private var capsLock = false
@@ -172,8 +173,14 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         val preferences = getSharedPreferences("prefs", MODE_PRIVATE)
         activeTextStyle = preferences.getInt("active_text_style", -1)
         activeDecoration = preferences.getInt("active_decoration", -1)
-        keySoundEnabled = preferences.getBoolean("key_sound_enabled", false)
-        keySoundVolume = preferences.getInt("key_sound_volume", 60).coerceIn(0, 100)
+        keySoundEnabled = preferences.getBoolean(KeySoundSettings.MASTER_ENABLED_KEY, false)
+        keySoundVolume = preferences.getInt(KeySoundSettings.VOLUME_KEY, KeySoundSettings.DEFAULT_VOLUME).coerceIn(0, 100)
+        KeySoundCategory.values().forEach { category ->
+            keySoundCategoryEnabled[category] = preferences.getBoolean(
+                category.preferenceKey,
+                KeySoundSettings.CATEGORY_DEFAULT_ENABLED
+            )
+        }
         systemAudioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
         // The emoji catalogue is not needed to render the first keyboard frame.
         // Parse it off the IME main thread so opening the keyboard is not blocked by JSON I/O.
@@ -202,9 +209,15 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     private val emojiStyleListener = SharedPreferences.OnSharedPreferenceChangeListener { preferences, key ->
+        KeySoundCategory.values().firstOrNull { it.preferenceKey == key }?.let { category ->
+            keySoundCategoryEnabled[category] = preferences.getBoolean(
+                key,
+                KeySoundSettings.CATEGORY_DEFAULT_ENABLED
+            )
+        }
         when (key) {
-            "key_sound_enabled" -> keySoundEnabled = preferences.getBoolean(key, false)
-            "key_sound_volume" -> keySoundVolume = preferences.getInt(key, 60).coerceIn(0, 100)
+            KeySoundSettings.MASTER_ENABLED_KEY -> keySoundEnabled = preferences.getBoolean(key, false)
+            KeySoundSettings.VOLUME_KEY -> keySoundVolume = preferences.getInt(key, KeySoundSettings.DEFAULT_VOLUME).coerceIn(0, 100)
             "emoji_style" -> if (::keyboardView.isInitialized) keyboardView.refreshEmojiStyle()
             "emoji_quick_row_enabled" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRowVisibility()
             "clipboard_suggestions_enabled" -> if (::keyboardView.isInitialized) checkAndShowRecentClipboardChip()
@@ -624,7 +637,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun letterOrSymbolClick(tag: String) {
-        playKeypressSound()
+        playKeypressSound(if (keyboardSymbolsActive) KeySoundCategory.SYMBOL else KeySoundCategory.ALPHABET)
         when {
             keyboardLayout == KeyboardLayout.SINGLISH && !keyboardSymbolsActive -> {
                 singlishInput(tag)
@@ -1208,7 +1221,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun emojiClick(tag: String) {
-        playKeypressSound()
+        playKeypressSound(KeySoundCategory.SPECIAL)
         val ic = currentInputConnection
         if (ic != null) {
             try {
@@ -1226,7 +1239,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun numberClick(tag: String) {
-        playKeypressSound()
+        playKeypressSound(KeySoundCategory.NUMBER)
         if (::keyboardView.isInitialized && (keyboardView.isNumpadMode || keyboardSymbolsActive)) {
             numpadInputSinceOpened = true
         }
@@ -1254,17 +1267,17 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
 
-    override fun functionClick(type: Function) {
+    override fun functionClick(type: Function, isRepeat: Boolean) {
         when (type) {
-            Function.ACTION,
+            Function.ACTION -> playKeypressSound(KeySoundCategory.ENTER)
+            Function.BACKSPACE -> if (!isRepeat) playKeypressSound(KeySoundCategory.BACKSPACE)
             Function.SHIFT,
             Function.LANG,
             Function.IME,
             Function.HIDE_KEYBOARD,
-            Function.BACKSPACE,
             Function.PANEL,
             Function.NUMBER_PANEL,
-            Function.ABC -> playKeypressSound()
+            Function.ABC -> playKeypressSound(KeySoundCategory.SPECIAL)
             else -> Unit
         }
         val ic = currentInputConnection
@@ -1668,7 +1681,12 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun specialClick(tag: String) {
-        playKeypressSound()
+        val category = if (tag == " " || tag == "32" || tag == ". ") {
+            KeySoundCategory.SPACEBAR
+        } else {
+            KeySoundCategory.SYMBOL
+        }
+        playKeypressSound(category)
         val commitsSpace = tag == " " || tag == "32" || tag == ". "
         if (keyboardSymbolsActive && tag.isNotEmpty() && tag != " " && tag != "32") {
             numpadInputSinceOpened = true
@@ -2139,13 +2157,13 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                inputClass == InputType.TYPE_CLASS_DATETIME
     }
 
-    /** Uses Android's OEM-delegated standard keyclick without creating per-press audio resources. */
-    private fun playKeypressSound() {
-        if (!keySoundEnabled || keySoundVolume == 0) return
+    /** Uses the system/OEM effect mapped to a key category without per-press audio resource setup. */
+    private fun playKeypressSound(category: KeySoundCategory) {
+        if (!keySoundEnabled || keySoundVolume == 0 || keySoundCategoryEnabled[category] != true) return
         try {
             systemAudioManager?.playSoundEffect(
-                AudioManager.FX_KEYPRESS_STANDARD,
-                keySoundVolume / 100f
+                category.systemEffect,
+                KeySoundSettings.volumeScalar(keySoundVolume)
             )
         } catch (error: Throwable) {
             Log.w("IME", "System key-click sound could not be played", error)

@@ -143,7 +143,7 @@ class KeyboardView(
         fun letterOrSymbolClick(tag: String)
         fun emojiClick(tag: String)
         fun numberClick(tag: String)
-        fun functionClick(type: Function)
+        fun functionClick(type: Function, isRepeat: Boolean = false)
         fun canDeleteText(): Boolean
         fun featureClick(feature: String)
         fun textStyleClick(index: Int?)
@@ -287,7 +287,7 @@ class KeyboardView(
         backspaceRepeaterJob = backspaceScope.launch {
             delay(300L)
             while (isActive) {
-                clickListener.functionClick(Function.BACKSPACE)
+                clickListener.functionClick(Function.BACKSPACE, isRepeat = true)
                 val heldFor = System.currentTimeMillis() - lastBackspaceDownTime
                 delay(
                     when {

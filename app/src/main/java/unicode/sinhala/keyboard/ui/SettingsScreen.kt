@@ -3,7 +3,10 @@ package unicode.sinhala.keyboard.ui
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +31,8 @@ import unicode.sinhala.com.BuildConfig
 import unicode.sinhala.com.R
 import unicode.sinhala.keyboard.DonateActivity
 import unicode.sinhala.keyboard.EmojiData
+import unicode.sinhala.keyboard.KeySoundCategory
+import unicode.sinhala.keyboard.KeySoundSettings
 import unicode.sinhala.keyboard.clipboard.ClipboardHistoryManager
 import ime.suggest.PersonalDictionaryStore
 import unicode.sinhala.keyboard.ui.components.EmojiStylePreference
@@ -37,6 +42,27 @@ import unicode.sinhala.keyboard.ui.components.SliderPreference
 import unicode.sinhala.keyboard.ui.components.SwitchPreference
 import androidx.core.content.edit
 import androidx.core.net.toUri
+
+private fun previewAvailableKeySounds(context: Context, volumePercent: Int) {
+    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+    val volume = KeySoundSettings.volumeScalar(volumePercent)
+    if (volume <= 0f) return
+
+    val effects = intArrayOf(
+        AudioManager.FX_KEYPRESS_STANDARD,
+        AudioManager.FX_KEYPRESS_SPACEBAR,
+        AudioManager.FX_KEYPRESS_DELETE,
+        AudioManager.FX_KEYPRESS_RETURN
+    )
+    val handler = Handler(Looper.getMainLooper())
+    effects.forEachIndexed { index, effect ->
+        handler.postDelayed({
+            try {
+                audioManager.playSoundEffect(effect, volume)
+            } catch (_: Exception) { }
+        }, index * 250L)
+    }
+}
 
 @Composable
 fun SettingsScreen() {
@@ -188,7 +214,7 @@ fun SettingsScreen() {
             onCheckedChange = { vibration.value = it }
         )
 
-        val keySound = rememberBooleanPreference(context, "key_sound_enabled", false)
+        val keySound = rememberBooleanPreference(context, KeySoundSettings.MASTER_ENABLED_KEY, false)
         SwitchPreference(
             title = "Keypress Sound",
             summary = "Play the device's system keyboard click sound when keys are pressed",
@@ -196,7 +222,7 @@ fun SettingsScreen() {
             onCheckedChange = { keySound.value = it }
         )
 
-        val keySoundVolume = rememberIntPreference(context, "key_sound_volume", 60)
+        val keySoundVolume = rememberIntPreference(context, KeySoundSettings.VOLUME_KEY, KeySoundSettings.DEFAULT_VOLUME)
         SliderPreference(
             title = "Keypress Sound Volume",
             value = keySoundVolume.value,
@@ -204,6 +230,26 @@ fun SettingsScreen() {
             range = 0f..100f,
             onValueChange = { keySoundVolume.value = it.coerceIn(0, 100) }
         )
+
+        PreferenceItem(
+            title = "Preview system key sounds",
+            summary = "Hear the available standard, spacebar, backspace, and enter sounds",
+            onClick = { previewAvailableKeySounds(context, keySoundVolume.value) }
+        )
+
+        SettingsCategory(title = "Key Sound Categories")
+        KeySoundCategory.values().forEach { category ->
+            val categoryEnabled = rememberBooleanPreference(
+                context,
+                category.preferenceKey,
+                KeySoundSettings.CATEGORY_DEFAULT_ENABLED
+            )
+            SwitchPreference(
+                title = category.title,
+                checked = categoryEnabled.value,
+                onCheckedChange = { categoryEnabled.value = it }
+            )
+        }
 
         val doubleSpacePeriod = rememberBooleanPreference(context, "double_space_period", true)
         SwitchPreference(
