@@ -129,6 +129,16 @@ class KeyboardButton : AppCompatTextView {
                     repeatRunnable = null
                     return
                 }
+                val secondaryDigit = secondaryAlternateValue?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+                if (alternateValues.isEmpty() && secondaryDigit != null && longPressClickListener != null) {
+                    longPressActionInvoked = true
+                    longPressTriggered = true
+                    pendingTapValue = null
+                    dismissPreview(immediate = true)
+                    dispatchAlternateValue(secondaryDigit)
+                    repeatRunnable = null
+                    return
+                }
                 if (hasAlternates) {
                     longPressMenuShown = showAlternateMenu(value)
                     longPressTriggered = true
