@@ -433,7 +433,7 @@ class KeyboardView(
                         if (button is KeyboardButton)
                             button.textSize = textSize.toFloat()
 
-            binding.panel.textSize = min(textSize.toFloat(), 10f)
+            binding.panel.textSize = min(textSize.toFloat(), 11f)
             binding.panel.isSingleLine = true
 
             // Calculate padding to ensure icon size scales with text size
@@ -598,6 +598,7 @@ class KeyboardView(
             binding.panel.clickListener = { clickListener.functionClick(Function.PANEL) }
             binding.panel.showPreviewBeforeClick = true
             binding.panel.deferClickUntilTouchUp = true
+            binding.panel.previewEnabled = false
             binding.lE.previewEnabled = false
 
             val panelBaseBackground = binding.panel.background

@@ -223,7 +223,11 @@ fun SettingsScreen() {
             onCheckedChange = { vibration.value = it }
         )
 
-        val keySound = rememberBooleanPreference(context, KeySoundSettings.MASTER_ENABLED_KEY, false)
+        val keySound = rememberBooleanPreference(
+            context,
+            KeySoundSettings.MASTER_ENABLED_KEY,
+            KeySoundSettings.MASTER_ENABLED_DEFAULT
+        )
         SwitchPreference(
             title = "Keypress Sound",
             summary = "Play the device's system keyboard click sound when keys are pressed",

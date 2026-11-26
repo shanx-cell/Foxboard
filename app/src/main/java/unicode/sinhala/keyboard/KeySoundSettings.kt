@@ -19,6 +19,7 @@ internal enum class KeySoundCategory(
 
 internal object KeySoundSettings {
     const val MASTER_ENABLED_KEY = "key_sound_enabled"
+    const val MASTER_ENABLED_DEFAULT = true
     const val VOLUME_KEY = "key_sound_volume"
     const val DEFAULT_VOLUME = 60
     const val CATEGORY_DEFAULT_ENABLED = true

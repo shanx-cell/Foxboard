@@ -173,7 +173,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         val preferences = getSharedPreferences("prefs", MODE_PRIVATE)
         activeTextStyle = preferences.getInt("active_text_style", -1)
         activeDecoration = preferences.getInt("active_decoration", -1)
-        keySoundEnabled = preferences.getBoolean(KeySoundSettings.MASTER_ENABLED_KEY, false)
+        keySoundEnabled = preferences.getBoolean(
+            KeySoundSettings.MASTER_ENABLED_KEY,
+            KeySoundSettings.MASTER_ENABLED_DEFAULT
+        )
         keySoundVolume = preferences.getInt(KeySoundSettings.VOLUME_KEY, KeySoundSettings.DEFAULT_VOLUME).coerceIn(0, 100)
         KeySoundCategory.values().forEach { category ->
             keySoundCategoryEnabled[category] = preferences.getBoolean(
@@ -226,7 +229,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             )
         }
         when (key) {
-            KeySoundSettings.MASTER_ENABLED_KEY -> keySoundEnabled = preferences.getBoolean(key, false)
+            KeySoundSettings.MASTER_ENABLED_KEY -> keySoundEnabled = preferences.getBoolean(
+                key,
+                KeySoundSettings.MASTER_ENABLED_DEFAULT
+            )
             KeySoundSettings.VOLUME_KEY -> keySoundVolume = preferences.getInt(key, KeySoundSettings.DEFAULT_VOLUME).coerceIn(0, 100)
             "keyboard_theme" -> if (::keyboardView.isInitialized && activeKeyboardThemeIsDark != Prefs.getDarkTheme(this)) {
                 rebuildKeyboardForTheme(if (::keyboardLayout.isInitialized) keyboardLayout else Prefs.getSelectedLayout(this))

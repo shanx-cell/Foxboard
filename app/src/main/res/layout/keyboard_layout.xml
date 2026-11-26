@@ -631,8 +631,8 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
-                    android:layout_width="38dp"
-                    android:layout_height="42dp"
+                    android:layout_width="42dp"
+                    android:layout_height="44dp"
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="6dp">
                     <unicode.sinhala.keyboard.KeyboardButton
