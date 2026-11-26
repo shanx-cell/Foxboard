@@ -277,7 +277,14 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 item = item,
                 commitText = { text ->
                     try {
-                        connection.commitText(text, 1)
+                        val accepted = connection.commitText(text, 1)
+                        if (!accepted) {
+                            Log.w("IME", "Editor returned false while pasting a selected Clipboard history item")
+                        }
+                        // Selecting a history row is an explicit paste action. Some editors
+                        // return false despite processing the commit, so consume the selected
+                        // item when the call completes without throwing.
+                        true
                     } catch (error: Throwable) {
                         Log.e("IME", "Clipboard paste failed", error)
                         false
