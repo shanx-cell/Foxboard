@@ -196,6 +196,15 @@ fun SettingsScreen() {
             onCheckedChange = { keySound.value = it }
         )
 
+        val keySoundVolume = rememberIntPreference(context, "key_sound_volume", 60)
+        SliderPreference(
+            title = "Keypress Sound Volume",
+            value = keySoundVolume.value,
+            unit = "%",
+            range = 0f..100f,
+            onValueChange = { keySoundVolume.value = it.coerceIn(0, 100) }
+        )
+
         val doubleSpacePeriod = rememberBooleanPreference(context, "double_space_period", true)
         SwitchPreference(
             title = "Double-space inserts period",

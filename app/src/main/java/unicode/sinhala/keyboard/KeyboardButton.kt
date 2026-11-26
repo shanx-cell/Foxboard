@@ -83,7 +83,7 @@ class KeyboardButton : AppCompatTextView {
 
     var clickListener: (tag: String) -> Unit = { }
     var repeatsWhileHeld: Boolean = false
-    var showPreviewBeforeClick: Boolean = false
+    var showPreviewBeforeClick: Boolean = true
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
     private var pendingTapValue: String? = null
@@ -440,8 +440,8 @@ class KeyboardButton : AppCompatTextView {
         val container = previewContainer ?: FrameLayout(context).also { previewContainer = it }
         val preview = previewView ?: AppCompatTextView(context).apply {
             gravity = CENTER
-            textSize = 30f
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            textSize = 34f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
         }.also { previewView = it }
         if (preview.parent !== container) {
@@ -455,11 +455,12 @@ class KeyboardButton : AppCompatTextView {
             cornerRadius = 14 * density
         }.also { container.background = it }
         bubble.setColor(resolvePressedKeyColor())
-        preview.setTextColor(currentTextColor)
+        preview.setTextColor(Color.WHITE)
         preview.text = value
         preview.alpha = 1f
         preview.scaleX = 1f
         preview.scaleY = 1f
+        container.alpha = 1f
         alternateOptionViews = emptyList()
         secondaryAlternateView = null
         selectedAlternateOption = null
@@ -502,7 +503,7 @@ class KeyboardButton : AppCompatTextView {
             return
         }
 
-        container.alpha = 0f
+        container.alpha = 1f
         container.scaleX = PREVIEW_START_SCALE
         container.scaleY = PREVIEW_START_SCALE
         container.translationY = PREVIEW_START_TRANSLATION_DP * density
@@ -744,10 +745,10 @@ class KeyboardButton : AppCompatTextView {
         var activePreviewOwner: KeyboardButton? = null
         var lastPreviewShowAt = 0L
         const val PREVIEW_FALLBACK_COLOR = -13355718 // Existing #34353A preview color.
-        const val PREVIEW_START_SCALE = 0.91f
+        const val PREVIEW_START_SCALE = 0.97f
         const val PREVIEW_EXIT_SCALE = 0.94f
-        const val PREVIEW_START_TRANSLATION_DP = 4f
-        const val PREVIEW_ENTER_DURATION_MS = 135L
+        const val PREVIEW_START_TRANSLATION_DP = 1.5f
+        const val PREVIEW_ENTER_DURATION_MS = 55L
         const val PREVIEW_REENTRY_DURATION_MS = 85L
         const val PREVIEW_EXIT_DURATION_MS = 75L
         const val PREVIEW_CONTINUOUS_TYPING_MS = 180L

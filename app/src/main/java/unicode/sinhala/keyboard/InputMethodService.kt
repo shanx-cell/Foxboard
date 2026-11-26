@@ -81,6 +81,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     private var activeKeyboardThemeIsDark: Boolean? = null
     private var systemAudioManager: AudioManager? = null
     private var keySoundEnabled = false
+    private var keySoundVolume = 60
 
     private var caps = false
     private var capsLock = false
@@ -172,6 +173,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         activeTextStyle = preferences.getInt("active_text_style", -1)
         activeDecoration = preferences.getInt("active_decoration", -1)
         keySoundEnabled = preferences.getBoolean("key_sound_enabled", false)
+        keySoundVolume = preferences.getInt("key_sound_volume", 60).coerceIn(0, 100)
         systemAudioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
         // The emoji catalogue is not needed to render the first keyboard frame.
         // Parse it off the IME main thread so opening the keyboard is not blocked by JSON I/O.
@@ -202,6 +204,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     private val emojiStyleListener = SharedPreferences.OnSharedPreferenceChangeListener { preferences, key ->
         when (key) {
             "key_sound_enabled" -> keySoundEnabled = preferences.getBoolean(key, false)
+            "key_sound_volume" -> keySoundVolume = preferences.getInt(key, 60).coerceIn(0, 100)
             "emoji_style" -> if (::keyboardView.isInitialized) keyboardView.refreshEmojiStyle()
             "emoji_quick_row_enabled" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRowVisibility()
             "clipboard_suggestions_enabled" -> if (::keyboardView.isInitialized) checkAndShowRecentClipboardChip()
@@ -2138,9 +2141,12 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
     /** Uses Android's OEM-delegated standard keyclick without creating per-press audio resources. */
     private fun playKeypressSound() {
-        if (!keySoundEnabled) return
+        if (!keySoundEnabled || keySoundVolume == 0) return
         try {
-            systemAudioManager?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
+            systemAudioManager?.playSoundEffect(
+                AudioManager.FX_KEYPRESS_STANDARD,
+                keySoundVolume / 100f
+            )
         } catch (error: Throwable) {
             Log.w("IME", "System key-click sound could not be played", error)
         }
