@@ -60,6 +60,9 @@ class KeyboardView(
 ) : LinearLayout(context) {
 
     private var numberRowView: View? = null
+    private var numberRowConfiguredEnabled: Boolean? = null
+    private var numberRowConfiguredHeight: Int? = null
+    private var numberRowConfiguredTextSize: Int? = null
 
     fun refreshNumberRow() = setupNumberRow()
 
@@ -67,6 +70,11 @@ class KeyboardView(
         val numberClickHandler = clickListener
         val enabled = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getBoolean("number_row_enabled", false)
+        if (numberRowView != null &&
+            numberRowConfiguredEnabled == enabled &&
+            numberRowConfiguredHeight == rowHeight &&
+            numberRowConfiguredTextSize == textSize
+        ) return
         val keyboardRows = binding.keyboardRows
         val frame = keyboardRows.parent as? FrameLayout ?: return
         numberRowView?.let(frame::removeView)
@@ -114,6 +122,9 @@ class KeyboardView(
         val rowParams = keyboardRows.layoutParams as FrameLayout.LayoutParams
         rowParams.topMargin = if (enabled) keyHeight else 0
         keyboardRows.layoutParams = rowParams
+        numberRowConfiguredEnabled = enabled
+        numberRowConfiguredHeight = rowHeight
+        numberRowConfiguredTextSize = textSize
     }
 
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {

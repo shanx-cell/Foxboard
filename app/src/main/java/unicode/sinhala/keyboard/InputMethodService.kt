@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import unicode.sinhala.com.R
 import unicode.sinhala.keyboard.Maps.keyLabelsLettersEnglish
 import unicode.sinhala.keyboard.Maps.keyLabelsLettersEnglishShifted
@@ -167,7 +168,11 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
         activeTextStyle = getSharedPreferences("prefs", MODE_PRIVATE).getInt("active_text_style", -1)
         activeDecoration = getSharedPreferences("prefs", MODE_PRIVATE).getInt("active_decoration", -1)
-        EmojiData.loadRecentEmojis(this)
+        // The emoji catalogue is not needed to render the first keyboard frame.
+        // Parse it off the IME main thread so opening the keyboard is not blocked by JSON I/O.
+        serviceScope.launch(Dispatchers.IO) {
+            EmojiData.ensureLoaded(applicationContext)
+        }
         getSharedPreferences("prefs", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(emojiStyleListener)
         registerClipboardListener()
     }
@@ -230,18 +235,25 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         }
     }
 
+    private var clipboardChipRequestId = 0L
     private fun checkAndShowRecentClipboardChip() {
-        if (!getSharedPreferences("prefs", MODE_PRIVATE)
+        val requestId = ++clipboardChipRequestId
+        serviceScope.launch(Dispatchers.IO) {
+            val enabled = getSharedPreferences("prefs", MODE_PRIVATE)
                 .getBoolean("clipboard_suggestions_enabled", true)
-        ) {
-            topBarController?.hideClipboardSuggestion()
-            return
-        }
-        val recent = ClipboardHistoryManager.getLatestClipIfRecent(this, 60_000L)
-        if (recent != null) {
-            showClipboardChip(recent)
-        } else {
-            topBarController?.showNormal()
+            val recent = if (enabled) {
+                ClipboardHistoryManager.getLatestClipIfRecent(this@InputMethodService, 60_000L)
+            } else null
+            withContext(Dispatchers.Main.immediate) {
+                if (requestId != clipboardChipRequestId) return@withContext
+                if (!enabled) {
+                    topBarController?.hideClipboardSuggestion()
+                } else if (recent != null) {
+                    showClipboardChip(recent)
+                } else {
+                    topBarController?.showNormal()
+                }
+            }
         }
     }
 
@@ -442,21 +454,20 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             userInvokedInputMethodPicker = false
             Log.d("IME", "Skipping automatic keyboard layout change after input method picker")
         } else {
-            setKeyboardLayout(desired)
+            setKeyboardLayout(desired, refreshKeyboard = false)
         }
 
 
         try {
             if (::keyboardView.isInitialized) {
-                keyboardView.refreshNumberRow()
                 keyboardView.updateDimensions(
                     Prefs.getRowHeight(this),
                     Prefs.getTextSize(this)
                 )
+                keyboardView.refreshNumberRow()
                 keyboardView.refreshEmojiStyle()
             }
             updateKeyboard()
-            updateActionIcon(info)
         } catch (t: Throwable) {
             Log.e("IME", "updateKeyboard failed in onStartInputView", t)
         }
@@ -1930,7 +1941,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         }
     }
 
-    private fun setKeyboardLayout(layout: KeyboardLayout) {
+    private fun setKeyboardLayout(layout: KeyboardLayout, refreshKeyboard: Boolean = true) {
         resetSinglishCompositionState()
         keyboardLayout = layout
 
@@ -1945,14 +1956,14 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
              KeyboardLayout.ENGLISH -> {
                  keyboardView.setLangIndicator("EN")
                  keyboardView.setLangIndicatorIcon(R.drawable.ic_lang_en)
-                 updateKeyboard()
+                 if (refreshKeyboard) updateKeyboard()
              }
              KeyboardLayout.WIJESEKARA -> {
                  keyboardView.setLangIndicator("SI")
                  keyboardView.setLangIndicatorIcon(R.drawable.ic_lang_si)
 
 
-                 updateKeyboard()
+                 if (refreshKeyboard) updateKeyboard()
 
 
              }
@@ -1965,12 +1976,13 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 }
                 keyboardView.setLangIndicator("SI")
                  keyboardView.setLangIndicatorIcon(R.drawable.ic_lang_si)
-                 updateKeyboard()
+                 if (refreshKeyboard) updateKeyboard()
              }
          }
      }
 
     private fun updateKeyboard() {
+        if (!::keyboardView.isInitialized) return
 
         if (keyboardSymbolsActive) {
             try {

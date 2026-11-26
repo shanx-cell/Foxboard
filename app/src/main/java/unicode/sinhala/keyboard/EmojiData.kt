@@ -27,12 +27,14 @@ object EmojiData {
     private const val PREF_KEY_SKIN_TONE = "emoji_skin_tone"
     private const val PREF_KEY_STYLE = "emoji_style"
 
+    @Volatile
     private var loaded = false
     private var allEntries: List<EmojiEntry> = emptyList()
 
     val categories = mutableListOf("Recent", "Smileys", "People", "Animals", "Food", "Travel", "Activities", "Objects", "Symbols", "Flags")
     val emojis = mutableMapOf<String, List<String>>()
 
+    @Synchronized
     fun ensureLoaded(context: Context) {
         if (loaded) return
         val json = context.assets.open("emoji/emoji_data.json").bufferedReader().use { it.readText() }
