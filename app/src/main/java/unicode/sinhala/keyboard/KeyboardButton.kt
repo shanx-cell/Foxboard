@@ -272,8 +272,8 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     pendingTapValue = tagString.takeIf { hasLongPressAlternates() || longPressAction != null }
-                    showPreview(tagString)
                     if (pendingTapValue == null && !gestureTapDeferred) clickListener.invoke(tagString)
+                    showPreview(tagString)
                     startRepeating(tagString)
                     true
                 }
@@ -433,7 +433,7 @@ class KeyboardButton : AppCompatTextView {
         lastPreviewShowAt = now
 
         val density = resources.displayMetrics.density
-        val popupWidth = maxOf(width, (44 * density).toInt())
+        val popupWidth = (KEY_PREVIEW_WIDTH_DP * density).toInt()
         val popupHeight = (88 * density).toInt()
         val container = previewContainer ?: FrameLayout(context).also { previewContainer = it }
         val preview = previewView ?: AppCompatTextView(context).apply {
@@ -751,6 +751,7 @@ class KeyboardButton : AppCompatTextView {
         const val PREVIEW_CONTINUOUS_TYPING_MS = 180L
         const val PREVIEW_ENTER_OVERSHOOT = 0.65f
         const val PREVIEW_REENTRY_OVERSHOOT = 0.35f
+        const val KEY_PREVIEW_WIDTH_DP = 56f
         const val KEY_REPEAT_START_DELAY_MS = 400L
         const val KEY_REPEAT_INTERVAL_MS = 90L
     }
