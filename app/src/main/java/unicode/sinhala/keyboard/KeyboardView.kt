@@ -63,10 +63,17 @@ class KeyboardView(
     private var numberRowConfiguredEnabled: Boolean? = null
     private var numberRowConfiguredHeight: Int? = null
     private var numberRowConfiguredTextSize: Int? = null
+    private var keyboardThemeContext: Context? = null
+
+    private val primaryTextColor: Int
+        get() = if (darkTheme) Color.WHITE else Color.rgb(32, 33, 36)
+    private val secondaryTextColor: Int
+        get() = if (darkTheme) Color.LTGRAY else Color.rgb(95, 99, 104)
 
     fun refreshNumberRow() = setupNumberRow()
 
     private fun setupNumberRow() {
+        val themedContext = keyboardThemeContext ?: context
         val numberClickHandler = clickListener
         val enabled = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getBoolean("number_row_enabled", false)
@@ -88,13 +95,13 @@ class KeyboardView(
         val density = resources.displayMetrics.density
         val keyHeight = rowHeight
         for (digit in 1..9) {
-            val key = KeyboardButton(context).apply {
+            val key = KeyboardButton(themedContext).apply {
                 text = digit.toString()
                 tag = digit.toString()
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(primaryTextColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
-                background = AppCompatResources.getDrawable(context, R.drawable.key_background_normal)
+                background = AppCompatResources.getDrawable(themedContext, R.drawable.key_background_normal)
                 clickListener = { numberClickHandler.numberClick(it) }
                 layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
                     setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
@@ -102,13 +109,13 @@ class KeyboardView(
             }
             numberRow.addView(key)
         }
-        val zero = KeyboardButton(context).apply {
+        val zero = KeyboardButton(themedContext).apply {
             text = "0"
             tag = "0"
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(primaryTextColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
-            background = AppCompatResources.getDrawable(context, R.drawable.key_background_normal)
+            background = AppCompatResources.getDrawable(themedContext, R.drawable.key_background_normal)
             clickListener = { numberClickHandler.numberClick(it) }
             layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
                 setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
@@ -387,6 +394,7 @@ class KeyboardView(
         }
 
         val contextThemeWrapper = ContextThemeWrapper(context, style)
+        keyboardThemeContext = contextThemeWrapper
 
         try {
             binding =
@@ -740,7 +748,7 @@ class KeyboardView(
                 categoryView.text = emojiIcon
                 categoryView.textSize = (textSize * 0.8f).coerceIn(18f, 26f)
                 categoryView.gravity = Gravity.CENTER
-                categoryView.setTextColor(if (darkTheme) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+                categoryView.setTextColor(primaryTextColor)
                 val categorySize = (32f * resources.displayMetrics.density).toInt()
                 val lp = LayoutParams(categorySize, categorySize)
                 val horizontalGap = (6f * resources.displayMetrics.density).toInt()
@@ -876,14 +884,14 @@ class KeyboardView(
                 text = preset.preview
                 textSize = 19f
                 gravity = Gravity.CENTER
-                setTextColor(Color.LTGRAY)
+                setTextColor(secondaryTextColor)
                 contentDescription = "${preset.label} text style, unlocked"
                 isClickable = true
                 isFocusable = true
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 36f * density
-                    setColor(Color.rgb(26, 26, 26))
+                    setColor(if (darkTheme) Color.rgb(26, 26, 26) else Color.WHITE)
                 }
                 setOnClickListener {
                     clickListener.textStyleClick(index)
@@ -958,7 +966,10 @@ class KeyboardView(
             }
             val icon: View = if (shortcut.title == "Contact Us") {
                 FrameLayout(context).apply {
-                    setBackgroundResource(R.drawable.bg_contact_us_circle)
+                    background = AppCompatResources.getDrawable(
+                        keyboardThemeContext ?: context,
+                        R.drawable.bg_contact_us_circle
+                    )
                     addView(
                         ImageView(context).apply {
                             setImageResource(R.drawable.ic_contact_us_bubble)
@@ -976,7 +987,7 @@ class KeyboardView(
                     text = shortcut.icon
                     textSize = if (shortcut.icon == "AI" || shortcut.icon == "Aa") 23f else 28f
                     gravity = Gravity.CENTER
-                    setTextColor(Color.WHITE)
+                    setTextColor(primaryTextColor)
                 }
             }
             val label = TextView(context).apply {
@@ -984,7 +995,7 @@ class KeyboardView(
                 textSize = 9.5f
                 gravity = Gravity.CENTER
                 maxLines = 2
-                setTextColor(Color.LTGRAY)
+                setTextColor(secondaryTextColor)
             }
             if (shortcut.title == "Contact Us") {
                 tile.addView(
@@ -1022,7 +1033,7 @@ class KeyboardView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(12).toFloat()
-                    setColor(Color.rgb(30, 30, 30))
+                    setColor(if (darkTheme) Color.rgb(30, 30, 30) else Color.WHITE)
                 }
                 contentDescription = if (preset.locked) "${preset.label}, locked" else preset.label
                 setOnClickListener {
@@ -1036,7 +1047,7 @@ class KeyboardView(
             tile.addView(TextView(context).apply {
                 text = preset.preview
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(primaryTextColor)
                 textSize = 15f
                 maxLines = 2
                 setPadding(dp(5), 0, dp(5), 0)
@@ -1046,7 +1057,7 @@ class KeyboardView(
                     text = "🔒"
                     gravity = Gravity.CENTER
                     textSize = 12f
-                    setTextColor(Color.WHITE)
+                    setTextColor(primaryTextColor)
                 }, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.END or Gravity.BOTTOM))
             }
             val params = GridLayout.LayoutParams(
@@ -1145,7 +1156,7 @@ class KeyboardView(
                 text = emoji
                 textSize = (textSize * 1.05f).coerceIn(26f, 34f)
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(primaryTextColor)
                 minWidth = size
                 minHeight = size
                 setPadding(6, 0, 6, 0)
@@ -1463,7 +1474,10 @@ class KeyboardView(
         )
         buttons.forEach { button ->
             button.textSize = textSize.toFloat()
-            button.background = AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+            button.background = AppCompatResources.getDrawable(
+                keyboardThemeContext ?: context,
+                R.drawable.bg_calculator_key
+            )
             button.clickListener = { value -> onCalculatorInput(value) }
         }
         listOf(
@@ -1475,9 +1489,9 @@ class KeyboardView(
         binding.calculatorView.calculatorEquals.typeface =
             Typeface.create("sans-serif-black", Typeface.NORMAL)
         binding.calculatorView.calculatorClear.background =
-            AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+            AppCompatResources.getDrawable(keyboardThemeContext ?: context, R.drawable.bg_calculator_key)
         binding.calculatorView.calculatorBackspace.background =
-            AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+            AppCompatResources.getDrawable(keyboardThemeContext ?: context, R.drawable.bg_calculator_key)
         binding.calculatorView.calculatorClear.setOnClickListener {
             calculatorExpression = ""
             updateCalculatorDisplay()

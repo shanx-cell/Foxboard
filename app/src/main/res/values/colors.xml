@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="keyboard_background">#000000</color>
+    <color name="keyboard_light_background">#E8EAED</color>
     <color name="keyboard_key">#242426</color>
+    <color name="keyboard_light_key">#FFFFFF</color>
     <color name="keyboard_key_pressed">#3D3D3D</color>
+    <color name="keyboard_light_key_pressed">#D4D9DF</color>
     <color name="keyboard_space_enter">#494949</color>
+    <color name="keyboard_light_action">#C5CDD5</color>
     <color name="keyboard_toolbar">#303033</color>
+    <color name="keyboard_light_toolbar">#DDE1E6</color>
     <color name="keyboard_toolbar_light">#858585</color>
+    <color name="keyboard_light_toolbar_light">#C8CDD3</color>
     <color name="keyboard_primary_text">#FFFFFF</color>
+    <color name="keyboard_light_primary_text">#202124</color>
     <color name="keyboard_secondary_text">#C8C8CE</color>
+    <color name="keyboard_light_secondary_text">#5F6368</color>
     <color name="keyboard_number_label">#B8B8BE</color>
     <color name="suggestion_divider">#55B8B8BE</color>
     <color name="m3_bg_dark">@color/keyboard_background</color>

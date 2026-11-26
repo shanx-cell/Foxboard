@@ -24,8 +24,8 @@ class Prefs(context: Context) {
         set(value) = prefs.edit {putBoolean("automatic_theme", value)}
 
     var darkTheme: Boolean
-        get() = prefs.getBoolean("dark_theme", true)
-        set(value) = prefs.edit {putBoolean("dark_theme", value)}
+        get() = prefs.getString("keyboard_theme", "dark") != "light"
+        set(value) = prefs.edit { putString("keyboard_theme", if (value) "dark" else "light") }
 
     var keyBorders: Boolean
         get() = prefs.getBoolean("key_borders", true)

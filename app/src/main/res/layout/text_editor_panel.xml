@@ -13,7 +13,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="#101010"
+        android:background="?attr/editorSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -24,7 +24,7 @@
             android:contentDescription="@string/a11y_close_text_editor_870125"
             android:gravity="center"
             android:text="@string/ui_leftwards_arrow_69e969"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="34sp" />
 
         <TextView
@@ -32,7 +32,7 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:text="@string/ui_text_editor_4d9abd"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -47,7 +47,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.72"
-            android:background="#000000"
+            android:background="?attr/editorBlackSurface"
             android:orientation="vertical">
 
             <TextView
@@ -58,7 +58,7 @@
                 android:contentDescription="@string/a11y_move_cursor_up_1b92ff"
                 android:gravity="center"
                 android:text="@string/ui_up_arrowhead_2cde99"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="30sp" />
 
             <LinearLayout
@@ -76,7 +76,7 @@
                     android:contentDescription="@string/a11y_move_cursor_left_687736"
                     android:gravity="center"
                     android:text="@string/ui_single_left_pointing_angle_quotation_m_a20ff7"
-                    android:textColor="#FFFFFF"
+                    android:textColor="?attr/foreground"
                     android:textSize="34sp" />
 
                 <TextView
@@ -87,7 +87,7 @@
                     android:gravity="center"
                     android:minWidth="112dp"
                     android:text="@string/ui_select_4489b4"
-                    android:textColor="#FFFFFF"
+                    android:textColor="?attr/foreground"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -99,7 +99,7 @@
                     android:contentDescription="@string/a11y_move_cursor_right_129b5b"
                     android:gravity="center"
                     android:text="@string/ui_single_right_pointing_angle_quotation_6ac943"
-                    android:textColor="#FFFFFF"
+                    android:textColor="?attr/foreground"
                     android:textSize="34sp" />
             </LinearLayout>
 
@@ -111,7 +111,7 @@
                 android:contentDescription="@string/a11y_move_cursor_down_946913"
                 android:gravity="center"
                 android:text="@string/ui_down_arrowhead_7b0be7"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="30sp" />
         </LinearLayout>
 
@@ -119,7 +119,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.28"
-            android:background="#1B1B1B"
+            android:background="?attr/editorControlSurface"
             android:orientation="vertical">
 
             <TextView
@@ -130,7 +130,7 @@
                 android:contentDescription="@string/a11y_cut_selected_text_e4b062"
                 android:gravity="center"
                 android:text="@string/ui_cut_eb17b3"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -142,7 +142,7 @@
                 android:contentDescription="@string/a11y_copy_selected_text_63972d"
                 android:gravity="center"
                 android:text="@string/ui_copy_30f541"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -154,7 +154,7 @@
                 android:contentDescription="@string/a11y_paste_text_9493dd"
                 android:gravity="center"
                 android:text="@string/ui_paste_7ab07a"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -166,7 +166,7 @@
                 android:contentDescription="@string/a11y_select_all_text_48b454"
                 android:gravity="center"
                 android:text="@string/ui_select_all_162fdd"
-                android:textColor="#FFFFFF"
+                android:textColor="?attr/foreground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -175,7 +175,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="#1B1B1B"
+        android:background="?attr/editorControlSurface"
         android:orientation="horizontal">
 
         <TextView
@@ -186,7 +186,7 @@
             android:contentDescription="@string/a11y_move_to_start_of_line_c90b0e"
             android:gravity="center"
             android:text="@string/ui_black_left_pointing_small_triangle_ver_6ddb24"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -198,7 +198,7 @@
             android:contentDescription="@string/a11y_move_to_end_of_line_59f94d"
             android:gravity="center"
             android:text="@string/ui_vertical_line_black_right_pointing_sma_6e2bee"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -210,7 +210,7 @@
             android:contentDescription="@string/a11y_delete_before_cursor_25a803"
             android:gravity="center"
             android:text="@string/ui_erase_to_the_left_6f961e"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="28sp"
             android:textStyle="bold" />
     </LinearLayout>

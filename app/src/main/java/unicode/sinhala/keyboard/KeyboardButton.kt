@@ -449,7 +449,10 @@ class KeyboardButton : AppCompatTextView {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         secondaryLabel?.let {
-            secondaryLabelPaint.color = ContextCompat.getColor(context, R.color.keyboard_number_label)
+            secondaryLabelPaint.color = resolveThemeColor(
+                R.attr.numberLabel,
+                ContextCompat.getColor(context, R.color.keyboard_number_label)
+            )
             secondaryLabelPaint.alpha = 255
             secondaryLabelPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             secondaryLabelPaint.textSize = textSize * secondaryLabelSizeScale
@@ -493,7 +496,7 @@ class KeyboardButton : AppCompatTextView {
             cornerRadius = 14 * density
         }.also { container.background = it }
         bubble.setColor(resolvePressedKeyColor())
-        preview.setTextColor(Color.WHITE)
+        preview.setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
         preview.text = value
         preview.textSize = PREVIEW_TEXT_SIZE_SP
         val availableTextWidth = (KEY_PREVIEW_WIDTH_DP - PREVIEW_HORIZONTAL_PADDING_DP) * density
@@ -643,7 +646,7 @@ class KeyboardButton : AppCompatTextView {
                 AppCompatTextView(context).apply {
                     text = alternate
                     gravity = CENTER
-                    setTextColor(Color.WHITE)
+                    setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
                     textSize = 23f
                     typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                     background = GradientDrawable().apply {
@@ -665,7 +668,7 @@ class KeyboardButton : AppCompatTextView {
             val option = AppCompatTextView(context).apply {
                 text = secondary
                 gravity = CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
                 textSize = if (secondary.codePointCount(0, secondary.length) > 1) 16f else 20f
                 typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                 background = GradientDrawable().apply {
@@ -745,9 +748,15 @@ class KeyboardButton : AppCompatTextView {
 
     private fun updateOptionHighlight(option: AppCompatTextView, selected: Boolean) {
         (option.background as? GradientDrawable)?.setColor(
-            if (selected) Color.argb(72, 255, 255, 255) else Color.TRANSPARENT
+            if (selected) {
+                if (resolveThemeColor(R.attr.foreground, Color.WHITE) == Color.WHITE) {
+                    Color.argb(72, 255, 255, 255)
+                } else {
+                    Color.argb(42, 0, 0, 0)
+                }
+            } else Color.TRANSPARENT
         )
-        option.setTextColor(Color.WHITE)
+        option.setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
         option.animate().cancel()
         option.animate()
             .scaleX(if (selected) 1.08f else 1f)
@@ -761,7 +770,7 @@ class KeyboardButton : AppCompatTextView {
     }
 
     private fun resolvePressedKeyColor(): Int {
-        val keyBackground = background ?: return PREVIEW_FALLBACK_COLOR
+        val keyBackground = background ?: return resolveThemeColor(R.attr.keyFunction, PREVIEW_FALLBACK_COLOR)
         cachedPreviewPressedColor?.takeIf { cachedPreviewColorBackground === keyBackground }?.let { return it }
 
         val renderWidth = width.coerceAtLeast(1)
@@ -775,7 +784,8 @@ class KeyboardButton : AppCompatTextView {
             keyBackground.setBounds(0, 0, renderWidth, renderHeight)
             canvas.translate(-renderWidth / 2f, -renderHeight / 2f)
             keyBackground.draw(canvas)
-            pixel.getPixel(0, 0).takeIf { Color.alpha(it) > 0 } ?: PREVIEW_FALLBACK_COLOR
+            pixel.getPixel(0, 0).takeIf { Color.alpha(it) > 0 }
+                ?: resolveThemeColor(R.attr.keyFunction, PREVIEW_FALLBACK_COLOR)
         } finally {
             keyBackground.bounds = oldBounds
             keyBackground.state = oldState
@@ -784,6 +794,11 @@ class KeyboardButton : AppCompatTextView {
         cachedPreviewColorBackground = keyBackground
         cachedPreviewPressedColor = color
         return color
+    }
+
+    private fun resolveThemeColor(attribute: Int, fallback: Int): Int {
+        val value = TypedValue()
+        return if (context.theme.resolveAttribute(attribute, value, true)) value.data else fallback
     }
 
     private companion object {

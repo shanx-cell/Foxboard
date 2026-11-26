@@ -23,6 +23,25 @@
     <!-- Special key colors used by key_background_special.xml -->
     <attr name="keySpecial" format="color" />
     <attr name="keySpecialPressed" format="color" />
+    <attr name="toolbarSurface" format="color" />
+    <attr name="toolbarSurfacePressed" format="color" />
+    <attr name="toolbarLightSurface" format="color" />
+    <attr name="toolbarLightSurfacePressed" format="color" />
+    <attr name="toolbarIconDetail" format="color" />
+    <attr name="flashboardSurface" format="color" />
+    <attr name="flashboardOutline" format="color" />
+    <attr name="panelSurface" format="color" />
+    <attr name="emojiSurface" format="color" />
+    <attr name="editorSurface" format="color" />
+    <attr name="editorBlackSurface" format="color" />
+    <attr name="editorControlSurface" format="color" />
+    <attr name="decorationSurface" format="color" />
+    <attr name="suggestionDivider" format="color" />
+    <attr name="calculatorPressed" format="color" />
+    <attr name="contactSurface" format="color" />
+    <attr name="contactBorder" format="color" />
+    <attr name="featureLabel" format="color" />
+    <attr name="numberLabel" format="color" />
 
     <!-- Attribute used by KeyboardButton view -->
     <attr name="isSpecial" format="boolean" />

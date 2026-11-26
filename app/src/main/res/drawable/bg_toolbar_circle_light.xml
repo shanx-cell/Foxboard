@@ -2,12 +2,12 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="#A0A0A0" />
+            <solid android:color="?attr/toolbarLightSurfacePressed" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/keyboard_toolbar_light" />
+            <solid android:color="?attr/toolbarLightSurface" />
         </shape>
     </item>
 </selector>

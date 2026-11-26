@@ -101,6 +101,15 @@ fun SettingsScreen() {
 
         val prefs = remember { context.getSharedPreferences("prefs", Context.MODE_PRIVATE) }
         var keyboardTheme by remember { mutableStateOf(prefs.getString("keyboard_theme", "dark") ?: "dark") }
+        DisposableEffect(prefs) {
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
+                if (key == "keyboard_theme") {
+                    keyboardTheme = sharedPreferences.getString(key, "dark") ?: "dark"
+                }
+            }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
         var showThemePicker by remember { mutableStateOf(false) }
         PreferenceItem(
             title = "Keyboard Themes",

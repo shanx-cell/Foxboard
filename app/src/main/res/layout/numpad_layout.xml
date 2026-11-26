@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/keyboard_background"
+    android:background="?attr/fox_background"
     android:paddingBottom="2dp"
     tools:ignore="NestedWeights">
 
@@ -164,7 +164,7 @@
                 android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
                 android:gravity="center"
                 android:text="@string/ui_abc_dacf5c"
-                android:textColor="@color/toolbar_icon"
+                android:textColor="?attr/foreground"
                 android:textSize="11sp"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"

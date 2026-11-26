@@ -228,6 +228,9 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         when (key) {
             KeySoundSettings.MASTER_ENABLED_KEY -> keySoundEnabled = preferences.getBoolean(key, false)
             KeySoundSettings.VOLUME_KEY -> keySoundVolume = preferences.getInt(key, KeySoundSettings.DEFAULT_VOLUME).coerceIn(0, 100)
+            "keyboard_theme" -> if (::keyboardView.isInitialized && activeKeyboardThemeIsDark != Prefs.getDarkTheme(this)) {
+                rebuildKeyboardForTheme(if (::keyboardLayout.isInitialized) keyboardLayout else Prefs.getSelectedLayout(this))
+            }
             "emoji_style" -> if (::keyboardView.isInitialized) keyboardView.refreshEmojiStyle()
             "emoji_quick_row_enabled" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRowVisibility()
             "clipboard_suggestions_enabled" -> if (::keyboardView.isInitialized) checkAndShowRecentClipboardChip()

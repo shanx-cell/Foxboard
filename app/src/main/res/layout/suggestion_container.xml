@@ -41,7 +41,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="24dp"
-        android:background="@color/suggestion_divider"
+        android:background="?attr/suggestionDivider"
         android:visibility="gone" />
 
     <TextView
@@ -62,7 +62,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="24dp"
-        android:background="@color/suggestion_divider"
+        android:background="?attr/suggestionDivider"
         android:visibility="gone" />
 
     <TextView
