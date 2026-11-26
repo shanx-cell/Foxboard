@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Night" parent="unicodesinhala">
+        <item name="fox_background">@color/keyboard_background</item>
+        <item name="accent">@color/keyboard_space_enter</item>
+        <item name="foreground">@color/keyboard_primary_text</item>
+        <item name="foreground_2">@color/keyboard_secondary_text</item>
+        <item name="isLight">false</item>
+        <item name="border">@color/keyboard_background</item>
+        <item name="keyNormal">@color/keyboard_key</item>
+        <item name="keyFunction">@color/keyboard_key</item>
+        <item name="keyAction">@color/keyboard_space_enter</item>
+        <item name="keyNormalPressed">@color/keyboard_key_pressed</item>
+        <item name="keyFunctionPressed">@color/keyboard_key_pressed</item>
+        <item name="keyActionPressed">@color/m3_accent_pressed</item>
+        <item name="keyShadowColor">#20000000</item>
+        <item name="keySpecial">@color/keyboard_key</item>
+        <item name="keySpecialPressed">@color/keyboard_key_pressed</item>
+        <item name="colorPrimary">@color/keyboard_space_enter</item>
+        <item name="colorOnPrimary">@color/keyboard_primary_text</item>
+        <item name="colorSecondary">@color/keyboard_toolbar</item>
+        <item name="colorOnSecondary">@color/keyboard_primary_text</item>
+        <item name="colorSurface">@color/keyboard_background</item>
+        <item name="colorOnSurface">@color/keyboard_primary_text</item>
+        <item name="colorOnSurfaceVariant">@color/keyboard_secondary_text</item>
+        <item name="colorControlActivated">@color/keyboard_space_enter</item>
+        <item name="android:colorAccent">@color/keyboard_space_enter</item>
+    </style>
+
+    <style name="NightNoBorder" parent="Night">
+        <item name="border">@android:color/transparent</item>
+        <item name="keyShadowColor">@android:color/transparent</item>
+    </style>
+</resources>

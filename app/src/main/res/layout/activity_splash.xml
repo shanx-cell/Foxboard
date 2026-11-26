@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/splash_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+
+        <FrameLayout
+            android:layout_width="176dp"
+            android:layout_height="176dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <View
+                android:id="@+id/logo_glow"
+                android:layout_width="176dp"
+                android:layout_height="176dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_logo_glow" />
+
+            <ImageView
+                android:id="@+id/logo"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/app_name"
+                android:scaleType="centerInside"
+                android:src="@mipmap/ic_launcher" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/brand_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.24"
+            android:text="@string/splash_brand_name"
+            android:textColor="@color/splash_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/loading_indicator"
+            android:layout_width="wrap_content"
+            android:layout_height="12dp"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/loading_dot_one"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:background="@drawable/bg_loading_dot" />
+
+            <View
+                android:id="@+id/loading_dot_two"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/bg_loading_dot" />
+
+            <View
+                android:id="@+id/loading_dot_three"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/bg_loading_dot" />
+        </LinearLayout>
+</LinearLayout>

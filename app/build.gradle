@@ -1,0 +1,101 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+}
+
+android {
+    // API 36 requires IME edge-to-edge regression testing; keep the verified API 34 toolchain.
+    //noinspection GradleDependency
+    compileSdkVersion = 34
+
+    namespace "unicode.sinhala.com"
+
+    defaultConfig {
+        minSdkVersion 21
+        versionCode 15
+        versionName "1.1.5"
+        // Raising target SDK changes compatibility behavior; keep 34 until tested on the newer platform.
+        //noinspection OldTargetApi
+        targetSdkVersion 34
+        vectorDrawables.useSupportLibrary = true
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+        }
+    }
+    dependenciesInfo {
+        includeInApk false
+        includeInBundle false
+    }
+    flavorDimensions += "app_id"
+    productFlavors {
+        unicode {
+            dimension = "app_id"
+            applicationId "unicode.sinhala.com"
+        }
+
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions { jvmTarget = '17' }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+        compose true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.3"
+    }
+}
+
+dependencies {
+
+    // Keep the AndroidX set aligned with the verified API 34 release.
+    //noinspection GradleDependency
+    implementation 'androidx.core:core-ktx:1.12.0'
+    // Keep the splash dependency on the API level used by the tested startup flow.
+    //noinspection GradleDependency
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    // Keep coroutines aligned with the tested Kotlin 1.9 toolchain.
+    //noinspection NewerVersionAvailable
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    // Keep the AndroidX set aligned with the verified API 34 release.
+    //noinspection GradleDependency
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    // Keep the AndroidX set aligned with the verified API 34 release.
+    //noinspection GradleDependency
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    // Keep Material aligned with the verified AppCompat/AndroidX set.
+    //noinspection GradleDependency
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation "androidx.preference:preference-ktx:1.2.1"
+
+    // Compose compiler 1.5.3 is tied to this tested BOM; upgrade the pair only together.
+    //noinspection GradleDependency
+    def composeBom = platform('androidx.compose:compose-bom:2024.02.00')
+    implementation composeBom
+    androidTestImplementation composeBom
+
+    // Keep Compose activity aligned with the tested compiler/BOM combination.
+    //noinspection GradleDependency
+    implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

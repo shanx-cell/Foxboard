@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edit_toolbar_root"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:weightSum="9">
+
+        <TextView android:id="@+id/edit_cursor_left" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_single_left_pointing_angle_quotation_m_a20ff7" android:contentDescription="@string/a11y_move_cursor_left_687736" />
+        <TextView android:id="@+id/edit_cursor_right" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_single_right_pointing_angle_quotation_6ac943" android:contentDescription="@string/a11y_move_cursor_right_129b5b" />
+        <TextView android:id="@+id/edit_select_word" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_black_parallelogram_173458" android:contentDescription="@string/a11y_select_word_46cd7d" />
+        <TextView android:id="@+id/edit_select_all" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_white_square_containing_black_small_sq_e01fd9" android:contentDescription="@string/a11y_select_all_3e561a" />
+        <TextView android:id="@+id/edit_copy" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_two_joined_squares_b7adb9" android:contentDescription="@string/a11y_copy_03d179" />
+        <TextView android:id="@+id/edit_cut" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_black_scissors_99c941" android:contentDescription="@string/a11y_cut_6f2d78" />
+        <TextView android:id="@+id/edit_paste" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_downwards_arrow_with_tip_rightwards_b89f7e" android:contentDescription="@string/a11y_paste_0af9eb" />
+        <TextView android:id="@+id/edit_undo" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_anticlockwise_top_semicircle_arrow_804d74" android:contentDescription="@string/a11y_undo_ad53fc" />
+        <TextView android:id="@+id/edit_redo" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_clockwise_top_semicircle_arrow_2b7f18" android:contentDescription="@string/a11y_redo_05109a" />
+    </LinearLayout>
+</HorizontalScrollView>

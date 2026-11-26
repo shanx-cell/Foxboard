@@ -1,0 +1,5 @@
+Upstream repository: https://github.com/xzunk/Foxkeyboard
+Pinned commit: 1f67d56535aa451427da16f529be2973c5ada24a
+Extracted source: entire repository archive
+Upstream license: GPL-3.0
+Imported from the upstream source ZIP; this repository is not a GitHub fork and does not preserve upstream Git history.

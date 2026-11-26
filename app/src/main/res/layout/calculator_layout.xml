@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Weighted keypad rows intentionally preserve uniform, accessible hit targets at variable IME heights. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/calculator_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="NestedWeights">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/calculator_close"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/ui_leftwards_arrow_69e969"
+            android:textColor="#FFFFFFFF"
+            android:textSize="38sp"
+            android:contentDescription="@string/a11y_close_calculator_139dac" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:text="@string/ui_calculator_11add1"
+            android:textColor="#FFFFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/calculator_display"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical|end"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text=""
+        android:textColor="#FFFFFFFF"
+        android:textSize="24sp"
+        android:singleLine="true"
+        android:ellipsize="start" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/calculator_clear" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:gravity="center" android:text="@string/ui_ac_1ce3d5" android:textColor="#FFFFFFFF" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/calculator_backspace" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="@string/ui_erase_to_the_left_6f961e" android:textColor="#FFFFFFFF" android:textSize="22sp" android:contentDescription="@string/a11y_backspace_d8e1c3" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="7" android:text="@string/ui_digit_7_5cfbd7" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="8" android:text="@string/ui_digit_8_8337e9" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="9" android:text="@string/ui_digit_9_038c1d" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_divide" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="/" android:text="@string/ui_solidus_df308f" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="4" android:text="@string/ui_digit_4_f4971d" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="5" android:text="@string/ui_digit_5_9d15ed" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="6" android:text="@string/ui_digit_6_cef1c7" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_multiply" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="*" android:text="@string/ui_asterisk_c6b830" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="1" android:text="@string/ui_digit_1_2b1800" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="2" android:text="@string/ui_digit_2_f15a64" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="3" android:text="@string/ui_digit_3_9fa017" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_minus" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="-" android:text="@string/ui_hyphen_minus_9df2d0" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="0" android:text="@string/ui_digit_0_7817c4" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_dot" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="." android:text="@string/ui_full_stop_3b3ff5" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_equals" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="=" android:text="@string/ui_equals_sign_c10839" />
+            <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/calculator_plus" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="+" android:text="@string/ui_plus_sign_2b7420" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

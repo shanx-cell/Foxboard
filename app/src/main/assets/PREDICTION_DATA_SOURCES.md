@@ -1,0 +1,8 @@
+# Prediction dictionary data sources
+
+Fox Keyboard combines its existing English and Sinhala dictionaries with these offline ranking resources. The existing dictionaries remain as vocabulary backstops; the new files add corpus-informed ranking and frequent Sinhala coverage. User-specific counts and word transitions are stored only on-device.
+
+- `english_frequency.tsv.gz`: top 25,000 English word/frequency-rank entries exported from `aparrish/wordfreq-en-25000`, derived from the `wordfreq` project. The source list is licensed CC BY-SA 4.0. The export is stored as word plus rank (highest frequency first), a format conversion. Source: https://github.com/aparrish/wordfreq-en-25000 ; https://github.com/LuminosoInsight/wordfreq ; license: https://creativecommons.org/licenses/by-sa/4.0/ .
+- `sinhala_frequency.tsv.gz`: up to 100,000 distinct, NFC-normalized Sinhala words with counts, selected in frequency order from the verified word list published by the National Languages Processing Centre, University of Moratuwa. The source resource is licensed CC BY 4.0. Source: https://github.com/nlpcuom/Word-Frequency-List-for-Sinhala ; paper: Aloka Fernando and Gihan Dias, “Building a Linguistic Resource: A Word Frequency List for Sinhala,” ICON 2021, https://aclanthology.org/2021.icon-main.74/ ; license: https://creativecommons.org/licenses/by/4.0/ .
+
+The source owners retain copyright. This notice identifies the origins and licenses of the ranking data. The Sinhala word/count selection is filtered to Sinhala-script tokens and normalized to NFC; it does not modify the original frequency counts. The existing `english.json` and `sinhala.json` assets are not part of these third-party exports.

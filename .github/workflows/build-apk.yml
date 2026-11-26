@@ -1,0 +1,28 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install required Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;35.0.0"
+      - name: Build debug APK
+        run: ./gradlew :app:assembleUnicodeDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FoxKeyboard-debug-apk
+          path: app/build/outputs/apk/unicode/debug/app-unicode-debug.apk
+          if-no-files-found: error

@@ -1,0 +1,752 @@
+
+package unicode.sinhala.keyboard
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.util.AttributeSet
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.Gravity.CENTER
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
+import androidx.appcompat.widget.AppCompatTextView
+import unicode.sinhala.com.R
+import android.util.TypedValue
+import androidx.core.content.withStyledAttributes
+import java.util.Locale
+
+class KeyboardButton : AppCompatTextView {
+    private var isSpecial = false
+    private var secondaryLabel: String? = null
+    private var secondaryLabelRightPadding = 8f
+    private var secondaryLabelTopPadding = 8f
+    private var secondaryLabelSizeScale = 0.38f
+    private val secondaryLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var previewPopup: PopupWindow? = null
+    private var previewContainer: FrameLayout? = null
+    private var previewView: AppCompatTextView? = null
+    private var alternateOptionViews: List<AppCompatTextView> = emptyList()
+    private var secondaryAlternateView: AppCompatTextView? = null
+    private var selectedAlternateOption: AppCompatTextView? = null
+    private var alternateValues: List<String> = emptyList()
+    private var secondaryAlternateValue: String? = null
+    private var selectedAlternateValue: String? = null
+    private var alternateRowItemWidthPx = 0
+    private var alternateRowLeftPx = 0
+    private var alternateRowTopPx = 0
+    private var alternateRowHeightPx = 0
+    private var secondaryOptionTopPx = 0
+    private var secondaryOptionHeightPx = 0
+    private var secondaryOptionWidthPx = 0
+    private var popupInnerPaddingPx = 0
+    private var popupScreenX = 0
+    private var popupScreenY = 0
+    private var popupScreenWidth = 0
+    private var popupScreenHeight = 0
+    private var longPressMenuShown = false
+    private var longPressActionInvoked = false
+    private var previewIsDismissing = false
+    private var previewAnimationGeneration = 0
+    private var cachedPreviewColorBackground: Drawable? = null
+    private var cachedPreviewPressedColor: Int? = null
+    private val repeatHandler = Handler(Looper.getMainLooper())
+    private var repeatRunnable: Runnable? = null
+    private var gestureTouchObserver: View.OnTouchListener? = null
+    private var deferTapForGesture: (() -> Boolean)? = null
+    private var gestureTapDeferred = false
+
+    constructor(context: Context) : super(context)
+    constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
+        init(attrs, 0)
+    }
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr) {
+        init(attrs, defStyleAttr)
+    }
+
+    var clickListener: (tag: String) -> Unit = { }
+    var repeatsWhileHeld: Boolean = false
+    var longPressClickListener: ((String) -> Unit)? = null
+    var longPressAction: (() -> Unit)? = null
+    private var pendingTapValue: String? = null
+    private var longPressTriggered = false
+    private var currentPressValue = ""
+
+    fun setGestureTouchObserver(
+        observer: View.OnTouchListener?,
+        deferTap: (() -> Boolean)? = null
+    ) {
+        gestureTouchObserver = observer
+        deferTapForGesture = deferTap
+    }
+
+    private fun startRepeating(value: String) {
+        stopRepeating()
+        longPressTriggered = false
+        val hasAlternates = hasLongPressAlternates()
+        val holdAction = longPressAction
+        if (!repeatsWhileHeld && !hasAlternates && holdAction == null) return
+
+        val repeater = object : Runnable {
+            override fun run() {
+                if (!isPressed) return
+                if (holdAction != null) {
+                    longPressActionInvoked = true
+                    longPressTriggered = true
+                    pendingTapValue = null
+                    dismissPreview(immediate = true)
+                    holdAction()
+                    repeatRunnable = null
+                    return
+                }
+                if (hasAlternates) {
+                    longPressMenuShown = showAlternateMenu(value)
+                    longPressTriggered = longPressMenuShown
+                    repeatRunnable = null
+                    return
+                }
+                if (!repeatsWhileHeld) return
+                clickListener.invoke(value)
+                repeatHandler.postDelayed(this, KEY_REPEAT_INTERVAL_MS)
+            }
+        }
+        repeatRunnable = repeater
+        repeatHandler.postDelayed(repeater, KEY_REPEAT_START_DELAY_MS)
+    }
+
+    private fun stopRepeating() {
+        repeatRunnable?.let(repeatHandler::removeCallbacks)
+        repeatRunnable = null
+    }
+
+    override fun onDetachedFromWindow() {
+        stopRepeating()
+        pendingTapValue = null
+        currentPressValue = ""
+        longPressMenuShown = false
+        longPressActionInvoked = false
+        longPressTriggered = false
+        dismissPreview(immediate = true, dispose = true)
+        super.onDetachedFromWindow()
+    }
+
+    fun dismissPreview(immediate: Boolean = false, dispose: Boolean = false) {
+        val popup = previewPopup
+        val preview = previewContainer
+        if (popup == null || preview == null || !popup.isShowing) {
+            if (dispose) disposePreview()
+            return
+        }
+
+        if (immediate) {
+            previewAnimationGeneration++
+            preview.animate().cancel()
+            popup.dismiss()
+            previewIsDismissing = false
+            clearActivePreviewOwner()
+            if (dispose) disposePreview()
+            return
+        }
+
+        if (previewIsDismissing) return
+        previewIsDismissing = true
+        val generation = ++previewAnimationGeneration
+        preview.animate().cancel()
+        preview.animate()
+            .alpha(0f)
+            .scaleX(PREVIEW_EXIT_SCALE)
+            .scaleY(PREVIEW_EXIT_SCALE)
+            .translationY(0f)
+            .setDuration(PREVIEW_EXIT_DURATION_MS)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction {
+                if (generation == previewAnimationGeneration && previewIsDismissing) {
+                    if (popup.isShowing) popup.dismiss()
+                    previewIsDismissing = false
+                    clearActivePreviewOwner()
+                    if (dispose) disposePreview()
+                }
+            }
+    }
+
+    private fun disposePreview() {
+        previewPopup?.dismiss()
+        previewPopup = null
+        previewContainer = null
+        previewView = null
+        alternateOptionViews = emptyList()
+        secondaryAlternateView = null
+        selectedAlternateOption = null
+        selectedAlternateValue = null
+        alternateRowItemWidthPx = 0
+        secondaryOptionHeightPx = 0
+        previewIsDismissing = false
+        clearActivePreviewOwner()
+    }
+
+    private fun clearActivePreviewOwner() {
+        if (activePreviewOwner === this) activePreviewOwner = null
+    }
+
+    private fun init(attrs: AttributeSet?, defStyleAttr: Int) {
+        gravity = CENTER
+        isClickable = true
+        // Use the regular sans face so key lettering stays consistent across layouts.
+        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+
+        if (attrs != null) {
+            context.withStyledAttributes(attrs, R.styleable.KeyboardButton, defStyleAttr, 0) {
+                isSpecial = getBoolean(R.styleable.KeyboardButton_isSpecial, false)
+            }
+        }
+
+        val typedValue = TypedValue()
+        context.theme.resolveAttribute(R.attr.foreground, typedValue, true)
+        setTextColor(typedValue.data)
+
+        setOnTouchListener { view, event ->
+            val gestureConsumed = gestureTouchObserver?.onTouch(view, event) == true
+            if (gestureConsumed) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> {
+                        view.isPressed = false
+                        stopRepeating()
+                        pendingTapValue = null
+                        dismissPreview(immediate = true)
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.isPressed = false
+                        stopRepeating()
+                        pendingTapValue = null
+                        gestureTapDeferred = false
+                        longPressTriggered = false
+                        longPressMenuShown = false
+                        longPressActionInvoked = false
+                        selectedAlternateValue = null
+                        dismissPreview(immediate = true)
+                        true
+                    }
+                    else -> true
+                }
+            } else when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.isPressed = true
+                    gestureTapDeferred = deferTapForGesture?.invoke() == true
+                    // Prefer visible text (what the user sees). Fallback to tag only when text is empty.
+                    val visible = text?.toString()?.takeIf { it.isNotEmpty() }
+                    val rawTag = tag?.toString()?.takeIf { it.isNotEmpty() } ?: ""
+                    val tagString = visible ?: convertTagToText(rawTag)
+                    currentPressValue = tagString
+                    selectedAlternateValue = null
+                    longPressMenuShown = false
+                    longPressActionInvoked = false
+                    pendingTapValue = tagString.takeIf { hasLongPressAlternates() || longPressAction != null }
+                    showPreview(tagString)
+                    if (pendingTapValue == null && !gestureTapDeferred) clickListener.invoke(tagString)
+                    startRepeating(tagString)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (longPressMenuShown) updateAlternateSelection(event.rawX, event.rawY)
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    view.isPressed = false
+                    stopRepeating()
+                    if (longPressMenuShown) updateAlternateSelection(event.rawX, event.rawY)
+                    val tapValue = pendingTapValue
+                    pendingTapValue = null
+                    when {
+                        longPressActionInvoked -> Unit
+                        longPressMenuShown -> {
+                            val selected = selectedAlternateValue
+                            if (selected == null) {
+                                clickListener.invoke(tapValue ?: currentPressValue)
+                            } else {
+                                dispatchAlternateValue(selected)
+                            }
+                            view.performClick()
+                        }
+                        !longPressTriggered -> {
+                            if (tapValue != null) clickListener.invoke(tapValue)
+                            else if (gestureTapDeferred) clickListener.invoke(currentPressValue)
+                            view.performClick()
+                        }
+                    }
+                    gestureTapDeferred = false
+                    longPressTriggered = false
+                    longPressMenuShown = false
+                    longPressActionInvoked = false
+                    selectedAlternateValue = null
+                    dismissPreview(immediate = true)
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    view.isPressed = false
+                    stopRepeating()
+                    pendingTapValue = null
+                    longPressTriggered = false
+                    longPressMenuShown = false
+                    longPressActionInvoked = false
+                    selectedAlternateValue = null
+                    gestureTapDeferred = false
+                    dismissPreview(immediate = true)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        if (background == null) {
+            // Use AppCompatResources for theme-aware drawable inflation
+            background = AppCompatResources.getDrawable(context, R.drawable.key_background)
+        }
+
+        if (isSpecial) {
+            background = AppCompatResources.getDrawable(context, R.drawable.key_background_special)
+        }
+
+        secondaryLabelPaint.color = ContextCompat.getColor(context, R.color.keyboard_number_label)
+        secondaryLabelPaint.alpha = 255
+        secondaryLabelPaint.textAlign = Paint.Align.RIGHT
+        secondaryLabelPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        secondaryLabelPaint.textSize = textSize * 0.38f
+    }
+
+    private fun dispatchAlternateValue(value: String) {
+        val alternateClick = longPressClickListener
+        if (alternateClick != null) alternateClick(value) else clickListener.invoke(value)
+    }
+
+    private fun convertTagToText(raw: String): String {
+        if (raw.isEmpty()) return ""
+        // If tag is a number like "32", interpret as Unicode code point or ASCII
+        val digitsOnly = raw.all { it.isDigit() }
+        if (digitsOnly) {
+            return try {
+                val code = raw.toInt()
+                when (code) {
+                    32 -> " "
+                    else -> Character.toChars(code).concatToString()
+                }
+            } catch (t: Throwable) {
+                raw
+            }
+        }
+        return raw
+    }
+
+    fun setSecondaryLabel(label: String?, showLabel: Boolean = true) {
+        secondaryLabel = label.takeIf { showLabel }
+        val mappedAlternate = label?.takeIf {
+            it.isNotEmpty() && it.codePointCount(0, it.length) <= 8
+        }
+        val base = text?.toString()?.takeIf { it.codePointCount(0, it.length) == 1 }
+        alternateValues = accentedAlternates(base)
+        secondaryAlternateValue = mappedAlternate?.takeIf {
+            it != base && it !in alternateValues
+        }
+        invalidate()
+    }
+
+    fun setSecondaryLabelMetrics(rightPadding: Float, topPadding: Float, sizeScale: Float) {
+        secondaryLabelRightPadding = rightPadding
+        secondaryLabelTopPadding = topPadding
+        secondaryLabelSizeScale = sizeScale
+        invalidate()
+    }
+
+    private fun hasLongPressAlternates(): Boolean =
+        alternateValues.isNotEmpty() || secondaryAlternateValue != null
+
+    private fun accentedAlternates(base: String?): List<String> {
+        if (base.isNullOrEmpty() || base.codePointCount(0, base.length) != 1) return emptyList()
+        val lower = base.lowercase(Locale.ROOT)
+        val values = when (lower) {
+            "a" -> listOf("â", "ā", "ä", "à", "á", "ã", "å", "æ")
+            "e" -> listOf("ê", "ē", "ë", "è", "é")
+            "i" -> listOf("î", "ī", "ï", "ì", "í")
+            "o" -> listOf("ô", "ō", "ö", "ò", "ó", "õ", "ø")
+            "u" -> listOf("û", "ū", "ü", "ù", "ú")
+            "c" -> listOf("ç", "ć", "č")
+            "n" -> listOf("ñ", "ń")
+            "s" -> listOf("ß", "ś", "š")
+            "y" -> listOf("ÿ", "ý")
+            else -> emptyList()
+        }
+        return if (base == base.uppercase(Locale.ROOT)) values.map { it.uppercase(Locale.ROOT) } else values
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        secondaryLabel?.let {
+            secondaryLabelPaint.color = ContextCompat.getColor(context, R.color.keyboard_number_label)
+            secondaryLabelPaint.alpha = 255
+            secondaryLabelPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            secondaryLabelPaint.textSize = textSize * secondaryLabelSizeScale
+            
+            canvas.drawText(
+                it,
+                width.toFloat() - secondaryLabelRightPadding,
+                secondaryLabelPaint.textSize + secondaryLabelTopPadding,
+                secondaryLabelPaint
+            )
+        }
+    }
+
+    private fun showPreview(value: String) {
+        if (value.isBlank() || value == "\n" || value.length > 3) return
+
+        activePreviewOwner?.takeIf { it !== this }?.dismissPreview(immediate = true)
+        activePreviewOwner = this
+        val now = SystemClock.uptimeMillis()
+        val continuousTyping = now - lastPreviewShowAt <= PREVIEW_CONTINUOUS_TYPING_MS
+        lastPreviewShowAt = now
+
+        val density = resources.displayMetrics.density
+        val popupWidth = maxOf(width, (44 * density).toInt())
+        val popupHeight = (88 * density).toInt()
+        val container = previewContainer ?: FrameLayout(context).also { previewContainer = it }
+        val preview = previewView ?: AppCompatTextView(context).apply {
+            gravity = CENTER
+            textSize = 30f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
+        }.also { previewView = it }
+        if (preview.parent !== container) {
+            container.removeAllViews()
+            container.addView(preview, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }
+        preview.visibility = View.VISIBLE
+        val bubble = container.background as? GradientDrawable ?: GradientDrawable().apply {
+            cornerRadius = 14 * density
+        }.also { container.background = it }
+        bubble.setColor(resolvePressedKeyColor())
+        preview.setTextColor(currentTextColor)
+        preview.text = value
+        preview.alpha = 1f
+        preview.scaleX = 1f
+        preview.scaleY = 1f
+        alternateOptionViews = emptyList()
+        secondaryAlternateView = null
+        selectedAlternateOption = null
+        selectedAlternateValue = null
+
+        val popup = previewPopup ?: PopupWindow(container, popupWidth, popupHeight, false).apply {
+            isClippingEnabled = false
+            isTouchable = false
+            elevation = 8 * density
+            setBackgroundDrawable(container.background)
+        }.also { previewPopup = it; previewContainer = container }
+        if (popup.contentView !== container) popup.contentView = container
+
+        val (x, y) = calculatePopupPosition(popupWidth, popupHeight, density)
+        updatePopupScreenPosition(x, y)
+        popupScreenWidth = popupWidth
+        popupScreenHeight = popupHeight
+        val wasShowing = popup.isShowing
+        val wasDismissing = previewIsDismissing
+        val generation = ++previewAnimationGeneration
+        container.animate().cancel()
+        previewIsDismissing = false
+
+        if (wasShowing) {
+            popup.update(x, y, popupWidth, popupHeight)
+            if (continuousTyping) {
+                container.alpha = 1f
+                container.scaleX = 1f
+                container.scaleY = 1f
+                container.translationY = 0f
+            } else if (wasDismissing) {
+                container.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .translationY(0f)
+                    .setDuration(PREVIEW_REENTRY_DURATION_MS)
+                    .setInterpolator(OvershootInterpolator(PREVIEW_REENTRY_OVERSHOOT))
+            }
+            return
+        }
+
+        container.alpha = 0f
+        container.scaleX = PREVIEW_START_SCALE
+        container.scaleY = PREVIEW_START_SCALE
+        container.translationY = PREVIEW_START_TRANSLATION_DP * density
+        popup.showAtLocation(this, Gravity.TOP or Gravity.START, x, y)
+        if (continuousTyping) {
+            container.alpha = 1f
+            container.scaleX = 1f
+            container.scaleY = 1f
+            container.translationY = 0f
+            return
+        }
+        container.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(PREVIEW_ENTER_DURATION_MS)
+            .setInterpolator(OvershootInterpolator(PREVIEW_ENTER_OVERSHOOT))
+            .withEndAction {
+                if (generation == previewAnimationGeneration) {
+                    container.alpha = 1f
+                    container.scaleX = 1f
+                    container.scaleY = 1f
+                    container.translationY = 0f
+                }
+            }
+    }
+
+    private fun calculatePopupPosition(popupWidth: Int, popupHeight: Int, density: Float): Pair<Int, Int> {
+        val location = IntArray(2)
+        getLocationInWindow(location)
+        val margin = (6 * density).toInt()
+        val windowWidth = rootView.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val x = (location[0] + (width - popupWidth) / 2)
+            .coerceIn(margin, (windowWidth - popupWidth - margin).coerceAtLeast(margin))
+        val y = (location[1] - popupHeight - (2 * density).toInt()).coerceAtLeast(margin)
+        return x to y
+    }
+
+    private fun updatePopupScreenPosition(windowX: Int, windowY: Int) {
+        val screenLocation = IntArray(2)
+        val windowLocation = IntArray(2)
+        getLocationOnScreen(screenLocation)
+        getLocationInWindow(windowLocation)
+        popupScreenX = screenLocation[0] - windowLocation[0] + windowX
+        popupScreenY = screenLocation[1] - windowLocation[1] + windowY
+    }
+
+    private fun showAlternateMenu(value: String): Boolean {
+        if (!hasLongPressAlternates()) return false
+        val density = resources.displayMetrics.density
+        val container = previewContainer ?: return false
+        val popup = previewPopup?.takeIf { it.isShowing } ?: return false
+        val preview = previewView ?: return false
+        val keyWidth = maxOf(width, (44 * density).toInt())
+        val keyHeight = (88 * density).toInt()
+        val horizontalPadding = (7 * density).toInt()
+        val verticalPadding = (5 * density).toInt()
+        val rowHeight = if (alternateValues.isNotEmpty()) (50 * density).toInt() else 0
+        val bottomHeight = if (secondaryAlternateValue != null) (42 * density).toInt() else 0
+        val minCellWidth = (42 * density).toInt()
+        val desiredSecondaryWidth = secondaryAlternateValue?.let {
+            (it.codePointCount(0, it.length) * 18 * density).toInt() + (12 * density).toInt()
+        } ?: 0
+        val desiredRowWidth = if (alternateValues.isNotEmpty()) {
+            alternateValues.size * maxOf(keyHeight / 2, minCellWidth) + horizontalPadding * 2
+        } else 0
+        val screenMargin = (6 * density).toInt()
+        val maxWidth = (resources.displayMetrics.widthPixels - screenMargin * 2).coerceAtLeast(keyWidth)
+        val menuWidth = maxOf(keyWidth, desiredRowWidth, desiredSecondaryWidth + horizontalPadding * 2).coerceAtMost(maxWidth)
+        val menuHeight = maxOf(keyHeight, rowHeight + bottomHeight + verticalPadding * 2)
+        val optionCount = alternateValues.size
+        val contentWidth = (menuWidth - horizontalPadding * 2).coerceAtLeast(1)
+        alternateRowLeftPx = horizontalPadding
+        alternateRowItemWidthPx = if (optionCount > 0) contentWidth / optionCount else 0
+        alternateRowTopPx = verticalPadding
+        alternateRowHeightPx = rowHeight
+        secondaryOptionTopPx = verticalPadding + rowHeight
+        secondaryOptionHeightPx = bottomHeight
+        secondaryOptionWidthPx = desiredSecondaryWidth.coerceAtMost(menuWidth - horizontalPadding * 2)
+            .coerceAtLeast((38 * density).toInt())
+        popupInnerPaddingPx = horizontalPadding
+
+        val menu = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
+            clipChildren = false
+            clipToPadding = false
+        }
+        if (rowHeight > 0) {
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                clipChildren = false
+                clipToPadding = false
+            }
+            alternateOptionViews = alternateValues.map { alternate ->
+                AppCompatTextView(context).apply {
+                    text = alternate
+                    gravity = CENTER
+                    setTextColor(Color.WHITE)
+                    textSize = 23f
+                    typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.TRANSPARENT)
+                    }
+                    row.addView(this, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+                }
+            }
+            menu.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight))
+        } else {
+            alternateOptionViews = emptyList()
+        }
+        secondaryAlternateView = secondaryAlternateValue?.let { secondary ->
+            val slot = FrameLayout(context).apply {
+                clipChildren = false
+                clipToPadding = false
+            }
+            val option = AppCompatTextView(context).apply {
+                text = secondary
+                gravity = CENTER
+                setTextColor(Color.WHITE)
+                textSize = if (secondary.codePointCount(0, secondary.length) > 1) 16f else 20f
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.TRANSPARENT)
+                }
+            }
+            slot.addView(option, FrameLayout.LayoutParams(secondaryOptionWidthPx, secondaryOptionWidthPx, Gravity.CENTER))
+            menu.addView(slot, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bottomHeight))
+            option
+        }
+        container.animate().cancel()
+        container.removeAllViews()
+        container.addView(menu, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        container.background?.let(popup::setBackgroundDrawable)
+        preview.visibility = View.GONE
+        val (x, y) = calculatePopupPosition(menuWidth, menuHeight, density)
+        updatePopupScreenPosition(x, y)
+        popupScreenWidth = menuWidth
+        popupScreenHeight = menuHeight
+        popup.update(x, y, menuWidth, menuHeight)
+        selectedAlternateOption = null
+        selectedAlternateValue = null
+        container.pivotX = (locationInWindowX() + width / 2f - x).coerceIn(0f, menuWidth.toFloat())
+        container.pivotY = menuHeight.toFloat()
+        container.alpha = 1f
+        container.scaleX = (keyWidth.toFloat() / menuWidth).coerceIn(0.78f, 1f)
+        container.scaleY = 0.93f
+        container.translationY = 2 * density
+        container.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(PREVIEW_ENTER_DURATION_MS)
+            .setInterpolator(OvershootInterpolator(0.45f))
+        return true
+    }
+
+    private fun locationInWindowX(): Int {
+        val location = IntArray(2)
+        getLocationInWindow(location)
+        return location[0]
+    }
+
+    private fun updateAlternateSelection(rawX: Float, rawY: Float) {
+        val localX = rawX - popupScreenX
+        val localY = rawY - popupScreenY
+        var choice: String? = null
+        if (alternateValues.isNotEmpty() && alternateRowItemWidthPx > 0 &&
+            localY >= alternateRowTopPx && localY < alternateRowTopPx + alternateRowHeightPx &&
+            localX >= alternateRowLeftPx &&
+            localX < alternateRowLeftPx + alternateRowItemWidthPx * alternateValues.size
+        ) {
+            val index = ((localX - alternateRowLeftPx) / alternateRowItemWidthPx).toInt()
+                .coerceIn(0, alternateValues.lastIndex)
+            choice = alternateValues[index]
+        } else if (secondaryAlternateValue != null && secondaryOptionHeightPx > 0 &&
+            localY >= secondaryOptionTopPx && localY < secondaryOptionTopPx + secondaryOptionHeightPx &&
+            kotlin.math.abs(localX - popupScreenWidth / 2f) <= secondaryOptionWidthPx / 2f + popupInnerPaddingPx
+        ) {
+            choice = secondaryAlternateValue
+        }
+        if (choice == selectedAlternateValue) return
+        selectedAlternateValue = choice
+        val nextView = when {
+            choice == null -> null
+            choice == secondaryAlternateValue -> secondaryAlternateView
+            else -> alternateOptionViews.getOrNull(alternateValues.indexOf(choice))
+        }
+        selectedAlternateOption?.takeIf { it !== nextView }?.let { updateOptionHighlight(it, false) }
+        if (nextView !== selectedAlternateOption) nextView?.let { updateOptionHighlight(it, true) }
+        selectedAlternateOption = nextView
+    }
+
+    private fun updateOptionHighlight(option: AppCompatTextView, selected: Boolean) {
+        (option.background as? GradientDrawable)?.setColor(
+            if (selected) Color.argb(72, 255, 255, 255) else Color.TRANSPARENT
+        )
+        option.setTextColor(Color.WHITE)
+        option.animate().cancel()
+        option.animate()
+            .scaleX(if (selected) 1.08f else 1f)
+            .scaleY(if (selected) 1.08f else 1f)
+            .setDuration(if (selected) 105L else 75L)
+        if (selected) {
+            option.animate().setInterpolator(OvershootInterpolator(0.6f))
+        } else {
+            option.animate().setInterpolator(AccelerateDecelerateInterpolator())
+        }
+    }
+
+    private fun resolvePressedKeyColor(): Int {
+        val keyBackground = background ?: return PREVIEW_FALLBACK_COLOR
+        cachedPreviewPressedColor?.takeIf { cachedPreviewColorBackground === keyBackground }?.let { return it }
+
+        val renderWidth = width.coerceAtLeast(1)
+        val renderHeight = height.coerceAtLeast(1)
+        val oldBounds = Rect(keyBackground.bounds)
+        val oldState = keyBackground.state
+        val pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(pixel)
+        val color = try {
+            keyBackground.state = drawableState
+            keyBackground.setBounds(0, 0, renderWidth, renderHeight)
+            canvas.translate(-renderWidth / 2f, -renderHeight / 2f)
+            keyBackground.draw(canvas)
+            pixel.getPixel(0, 0).takeIf { Color.alpha(it) > 0 } ?: PREVIEW_FALLBACK_COLOR
+        } finally {
+            keyBackground.bounds = oldBounds
+            keyBackground.state = oldState
+            pixel.recycle()
+        }
+        cachedPreviewColorBackground = keyBackground
+        cachedPreviewPressedColor = color
+        return color
+    }
+
+    private companion object {
+        var activePreviewOwner: KeyboardButton? = null
+        var lastPreviewShowAt = 0L
+        const val PREVIEW_FALLBACK_COLOR = -13355718 // Existing #34353A preview color.
+        const val PREVIEW_START_SCALE = 0.91f
+        const val PREVIEW_EXIT_SCALE = 0.94f
+        const val PREVIEW_START_TRANSLATION_DP = 4f
+        const val PREVIEW_ENTER_DURATION_MS = 135L
+        const val PREVIEW_REENTRY_DURATION_MS = 85L
+        const val PREVIEW_EXIT_DURATION_MS = 75L
+        const val PREVIEW_CONTINUOUS_TYPING_MS = 180L
+        const val PREVIEW_ENTER_OVERSHOOT = 0.65f
+        const val PREVIEW_REENTRY_OVERSHOOT = 0.35f
+        const val KEY_REPEAT_START_DELAY_MS = 400L
+        const val KEY_REPEAT_INTERVAL_MS = 90L
+    }
+}

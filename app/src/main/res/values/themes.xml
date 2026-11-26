@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="unicodesinhala" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Keyboard-specific fixed palette: never use wallpaper/system dynamic colors. -->
+        <item name="fox_background">@color/keyboard_background</item>
+        <item name="accent">@color/keyboard_space_enter</item>
+        <item name="foreground">@color/keyboard_primary_text</item>
+        <item name="foreground_2">@color/keyboard_secondary_text</item>
+        <item name="isLight">false</item>
+        <item name="border">@color/keyboard_background</item>
+        <item name="keyNormal">@color/keyboard_key</item>
+        <item name="keyFunction">@color/keyboard_key</item>
+        <item name="keyAction">@color/keyboard_space_enter</item>
+        <item name="keyNormalPressed">@color/keyboard_key_pressed</item>
+        <item name="keyFunctionPressed">@color/keyboard_key_pressed</item>
+        <item name="keyActionPressed">@color/m3_accent_pressed</item>
+        <item name="keyShadowColor">#20000000</item>
+        <item name="keySpecial">@color/keyboard_key</item>
+        <item name="keySpecialPressed">@color/keyboard_key_pressed</item>
+        <item name="colorPrimary">@color/keyboard_space_enter</item>
+        <item name="colorOnPrimary">@color/keyboard_primary_text</item>
+        <item name="colorSecondary">@color/keyboard_toolbar</item>
+        <item name="colorOnSecondary">@color/keyboard_primary_text</item>
+        <item name="colorSurface">@color/keyboard_background</item>
+        <item name="colorOnSurface">@color/keyboard_primary_text</item>
+        <item name="colorOnSurfaceVariant">@color/keyboard_secondary_text</item>
+        <item name="colorControlActivated">@color/keyboard_space_enter</item>
+        <item name="android:colorAccent">@color/keyboard_space_enter</item>
+    </style>
+
+    <style name="Theme.fox" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="fox_background">@color/m3_bg_dark</item>
+        <item name="colorPrimary">@color/m3_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">@color/m3_bg_dark</item>
+        <item name="colorOnSurface">@color/text_on_dark</item>
+        <item name="colorOnSurfaceVariant">@color/text_on_dark_variant</item>
+        <item name="preferenceTheme">@style/ThemeOverlay.fox.Preference</item>
+    </style>
+
+    <style name="ThemeOverlay.fox.Preference" parent="PreferenceThemeOverlay">
+        <item name="android:textColorPrimary">@color/text_on_dark</item>
+        <item name="android:textColorSecondary">@color/text_on_dark_variant</item>
+        <item name="colorControlActivated">@color/m3_accent</item>
+    </style>
+
+    <style name="EditToolbarButton">
+        <item name="android:layout_width">42dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_margin">2dp</item>
+        <item name="android:background">@drawable/bg_toolbar_circle</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/keyboard_primary_text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Theme.fox.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.fox</item>
+    </style>
+
+    <!-- Retained for style selection compatibility; keyboard colors remain fixed. -->
+    <style name="Light" parent="unicodesinhala">
+        <item name="isLight">false</item>
+    </style>
+
+    <style name="LightNoBorder" parent="Light">
+        <item name="border">@android:color/transparent</item>
+        <item name="keyShadowColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Night" parent="unicodesinhala">
+        <item name="isLight">false</item>
+    </style>
+
+    <style name="NightNoBorder" parent="Night">
+        <item name="border">@android:color/transparent</item>
+        <item name="keyShadowColor">@android:color/transparent</item>
+    </style>
+</resources>

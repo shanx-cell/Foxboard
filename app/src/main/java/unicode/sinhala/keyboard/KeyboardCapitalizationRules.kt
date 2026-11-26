@@ -1,0 +1,28 @@
+package unicode.sinhala.keyboard
+
+/** Pure text-context rules used to select automatic one-shot Shift state. */
+internal object KeyboardCapitalizationRules {
+    fun shouldCapitalize(textBeforeCursor: String): Boolean {
+        if (textBeforeCursor.isEmpty()) return true
+        if (textBeforeCursor.endsWith('\n') || textBeforeCursor.endsWith('\r')) return true
+
+        val trimmed = textBeforeCursor.trimEnd()
+        if (trimmed.isEmpty()) return true
+
+        val previousCharacter = trimmed.last()
+        if (previousCharacter in sentenceEndings) return true
+
+        val hasSeparatingSpace = textBeforeCursor.lastOrNull()?.isWhitespace() == true
+        if (hasSeparatingSpace && (previousCharacter.isDigit() || previousCharacter.isCapitalizingSymbol())) {
+            return true
+        }
+
+        return false
+    }
+
+    private fun Char.isCapitalizingSymbol(): Boolean =
+        !isLetterOrDigit() && !isWhitespace() && this !in nonSentencePunctuation
+
+    private val sentenceEndings = setOf('.', '!', '?')
+    private val nonSentencePunctuation = setOf(',', ':', ';', ')', ']', '}', '»', '”')
+}

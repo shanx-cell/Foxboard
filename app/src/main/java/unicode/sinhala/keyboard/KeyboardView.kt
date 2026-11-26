@@ -1,0 +1,1840 @@
+package unicode.sinhala.keyboard
+
+import android.annotation.SuppressLint
+import android.widget.GridLayout
+import android.graphics.drawable.GradientDrawable
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.util.Log
+import android.util.TypedValue
+import android.view.ContextThemeWrapper
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.os.SystemClock
+import android.view.animation.DecelerateInterpolator
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import unicode.sinhala.com.R
+import unicode.sinhala.com.databinding.KeyboardLayoutBinding
+import unicode.sinhala.keyboard.clipboard.ClipboardAdapter
+import unicode.sinhala.keyboard.clipboard.ClipboardHistoryManager
+import unicode.sinhala.keyboard.clipboard.ClipboardItem
+import kotlin.math.max
+import kotlin.math.min
+import androidx.core.graphics.drawable.toDrawable
+
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+class KeyboardView(
+    context: Context,
+    private val clickListener: ClickListener,
+    private val swipeListener: SwipeListener,
+    private var rowHeight: Int,
+    private val darkTheme: Boolean,
+    keyBorders: Boolean,
+    private val swipeToErase: Boolean,
+    private val swipeToMoveCursor: Boolean,
+    private var textSize: Int
+) : LinearLayout(context) {
+
+    private var numberRowView: View? = null
+
+    fun refreshNumberRow() = setupNumberRow()
+
+    private fun setupNumberRow() {
+        val numberClickHandler = clickListener
+        val enabled = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getBoolean("number_row_enabled", false)
+        val keyboardRows = binding.keyboardRows
+        val frame = keyboardRows.parent as? FrameLayout ?: return
+        numberRowView?.let(frame::removeView)
+        val numberRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding((2 * resources.displayMetrics.density).toInt(), 0,
+                (2 * resources.displayMetrics.density).toInt(), 0)
+            visibility = if (enabled) View.VISIBLE else View.GONE
+        }
+        val density = resources.displayMetrics.density
+        val keyHeight = rowHeight
+        for (digit in 1..9) {
+            val key = KeyboardButton(context).apply {
+                text = digit.toString()
+                tag = digit.toString()
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
+                background = AppCompatResources.getDrawable(context, R.drawable.key_background_normal)
+                clickListener = { numberClickHandler.numberClick(it) }
+                layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
+                    setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
+                }
+            }
+            numberRow.addView(key)
+        }
+        val zero = KeyboardButton(context).apply {
+            text = "0"
+            tag = "0"
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
+            background = AppCompatResources.getDrawable(context, R.drawable.key_background_normal)
+            clickListener = { numberClickHandler.numberClick(it) }
+            layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
+                setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
+            }
+        }
+        numberRow.addView(zero)
+        numberRowView = numberRow
+        frame.addView(numberRow, 0, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, keyHeight, Gravity.TOP
+        ))
+        val rowParams = keyboardRows.layoutParams as FrameLayout.LayoutParams
+        rowParams.topMargin = if (enabled) keyHeight else 0
+        keyboardRows.layoutParams = rowParams
+    }
+
+    override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK &&
+            event.action == KeyEvent.ACTION_UP &&
+            ::binding.isInitialized &&
+            binding.calculatorView.root.isVisible
+        ) {
+            toggleCalculatorView(false)
+            return true
+        }
+        return super.dispatchKeyEventPreIme(event)
+    }
+
+    interface ClickListener {
+        fun letterOrSymbolClick(tag: String)
+        fun emojiClick(tag: String)
+        fun numberClick(tag: String)
+        fun functionClick(type: Function)
+        fun canDeleteText(): Boolean
+        fun featureClick(feature: String)
+        fun textStyleClick(index: Int?)
+        fun decorationClick(index: Int?)
+        fun specialClick(tag: String)
+        fun clipboardItemClick(item: ClipboardItem)
+        fun menuStateChanged(open: Boolean)
+        fun glideTypingEnabled(): Boolean
+        fun recognizeGlidePath(path: String): String?
+        fun commitGlideWord(word: String)
+    }
+
+    interface SwipeListener {
+        fun eraseDo()
+        fun eraseUndo()
+        fun eraseDone()
+        fun moveRight()
+        fun moveLeft()
+    }
+
+    private var lastBackspaceDownTime = 0L
+    private var lastSpaceTapTime = 0L
+
+    var keyboardVisible = false
+
+    private lateinit var binding: KeyboardLayoutBinding
+    private lateinit var emojiAdapter: EmojiAdapter
+    private var clipboardAdapter: ClipboardAdapter? = null
+    private var flashboardCollapsed = false
+    private var flashboardVisibilitySnapshot: List<Pair<View, Int>>? = null
+    private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
+    private var emojiQuickAccessRequestedVisible = true
+    private var calculatorExpression = ""
+    private var featureMenuOpen = false
+    private val glidePath = StringBuilder()
+    private var glideTracking = false
+    private var glideActive = false
+    private var glideStartX = 0f
+    private var glideStartY = 0f
+    private var glideLastKey = ""
+
+    private val glideTouchListener = OnTouchListener { view, event ->
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                glideTracking = clickListener.glideTypingEnabled()
+                glideActive = false
+                glidePath.clear()
+                glideLastKey = ""
+                glideStartX = event.rawX
+                glideStartY = event.rawY
+                if (glideTracking) appendGlideKeyAt(event.rawX, event.rawY)
+                false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!glideTracking) false else {
+                    val dx = event.rawX - glideStartX
+                    val dy = event.rawY - glideStartY
+                    val threshold = 18f * resources.displayMetrics.density
+                    if (!glideActive && dx * dx + dy * dy > threshold * threshold) {
+                        glideActive = true
+                    }
+                    if (glideActive) appendGlideKeyAt(event.rawX, event.rawY)
+                    glideActive
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (!glideTracking || !glideActive) {
+                    glideTracking = false
+                    false
+                } else {
+                    appendGlideKeyAt(event.rawX, event.rawY)
+                    val word = clickListener.recognizeGlidePath(glidePath.toString())
+                    if (word != null) clickListener.commitGlideWord(word)
+                    else if (glideLastKey.isNotEmpty()) clickListener.letterOrSymbolClick(glideLastKey)
+                    glideTracking = false
+                    glideActive = false
+                    true
+                }
+            }
+            else -> glideActive
+        }
+    }
+
+    private fun appendGlideKeyAt(rawX: Float, rawY: Float) {
+        val keys = listOf(
+            binding.lA, binding.lB, binding.lC, binding.lD, binding.lE, binding.lF, binding.lG,
+            binding.lH, binding.lI, binding.lJ, binding.lK, binding.lL, binding.lM, binding.lN,
+            binding.lO, binding.lP, binding.lQ, binding.lR, binding.lS, binding.lT, binding.lU,
+            binding.lV, binding.lW, binding.lX, binding.lY, binding.lZ
+        )
+        val target = keys.minByOrNull { key ->
+            val location = IntArray(2)
+            key.getLocationOnScreen(location)
+            val dx = rawX - (location[0] + key.width / 2f)
+            val dy = rawY - (location[1] + key.height / 2f)
+            dx * dx + dy * dy
+        } ?: return
+        val label = (target.tag as? String)?.takeIf { it.length == 1 && it[0].isLetter() }
+            ?: target.text?.toString()?.takeIf { it.length == 1 && it[0].isLetter() }
+            ?: return
+        glideLastKey = label
+        if (!glidePath.endsWith(label, ignoreCase = true)) glidePath.append(label.lowercase())
+    }
+
+    /** The seven fixed toolbar controls shown above the emoji strip. */
+    private val toolbarButtons by lazy {
+        listOf<View>(
+            binding.toolbarLanguage,
+            binding.btnEmoji,
+            binding.toolbarTextTools,
+            binding.btnClipboard,
+            binding.toolbarFont,
+            binding.toolbarEdit,
+            binding.toolbarExpand
+        )
+    }
+
+    private data class FeatureShortcut(val title: String, val icon: String)
+
+    val viewBlank1: View get() = binding.blank1
+    val viewBlank2: View get() = binding.blank2
+    val buttonColon: KeyboardButton get() = binding.colonWijesekara
+    val buttonActionShift: ImageView get() = binding.shiftIcon
+
+    val buttonSpecialComma: KeyboardButton get() = binding.comma
+    val buttonSpecialCommaWijesekara: KeyboardButton get() = binding.commaWijesekara
+    val buttonActionAction: ImageView get() = binding.action
+
+    private val backspaceScope = CoroutineScope(Dispatchers.Main.immediate)
+    private var backspaceRepeaterJob: Job? = null
+
+    private fun startBackspaceRepeater() {
+        backspaceRepeaterJob?.cancel()
+        backspaceRepeaterJob = backspaceScope.launch {
+            delay(300L)
+            while (isActive) {
+                clickListener.functionClick(Function.BACKSPACE)
+                val heldFor = System.currentTimeMillis() - lastBackspaceDownTime
+                delay(
+                    when {
+                        heldFor > 2200L -> 30L
+                        heldFor > 1200L -> 45L
+                        heldFor > 600L -> 70L
+                        else -> 105L
+                    }
+                )
+            }
+        }
+    }
+
+    private fun stopBackspaceRepeater() {
+        backspaceRepeaterJob?.cancel()
+        backspaceRepeaterJob = null
+    }
+
+    private var swipeStepStartX: Float = 0F
+    private val swipeStepDistance: Float = resources.displayMetrics.widthPixels / 15f
+    private var startIgnoreSwipe = false
+    private var currentSwipeActionType = SwipeActionType.NONE
+
+    private enum class SwipeActionType { ERASE, MOVE_CURSOR, NONE }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
+        if (swipeToErase || swipeToMoveCursor) {
+            if (ev != null && ev.pointerCount > 1) startIgnoreSwipe = true
+            when (ev?.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    currentSwipeActionType = SwipeActionType.NONE
+                    swipeStepStartX = ev.x
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    if (!startIgnoreSwipe) {
+                        val distanceFromDownX: Float = swipeStepStartX - ev.x
+
+                        if (swipeToErase && ev.y < rowHeight * 4 && distanceFromDownX > swipeStepDistance)
+                            currentSwipeActionType = SwipeActionType.ERASE
+                        else if (swipeToMoveCursor && ev.y >= rowHeight * 4 && (distanceFromDownX > swipeStepDistance || distanceFromDownX < -swipeStepDistance))
+                            currentSwipeActionType = SwipeActionType.MOVE_CURSOR
+
+                        return currentSwipeActionType != SwipeActionType.NONE
+                    }
+                }
+
+                MotionEvent.ACTION_UP -> if (ev.pointerCount == 1) startIgnoreSwipe = false
+            }
+        }
+        return super.onInterceptTouchEvent(ev)
+    }
+
+    override fun onTouchEvent(event: MotionEvent?): Boolean {
+        when (event?.action) {
+            MotionEvent.ACTION_MOVE -> {
+                val swipeDistance = swipeStepStartX - event.x
+                if (swipeDistance > swipeStepDistance) {
+                    when (currentSwipeActionType) {
+                        SwipeActionType.ERASE -> swipeListener.eraseDo()
+                        SwipeActionType.MOVE_CURSOR -> swipeListener.moveLeft()
+                        SwipeActionType.NONE -> {}
+                    }
+                    swipeStepStartX = event.x
+                    return true // Swipe handled
+                } else if (swipeDistance < -swipeStepDistance) {
+                    when (currentSwipeActionType) {
+                        SwipeActionType.ERASE -> swipeListener.eraseUndo()
+                        SwipeActionType.MOVE_CURSOR -> swipeListener.moveRight()
+                        SwipeActionType.NONE -> {}
+                    }
+                    swipeStepStartX = event.x
+                    return true // Swipe handled
+                }
+
+            }
+
+            MotionEvent.ACTION_UP -> {
+                if (currentSwipeActionType != SwipeActionType.NONE) {
+                    swipeListener.eraseDone()
+                    if (event.pointerCount == 1) startIgnoreSwipe = false
+                    return true // Consume the ACTION_UP that ends a swipe
+                }
+
+            }
+        }
+
+        return false
+    }
+
+    init {
+        val style = when {
+            !darkTheme && keyBorders -> R.style.Light
+            !darkTheme && !keyBorders -> R.style.LightNoBorder
+            darkTheme && !keyBorders -> R.style.NightNoBorder
+            else -> R.style.Night
+        }
+
+        val contextThemeWrapper = ContextThemeWrapper(context, style)
+
+        try {
+            binding =
+                KeyboardLayoutBinding.inflate(LayoutInflater.from(contextThemeWrapper), this, true)
+        } catch (t: Throwable) {
+            Log.e("KeyboardView", "Themed inflation failed, falling back to default inflater", t)
+            try {
+
+                val root =
+                    LayoutInflater.from(context).inflate(R.layout.keyboard_layout, this, true)
+                binding = KeyboardLayoutBinding.bind(root)
+            } catch (fallbackT: Throwable) {
+
+                Log.e(
+                    "KeyboardView",
+                    "FATAL: Default inflation also failed. The layout XML is likely invalid.",
+                    fallbackT
+                )
+                throw RuntimeException("Failed to inflate keyboard layout.", fallbackT)
+            }
+        }
+
+        try {
+            keyboardBackgroundBeforeFlashboard = binding.root.background
+            setupNumberRow()
+            binding.panel.setText(R.string.keyboard_panel_123)
+            binding.keyRow1.layoutParams.height = rowHeight
+            binding.keyRow2.layoutParams.height = rowHeight
+            binding.keyRow3.layoutParams.height = rowHeight
+            binding.keyRow4.layoutParams.height = rowHeight
+            binding.keyRow5.layoutParams.height = rowHeight
+
+            for (row in binding.keyboardRows.children)
+                if (row is LinearLayout)
+                    for (button in row.children)
+                        if (button is KeyboardButton)
+                            button.textSize = textSize.toFloat()
+
+            binding.panel.textSize = min(textSize.toFloat(), 14f)
+            binding.panel.isSingleLine = true
+
+            // Calculate padding to ensure icon size scales with text size
+            val density = resources.displayMetrics.density
+            // Use fitCenter to allow icons to scale UP if padding is small
+            binding.emojiView.btnBackspace.scaleType = ImageView.ScaleType.FIT_CENTER
+            binding.emojiView.btnAbc.scaleType = ImageView.ScaleType.FIT_CENTER
+
+            // Target icon size based on text size (roughly matching text height)
+            val targetIconSize = textSize * density
+
+            val padding = max(0, ((rowHeight - targetIconSize) / 2).toInt())
+
+            binding.emojiView.btnBackspace.setPadding(padding, padding, padding, padding)
+            binding.emojiView.btnAbc.setPadding(padding, padding, padding, padding)
+
+
+            listOf(
+                binding.lA, binding.lB, binding.lC, binding.lD, binding.lE, binding.lF,
+                binding.lG, binding.lH, binding.lI, binding.lJ, binding.lK, binding.lL,
+                binding.lM, binding.lN, binding.lO, binding.lP, binding.lQ, binding.lR,
+                binding.lS, binding.lT, binding.lU, binding.lV, binding.lW, binding.lX,
+                binding.lY, binding.lZ
+            ).forEach {
+                it.setAllCaps(false)
+                it.repeatsWhileHeld = true
+            }
+
+            listOf(
+                binding.lQ, binding.lW, binding.lE, binding.lR, binding.lT,
+                binding.lY, binding.lU, binding.lI, binding.lO, binding.lP,
+                binding.lA, binding.lS, binding.lD, binding.lF, binding.lG,
+                binding.lH, binding.lJ, binding.lK, binding.lL,
+                binding.lZ, binding.lX, binding.lC, binding.lV, binding.lB,
+                binding.lN, binding.lM
+            ).forEach { key ->
+                key.longPressClickListener = { value ->
+                    if (value.all { it.isDigit() }) clickListener.numberClick(value)
+                    else clickListener.specialClick(value)
+                }
+            }
+
+            binding.n0.clickListener = { clickListener.numberClick(it) }
+            binding.n1.clickListener = { clickListener.numberClick(it) }
+            binding.n2.clickListener = { clickListener.numberClick(it) }
+            binding.n3.clickListener = { clickListener.numberClick(it) }
+            binding.n4.clickListener = { clickListener.numberClick(it) }
+            binding.n5.clickListener = { clickListener.numberClick(it) }
+            binding.n6.clickListener = { clickListener.numberClick(it) }
+            binding.n7.clickListener = { clickListener.numberClick(it) }
+            binding.n8.clickListener = { clickListener.numberClick(it) }
+            binding.n9.clickListener = { clickListener.numberClick(it) }
+
+            binding.lA.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lB.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lC.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lD.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lE.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lF.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lG.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lH.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lI.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lJ.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lK.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lL.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lM.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lN.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lO.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lP.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lQ.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lR.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lS.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lT.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lU.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lV.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lW.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lX.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lY.clickListener = { clickListener.letterOrSymbolClick(it) }
+            binding.lZ.clickListener = { clickListener.letterOrSymbolClick(it) }
+
+            listOf(
+                binding.lA, binding.lB, binding.lC, binding.lD, binding.lE, binding.lF, binding.lG,
+                binding.lH, binding.lI, binding.lJ, binding.lK, binding.lL, binding.lM, binding.lN,
+                binding.lO, binding.lP, binding.lQ, binding.lR, binding.lS, binding.lT, binding.lU,
+                binding.lV, binding.lW, binding.lX, binding.lY, binding.lZ
+            ).forEach {
+                it.setGestureTouchObserver(glideTouchListener) { clickListener.glideTypingEnabled() }
+            }
+
+            binding.symbol1.clickListener = { clickListener.functionClick(Function.NUMBER_PANEL) }
+
+            binding.colonWijesekara.clickListener = { clickListener.specialClick(it) }
+
+            binding.comma.clickListener = { clickListener.specialClick(it) }
+            binding.commaWijesekara.clickListener = { clickListener.specialClick(it) }
+            binding.dot.clickListener = { clickListener.specialClick(it) }
+            binding.comma.longPressAction = { toggleEmojiView(true) }
+            binding.dot.longPressAction = { toggleCalculatorView(true) }
+
+
+            if (binding.space.tag == null || binding.space.tag.toString().isEmpty()) {
+                binding.space.tag = " "
+            }
+            binding.space.setOnClickListener { v ->
+                val tagStr = (v.tag as? String)?.takeIf { it.isNotEmpty() } ?: " "
+                val now = SystemClock.uptimeMillis()
+                val isDoubleTap = now - lastSpaceTapTime <= 350L
+                if (Prefs.getDoubleSpacePeriod(context) && isDoubleTap) {
+                    clickListener.specialClick(". ")
+                } else {
+                    clickListener.specialClick(tagStr)
+                }
+                lastSpaceTapTime = now
+            }
+            binding.space.setOnLongClickListener {
+                clickListener.functionClick(Function.IME)
+                true
+            }
+
+            binding.lang.setOnClickListener { clickListener.functionClick(Function.LANG) }
+            binding.toolbarLanguage.setOnClickListener { clickListener.functionClick(Function.LANG) }
+            binding.toolbarTextTools.setOnClickListener { toggleTextStylePanel() }
+            binding.btnCloseTextStyles.setOnClickListener { hideTextStylePanel() }
+            binding.textStyleDisable.setOnClickListener {
+                clickListener.textStyleClick(null)
+                hideTextStylePanel()
+            }
+            buildTextStyleOptions()
+            buildFeatureShortcuts()
+            setupStylishDecorationsPanel()
+            binding.toolbarFont.setOnClickListener { toggleTextStylePanel() }
+            binding.toolbarEdit.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
+            binding.toolbarExpand.setOnClickListener { toggleFeaturePanel() }
+            binding.toolbarExpand.setOnLongClickListener {
+                toggleFeaturePanel()
+                true
+            }
+            binding.flashboardPill.setOnClickListener { restoreFromFlashboard() }
+            binding.textEditorPanel.root.layoutParams.height = rowHeight * 6
+            binding.textEditorPanel.editorBack.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
+            binding.textEditorPanel.editorCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
+            binding.textEditorPanel.editorCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
+            binding.textEditorPanel.editorCursorUp.setOnClickListener { clickListener.functionClick(Function.CURSOR_UP) }
+            binding.textEditorPanel.editorCursorDown.setOnClickListener { clickListener.functionClick(Function.CURSOR_DOWN) }
+            binding.textEditorPanel.editorSelect.setOnClickListener { clickListener.functionClick(Function.SELECT_TOGGLE) }
+            binding.textEditorPanel.editorCut.setOnClickListener { clickListener.functionClick(Function.CUT) }
+            binding.textEditorPanel.editorCopy.setOnClickListener { clickListener.functionClick(Function.COPY) }
+            binding.textEditorPanel.editorPaste.setOnClickListener { clickListener.functionClick(Function.PASTE) }
+            binding.textEditorPanel.editorSelectAll.setOnClickListener { clickListener.functionClick(Function.SELECT_ALL) }
+            binding.textEditorPanel.editorLineStart.setOnClickListener { clickListener.functionClick(Function.CURSOR_LINE_START) }
+            binding.textEditorPanel.editorLineEnd.setOnClickListener { clickListener.functionClick(Function.CURSOR_LINE_END) }
+            binding.textEditorPanel.editorDelete.setOnClickListener { clickListener.functionClick(Function.BACKSPACE) }
+            binding.editToolbar.editCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
+            binding.editToolbar.editCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
+            binding.editToolbar.editSelectWord.setOnClickListener { clickListener.functionClick(Function.SELECT_WORD) }
+            binding.editToolbar.editSelectAll.setOnClickListener { clickListener.functionClick(Function.SELECT_ALL) }
+            binding.editToolbar.editCopy.setOnClickListener { clickListener.functionClick(Function.COPY) }
+            binding.editToolbar.editCut.setOnClickListener { clickListener.functionClick(Function.CUT) }
+            binding.editToolbar.editPaste.setOnClickListener { clickListener.functionClick(Function.PASTE) }
+            binding.editToolbar.editUndo.setOnClickListener { clickListener.functionClick(Function.UNDO) }
+            binding.editToolbar.editRedo.setOnClickListener { clickListener.functionClick(Function.REDO) }
+            binding.panel.clickListener = { clickListener.functionClick(Function.PANEL) }
+
+            val panelBaseBackground = binding.panel.background
+            val panelPressedBackground = AppCompatResources.getDrawable(
+                contextThemeWrapper,
+                R.drawable.key_background_pressed
+            )
+            binding.panel.setGestureTouchObserver(View.OnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> view.background = panelPressedBackground
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> view.background = panelBaseBackground
+                }
+                false
+            })
+
+            val fastTouchListener = View.OnTouchListener { v, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.isPressed = true
+                        when (v.id) {
+                            R.id.action -> clickListener.functionClick(Function.ACTION)
+                        }
+                        true
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.isPressed = false
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+
+            binding.shift.setOnClickListener { clickListener.functionClick(Function.SHIFT) }
+            binding.shift.setOnTouchListener { view, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> view.setBackgroundResource(R.drawable.key_background_pressed)
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> view.setBackgroundColor(Color.TRANSPARENT)
+                }
+                false
+            }
+            binding.action.setOnTouchListener(fastTouchListener)
+
+            val backspaceTouchListener = View.OnTouchListener { v, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        if (clickListener.canDeleteText()) {
+                            v.background = AppCompatResources.getDrawable(
+                                contextThemeWrapper,
+                                R.drawable.key_background_pressed
+                            )
+                        } else {
+                            v.background = android.graphics.Color.TRANSPARENT.toDrawable()
+                        }
+                        clickListener.functionClick(Function.BACKSPACE)
+                        lastBackspaceDownTime = System.currentTimeMillis()
+                        v.performClick()
+                        startBackspaceRepeater()
+                    }
+
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.background = android.graphics.Color.TRANSPARENT.toDrawable()
+                        stopBackspaceRepeater()
+                    }
+                }
+                true
+            }
+
+            val mainBackspaceBaseBackground = binding.backspace.background
+            var mainBackspaceTouchActive = false
+            val mainBackspaceTouchListener = View.OnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        mainBackspaceTouchActive = true
+                        v.isPressed = true
+                        v.background = AppCompatResources.getDrawable(
+                            contextThemeWrapper,
+                            R.drawable.key_background_pressed
+                        )
+                        clickListener.functionClick(Function.BACKSPACE)
+                        lastBackspaceDownTime = System.currentTimeMillis()
+                        v.performClick()
+                        startBackspaceRepeater()
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        mainBackspaceTouchActive = false
+                        v.isPressed = false
+                        v.background = mainBackspaceBaseBackground
+                        stopBackspaceRepeater()
+                        true
+                    }
+                    else -> mainBackspaceTouchActive
+                }
+            }
+            binding.backspace.setOnTouchListener(mainBackspaceTouchListener)
+            binding.emojiView.btnBackspace.setOnTouchListener(backspaceTouchListener)
+
+            // Emoji Logic
+            binding.emojiView.root.layoutParams.height = rowHeight * 5
+            binding.emojiView.emojiBottomBar.layoutParams.height = rowHeight
+
+            val emojiCategories = binding.emojiView.emojiCategories
+            val emojiGrid = binding.emojiView.emojiGrid
+
+            val localEmojiAdapter = EmojiAdapter(
+                contextThemeWrapper,
+                clickListener,
+                darkTheme,
+                EmojiData.emojis["Recent"] ?: emptyList(),
+                textSize
+            )
+            emojiAdapter = localEmojiAdapter
+            val emojiColumns = (resources.displayMetrics.widthPixels /
+                (textSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(8, 10)
+            emojiGrid.layoutManager = GridLayoutManager(context, emojiColumns)
+            emojiGrid.adapter = localEmojiAdapter
+
+            val categoryClickListener = OnClickListener { v ->
+                val category = v.tag as String
+                binding.emojiView.emojiSearch.setText("")
+                localEmojiAdapter.updateEmojis(EmojiData.entriesForCategory(context, category).map { it.emoji })
+                for (child in emojiCategories.children) child.background = null
+                v.background = AppCompatResources.getDrawable(contextThemeWrapper, R.drawable.bg_emoji_category_selected)
+                binding.emojiView.emojiSectionTitle.text =
+                    if (category == "Recent") "RECENTLY USAGE" else category.uppercase()
+            }
+
+            binding.emojiView.emojiSearch.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val query = s?.toString().orEmpty()
+                    if (query.isBlank()) {
+                        val selected = emojiCategories.children.firstOrNull { it.background != null }?.tag as? String ?: "Recent"
+                        localEmojiAdapter.updateEmojis(EmojiData.entriesForCategory(context, selected).map { it.emoji })
+                        binding.emojiView.emojiSectionTitle.text =
+                            if (selected == "Recent") "RECENTLY USAGE" else selected.uppercase()
+                    } else {
+                        localEmojiAdapter.updateEmojis(EmojiData.search(context, query).map { it.emoji })
+                        binding.emojiView.emojiSectionTitle.text = "SEARCH RESULTS"
+                    }
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+
+            for (category in EmojiData.categories) {
+                val categoryView = TextView(contextThemeWrapper)
+                val emojiIcon = if (category == "Recent") "🕒" else (EmojiData.emojis[category]?.first() ?: "😀")
+                categoryView.text = emojiIcon
+                categoryView.textSize = (textSize * 0.8f).coerceIn(18f, 26f)
+                categoryView.gravity = Gravity.CENTER
+                categoryView.setTextColor(if (darkTheme) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+                val categorySize = (32f * resources.displayMetrics.density).toInt()
+                val lp = LayoutParams(categorySize, categorySize)
+                val horizontalGap = (6f * resources.displayMetrics.density).toInt()
+                val verticalGap = (2f * resources.displayMetrics.density).toInt()
+                lp.setMargins(horizontalGap, verticalGap, horizontalGap, verticalGap)
+                categoryView.layoutParams = lp
+                categoryView.tag = category
+                categoryView.setOnClickListener(categoryClickListener)
+                emojiCategories.addView(categoryView)
+            }
+
+            // Click the first category (Recent) to load it by default
+            (emojiCategories.getChildAt(0) as? TextView)?.performClick()
+            refreshQuickEmojiRow()
+
+            binding.btnEmoji.setOnClickListener { toggleEmojiView(binding.emojiView.root.visibility != VISIBLE) }
+            binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
+            binding.emojiView.btnEmojiSearch.setOnClickListener {
+                val showSearch = binding.emojiView.emojiSearch.visibility != VISIBLE
+                binding.emojiView.emojiSearch.visibility = if (showSearch) VISIBLE else GONE
+                if (!showSearch) {
+                    binding.emojiView.emojiSearch.setText("")
+                } else {
+                    binding.emojiView.emojiSearch.requestFocus()
+                }
+            }
+            binding.emojiView.btnEmojiDelete.setOnTouchListener(backspaceTouchListener)
+
+            // Clipboard Logic
+            binding.clipboardView.root.layoutParams.height = rowHeight * 5
+
+            val localClipboardAdapter = ClipboardAdapter(
+                onItemClick = { item ->
+                    clickListener.clipboardItemClick(item)
+                },
+                onPinClick = { item ->
+                    ClipboardHistoryManager.togglePin(context, item.id)
+                    refreshClipboardList()
+                },
+                onDeleteClick = { item ->
+                    ClipboardHistoryManager.deleteItem(context, item.id)
+                    refreshClipboardList()
+                }
+            )
+            clipboardAdapter = localClipboardAdapter
+
+            binding.clipboardView.clipboardRecycler.layoutManager = LinearLayoutManager(context)
+            binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
+
+            binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
+            binding.clipboardView.btnCloseClipboard.setOnClickListener { toggleClipboardView(false) }
+
+            binding.clipboardView.switchClipboardToggle.setOnCheckedChangeListener { _, isChecked ->
+                ClipboardHistoryManager.setEnabled(context, isChecked)
+                refreshClipboardList()
+            }
+
+            binding.clipboardView.btnClearAll.setOnClickListener {
+                ClipboardHistoryManager.clearAll(context)
+                refreshClipboardList()
+            }
+
+            // Numpad Setup
+            binding.numpadView.root.layoutParams.height = rowHeight * 5
+
+            val numButtons = listOf(
+                binding.numpadView.num1, binding.numpadView.num2, binding.numpadView.num3,
+                binding.numpadView.num4, binding.numpadView.num5, binding.numpadView.num6,
+                binding.numpadView.num7, binding.numpadView.num8, binding.numpadView.num9,
+                binding.numpadView.num0
+            )
+
+            for (btn in numButtons) {
+                btn.clickListener = { tag ->
+                    clickListener.numberClick(tag)
+                }
+                // Keep every label in the 123 keypad at the same regular weight as the alphabet keys.
+                btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            }
+
+            val numericSymbolButtons = listOf(
+                binding.numpadView.numPlus, binding.numpadView.numMultiply,
+                binding.numpadView.numDivide, binding.numpadView.numPercent,
+                binding.numpadView.numEquals, binding.numpadView.numComma,
+                binding.numpadView.numDot
+            )
+            for (btn in numericSymbolButtons) {
+                btn.clickListener = { tag -> clickListener.specialClick(tag) }
+                btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            }
+            binding.numpadView.numSymbolToggle.typeface =
+                Typeface.create("sans-serif", Typeface.NORMAL)
+            binding.numpadView.numAbc.typeface =
+                Typeface.create("sans-serif", Typeface.NORMAL)
+            binding.numpadView.numSymbolToggle.clickListener = {
+                clickListener.functionClick(Function.PANEL)
+            }
+
+            binding.numpadView.numBackspace.setOnTouchListener(backspaceTouchListener)
+            binding.numpadView.numAbc.setOnClickListener { clickListener.functionClick(Function.ABC) }
+            val abcButton = binding.numpadView.numAbc
+            val abcBaseBackground = abcButton.background
+            val abcPressedBackground = AppCompatResources.getDrawable(
+                contextThemeWrapper,
+                R.drawable.key_background_pressed
+            )
+            var abcTouchActive = false
+            abcButton.setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        abcTouchActive = true
+                        view.isPressed = true
+                        view.background = abcPressedBackground
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val shouldClick = abcTouchActive && view.isEnabled
+                        abcTouchActive = false
+                        view.isPressed = false
+                        view.background = abcBaseBackground
+                        if (shouldClick) view.performClick()
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> {
+                        abcTouchActive = false
+                        view.isPressed = false
+                        view.background = abcBaseBackground
+                        true
+                    }
+                    else -> abcTouchActive
+                }
+            }
+            binding.numpadView.numAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
+            binding.numpadView.numExtraAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
+
+            setupCalculator()
+        } catch (t: Throwable) {
+            Log.e("KeyboardView", "Error during KeyboardView init configuration", t)
+            throw t
+        }
+
+        // Programmatic creation of suggestion TextViews removed - relies on XML include.
+    }
+
+    override fun onDetachedFromWindow() {
+        stopBackspaceRepeater()
+        backspaceScope.cancel()
+        super.onDetachedFromWindow()
+    }
+
+    private fun buildTextStyleOptions() {
+        val grid = binding.textStyleGrid
+        grid.removeAllViews()
+        val density = resources.displayMetrics.density
+        TextStylePresets.all.forEachIndexed { index, preset ->
+            val tile = TextView(context).apply {
+                text = preset.preview
+                textSize = 19f
+                gravity = Gravity.CENTER
+                setTextColor(Color.LTGRAY)
+                contentDescription = "${preset.label} text style, unlocked"
+                isClickable = true
+                isFocusable = true
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 36f * density
+                    setColor(Color.rgb(26, 26, 26))
+                }
+                setOnClickListener {
+                    clickListener.textStyleClick(index)
+                    hideTextStylePanel()
+                }
+            }
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply {
+                width = 0
+                height = (54 * density).toInt()
+                setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+            }
+            grid.addView(tile, params)
+        }
+    }
+
+    private fun buildFeatureShortcuts() {
+        val shortcuts = listOf(
+            FeatureShortcut("Contact Us", "contact"),
+            FeatureShortcut("Media Explorer", "▧"),
+            FeatureShortcut("Dictionary", "📖"),
+            FeatureShortcut("Name Generator", "✦"),
+            FeatureShortcut("AI (Beta)", "AI"),
+            FeatureShortcut("Incognito Mode", "◉"),
+            FeatureShortcut("Sticker", "▣"),
+            FeatureShortcut("Text Stickers", "▤"),
+            FeatureShortcut("Clipboard", "▢"),
+            FeatureShortcut("Text Editor", "✎"),
+            FeatureShortcut("Emoji", "☺"),
+            FeatureShortcut("Unicode Converter", "Ω"),
+            FeatureShortcut("Stylish Fonts", "Aa"),
+            FeatureShortcut("Stylish Decorations", "✧"),
+            FeatureShortcut("Stylist Decor", "❋"),
+            FeatureShortcut("Stylist Arts", "✿"),
+            FeatureShortcut("Select All", "▣"),
+            FeatureShortcut("Copy", "⧉"),
+            FeatureShortcut("Cut", "✂"),
+            FeatureShortcut("Settings", "⚙"),
+            FeatureShortcut("Hide keyboard", "⌄"),
+            FeatureShortcut("Smart Autocorrect", "✍"),
+            FeatureShortcut("Personal Dictionary", "📖"),
+            FeatureShortcut("Voice Typing", "🎙"),
+            FeatureShortcut("GIF & Stickers", "GIF"),
+            FeatureShortcut("Glide Typing", "☝")
+        )
+        val row = binding.featurePanel.featureItems
+        row.removeAllViews()
+        val density = resources.displayMetrics.density
+        shortcuts.forEach { shortcut ->
+            val tile = LinearLayout(context).apply {
+                orientation = VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                contentDescription = shortcut.title
+                setPadding((3 * density).toInt(), 0, (3 * density).toInt(), 0)
+                setOnClickListener {
+                    val primaryFeature = shortcut.title in setOf(
+                        "Smart Autocorrect", "Personal Dictionary", "Voice Typing", "GIF & Stickers", "Glide Typing"
+                    )
+                    if (!primaryFeature) {
+                        binding.featurePanel.root.visibility = GONE
+                        featureMenuOpen = false
+                        applyFeatureMenuState(false)
+                        clickListener.menuStateChanged(false)
+                        setEmojiQuickAccessVisible(true)
+                    }
+                    clickListener.featureClick(shortcut.title)
+                }
+            }
+            val icon: View = if (shortcut.title == "Contact Us") {
+                FrameLayout(context).apply {
+                    setBackgroundResource(R.drawable.bg_contact_us_circle)
+                    addView(
+                        ImageView(context).apply {
+                            setImageResource(R.drawable.ic_contact_us_bubble)
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                        },
+                        FrameLayout.LayoutParams(
+                            (23 * density).toInt(),
+                            (23 * density).toInt(),
+                            Gravity.CENTER
+                        )
+                    )
+                }
+            } else {
+                TextView(context).apply {
+                    text = shortcut.icon
+                    textSize = if (shortcut.icon == "AI" || shortcut.icon == "Aa") 23f else 28f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                }
+            }
+            val label = TextView(context).apply {
+                text = shortcut.title
+                textSize = 9.5f
+                gravity = Gravity.CENTER
+                maxLines = 2
+                setTextColor(Color.LTGRAY)
+            }
+            if (shortcut.title == "Contact Us") {
+                tile.addView(
+                    icon,
+                    LayoutParams((48 * density).toInt(), (48 * density).toInt()).apply {
+                        gravity = Gravity.CENTER_HORIZONTAL
+                    }
+                )
+            } else {
+                tile.addView(icon, LayoutParams(LayoutParams.MATCH_PARENT, (48 * density).toInt()))
+            }
+            tile.addView(label, LayoutParams(LayoutParams.MATCH_PARENT, (36 * density).toInt()))
+            row.addView(tile, LayoutParams((70 * density).toInt(), LayoutParams.MATCH_PARENT))
+        }
+    }
+
+    private fun setupStylishDecorationsPanel() {
+        val panel = binding.root.findViewById<LinearLayout>(R.id.stylish_decorations_panel)
+        val grid = binding.root.findViewById<GridLayout>(R.id.stylish_decorations_grid)
+        val back = binding.root.findViewById<TextView>(R.id.stylish_decorations_back)
+        val disable = binding.root.findViewById<TextView>(R.id.stylish_decorations_disable)
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        back.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.rgb(126, 87, 194))
+        }
+        back.setOnClickListener { closeStylishDecorationsPanel() }
+        disable.setOnClickListener { clickListener.decorationClick(null) }
+
+        grid.removeAllViews()
+        DecorationPresets.all.forEachIndexed { index, preset ->
+            val tile = FrameLayout(context).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.rgb(30, 30, 30))
+                }
+                contentDescription = if (preset.locked) "${preset.label}, locked" else preset.label
+                setOnClickListener {
+                    if (preset.locked) {
+                        Toast.makeText(context, "Premium decoration", Toast.LENGTH_SHORT).show()
+                    } else {
+                        clickListener.decorationClick(index)
+                    }
+                }
+            }
+            tile.addView(TextView(context).apply {
+                text = preset.preview
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                textSize = 15f
+                maxLines = 2
+                setPadding(dp(5), 0, dp(5), 0)
+            }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            if (preset.locked) {
+                tile.addView(TextView(context).apply {
+                    text = "🔒"
+                    gravity = Gravity.CENTER
+                    textSize = 12f
+                    setTextColor(Color.WHITE)
+                }, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.END or Gravity.BOTTOM))
+            }
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(index / 3, 1f),
+                GridLayout.spec(index % 3, 1f)
+            ).apply {
+                width = 0
+                height = dp(58)
+                setMargins(dp(4), dp(4), dp(4), dp(4))
+            }
+            grid.addView(tile, params)
+        }
+    }
+
+    fun openStylishDecorationsPanel() {
+        binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.numpadView.root.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
+        binding.emojiQuickAccess.visibility = GONE
+        binding.keyboardRows.visibility = GONE
+        binding.root.findViewById<View>(R.id.stylish_decorations_panel).visibility = VISIBLE
+    }
+
+    private fun closeStylishDecorationsPanel() {
+        binding.root.findViewById<View>(R.id.stylish_decorations_panel).visibility = GONE
+        binding.keyboardRows.visibility = VISIBLE
+        setEmojiQuickAccessVisible(true)
+    }
+
+    private fun hideTextStylePanel() {
+        binding.textStylePanel.visibility = GONE
+        setEmojiQuickAccessVisible(true)
+        binding.keyboardRows.visibility = VISIBLE
+    }
+
+    private fun toggleTextStylePanel() {
+        val show = binding.textStylePanel.visibility != VISIBLE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.numpadView.root.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        setEmojiQuickAccessVisible(!show)
+        binding.keyboardRows.visibility = if (show) GONE else VISIBLE
+        binding.textStylePanel.visibility = if (show) VISIBLE else GONE
+    }
+
+    private fun toggleFeaturePanel() {
+        val show = binding.featurePanel.root.visibility != VISIBLE
+        binding.textStylePanel.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.numpadView.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        binding.featurePanel.root.visibility = if (show) VISIBLE else GONE
+        featureMenuOpen = show
+        applyFeatureMenuState(show)
+        clickListener.menuStateChanged(show)
+        setEmojiQuickAccessVisible(!show)
+        binding.keyboardRows.visibility = VISIBLE
+    }
+
+    private fun applyFeatureMenuState(open: Boolean) {
+        toolbarButtonViews.forEach { it.visibility = if (open) GONE else VISIBLE }
+        binding.toolbarExpand.visibility = VISIBLE
+        if (open) binding.suggestionContainer.root.visibility = GONE
+    }
+
+    val isFeatureMenuOpen: Boolean get() = featureMenuOpen
+
+    fun openTextStylePanel() {
+        if (binding.textStylePanel.visibility != VISIBLE) toggleTextStylePanel()
+    }
+
+    /** Rebuilds the compact emoji strip from persisted recent emojis plus the emoji catalogue. */
+    fun refreshQuickEmojiRow() {
+        if (!::binding.isInitialized) return
+        val row = binding.emojiQuickRow
+        row.removeAllViews()
+        val recent = EmojiData.recentEmojis(context) + EmojiData.frequentEntries(context).map { it.emoji }
+        val fallback = EmojiData.emojis["Smileys"].orEmpty()
+        val items = (recent + fallback).distinct().take(12)
+        // Keep the strip large enough to match the reference while scaling with
+        // the user's keyboard-height preference on small screens.
+        val size = (rowHeight * 0.9f).toInt().coerceIn(42, 58)
+        items.forEach { emoji ->
+            val item = TextView(context).apply {
+                text = emoji
+                textSize = (textSize * 1.05f).coerceIn(26f, 34f)
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                minWidth = size
+                minHeight = size
+                setPadding(6, 0, 6, 0)
+                contentDescription = "Insert $emoji"
+                setOnClickListener {
+                    clickListener.emojiClick(emoji)
+                    EmojiData.addRecentEmoji(context, emoji)
+                    refreshQuickEmojiRow()
+                }
+            }
+            val params = LayoutParams(size, LayoutParams.MATCH_PARENT)
+            params.marginStart = 2
+            params.marginEnd = 2
+            row.addView(item, params)
+        }
+        applyEmojiQuickRowVisibility()
+    }
+
+    private fun setEmojiQuickAccessVisible(visible: Boolean) {
+        emojiQuickAccessRequestedVisible = visible
+        applyEmojiQuickRowVisibility()
+    }
+
+    private fun applyEmojiQuickRowVisibility() {
+        if (!::binding.isInitialized) return
+        if (flashboardCollapsed) {
+            binding.emojiQuickAccess.visibility = GONE
+            return
+        }
+        val shouldShow = emojiQuickAccessRequestedVisible && Prefs.getEmojiQuickRowEnabled(context)
+        binding.emojiQuickAccess.visibility = if (shouldShow) VISIBLE else GONE
+    }
+
+    fun refreshQuickEmojiRowVisibility() {
+        if (!::binding.isInitialized || flashboardCollapsed) return
+        applyEmojiQuickRowVisibility()
+    }
+
+    fun refreshEmojiStyle() {
+        if (!::binding.isInitialized) return
+        emojiAdapter.refreshStyle()
+        refreshQuickEmojiRow()
+        val selected = binding.emojiView.emojiCategories.children.firstOrNull { it.background != null }?.tag as? String ?: "Recent"
+        emojiAdapter.updateEmojis(EmojiData.entriesForCategory(context, selected).map { it.emoji })
+    }
+
+    fun setLetterKeys(keySet: Map<String, String>) {
+        binding.lA.text = keySet["a"]
+        binding.lB.text = keySet["b"]
+        binding.lC.text = keySet["c"]
+        binding.lD.text = keySet["d"]
+        binding.lE.text = keySet["e"]
+        binding.lF.text = keySet["f"]
+        binding.lG.text = keySet["g"]
+        binding.lH.text = keySet["h"]
+        binding.lI.text = keySet["i"]
+        binding.lJ.text = keySet["j"]
+        binding.lK.text = keySet["k"]
+        binding.lL.text = keySet["l"]
+        binding.lM.text = keySet["m"]
+        binding.lN.text = keySet["n"]
+        binding.lO.text = keySet["o"]
+        binding.lP.text = keySet["p"]
+        binding.lQ.text = keySet["q"]
+        binding.lR.text = keySet["r"]
+        binding.lS.text = keySet["s"]
+        binding.lT.text = keySet["t"]
+        binding.lU.text = keySet["u"]
+        binding.lV.text = keySet["v"]
+        binding.lW.text = keySet["w"]
+        binding.lX.text = keySet["x"]
+        binding.lY.text = keySet["y"]
+        binding.lZ.text = keySet["z"]
+    }
+
+    fun setSecondaryLabels(secondaryLabels: Map<String, String>?) {
+        val labels = secondaryLabels ?: mapOf(
+            "q" to "1", "w" to "2", "e" to "3", "r" to "4", "t" to "5",
+            "y" to "6", "u" to "7", "i" to "8", "o" to "9", "p" to "0",
+            "a" to "@", "s" to "#", "d" to "\$", "f" to "%", "g" to "&",
+            "h" to "*", "j" to "-", "k" to "=", "l" to "(",
+            "z" to ")", "x" to "!", "c" to "\"", "v" to "'", "b" to ":",
+            "n" to ";", "m" to "/"
+        )
+        binding.lQ.setSecondaryLabel(labels["q"])
+        binding.lW.setSecondaryLabel(labels["w"])
+        binding.lE.setSecondaryLabel(labels["e"])
+        binding.lR.setSecondaryLabel(labels["r"])
+        binding.lT.setSecondaryLabel(labels["t"])
+        binding.lY.setSecondaryLabel(labels["y"])
+        binding.lU.setSecondaryLabel(labels["u"])
+        binding.lI.setSecondaryLabel(labels["i"])
+        binding.lO.setSecondaryLabel(labels["o"])
+        binding.lP.setSecondaryLabel(labels["p"])
+        val showDefaultSymbolHints = secondaryLabels != null
+        binding.lA.setSecondaryLabel(labels["a"], showDefaultSymbolHints)
+        binding.lS.setSecondaryLabel(labels["s"], showDefaultSymbolHints)
+
+        binding.lB.setSecondaryLabel(labels["b"], showDefaultSymbolHints)
+        binding.lC.setSecondaryLabel(labels["c"], showDefaultSymbolHints)
+        binding.lD.setSecondaryLabel(labels["d"], showDefaultSymbolHints)
+        binding.lE.setSecondaryLabel(labels["e"])
+        binding.lF.setSecondaryLabel(labels["f"], showDefaultSymbolHints)
+        binding.lG.setSecondaryLabel(labels["g"], showDefaultSymbolHints)
+        binding.lH.setSecondaryLabel(labels["h"], showDefaultSymbolHints)
+        binding.lI.setSecondaryLabel(labels["i"])
+        binding.lJ.setSecondaryLabel(labels["j"], showDefaultSymbolHints)
+        binding.lK.setSecondaryLabel(labels["k"], showDefaultSymbolHints)
+        binding.lL.setSecondaryLabel(labels["l"], showDefaultSymbolHints)
+        binding.lM.setSecondaryLabel(labels["m"], showDefaultSymbolHints)
+        binding.lN.setSecondaryLabel(labels["n"], showDefaultSymbolHints)
+        binding.lO.setSecondaryLabel(labels["o"])
+        binding.lP.setSecondaryLabel(labels["p"])
+        binding.lQ.setSecondaryLabel(labels["q"])
+        binding.lR.setSecondaryLabel(labels["r"])
+        binding.lS.setSecondaryLabel(labels["s"], showDefaultSymbolHints)
+        binding.lT.setSecondaryLabel(labels["t"])
+        binding.lU.setSecondaryLabel(labels["u"])
+        binding.lV.setSecondaryLabel(labels["v"], showDefaultSymbolHints)
+        binding.lW.setSecondaryLabel(labels["w"])
+        binding.lX.setSecondaryLabel(labels["x"], showDefaultSymbolHints)
+        binding.lY.setSecondaryLabel(labels["y"])
+        binding.lZ.setSecondaryLabel(labels["z"], showDefaultSymbolHints)
+
+        listOf(
+            binding.lQ, binding.lW, binding.lE, binding.lR, binding.lT,
+            binding.lY, binding.lU, binding.lI, binding.lO, binding.lP
+        ).forEach { it.setSecondaryLabelMetrics(rightPadding = 16f, topPadding = 10f, sizeScale = 0.34f) }
+    }
+
+    fun setNumberSymbolsMode(active: Boolean, secondPage: Boolean, finalHomeRowSymbol: String?) {
+        if (!::binding.isInitialized) return
+        binding.panel.text = if (active) {
+            context.getString(R.string.ui_abc_dacf5c)
+        } else {
+            context.getString(R.string.keyboard_text_123_40bd001)
+        }
+        binding.lang.visibility = if (active) GONE else VISIBLE
+        binding.symbol1.visibility = if (active) VISIBLE else GONE
+        binding.symbol1.text = "12\n34"
+        binding.symbol1.textSize = 12f
+        binding.symbol1.contentDescription = if (active) "Open numeric keypad" else null
+        binding.blank1.visibility = if (active) GONE else VISIBLE
+        binding.blank2.visibility = if (active) GONE else VISIBLE
+        binding.colonWijesekara.visibility = if (active) VISIBLE else GONE
+        finalHomeRowSymbol?.let {
+            binding.colonWijesekara.text = it
+            binding.colonWijesekara.tag = it
+        }
+        if (active && secondPage) {
+            binding.comma.text = "<"
+            binding.comma.tag = "<"
+            binding.dot.text = ">"
+            binding.dot.tag = ">"
+        } else {
+            binding.comma.text = ","
+            binding.comma.tag = "44"
+            binding.dot.text = "."
+            binding.dot.tag = "46"
+        }
+        binding.shift.contentDescription = if (active) {
+            "Switch symbol page"
+        } else {
+            context.getString(R.string.keyboard_a11y_shift_469d5b1)
+        }
+        binding.shiftIcon.visibility = if (active) GONE else VISIBLE
+        binding.shiftSymbolsLabel.visibility = if (active) VISIBLE else GONE
+        // Keep the symbol-page switch label at the same regular weight as the other key labels.
+        binding.shiftSymbolsLabel.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        if (active) binding.shiftSymbolsLabel.text = if (secondPage) "?123" else "=/<"
+    }
+
+    fun setNumberKeys(keyLabels: Map<String, String>) {
+        binding.n1.text = keyLabels["1"]
+        binding.n2.text = keyLabels["2"]
+        binding.n3.text = keyLabels["3"]
+        binding.n4.text = keyLabels["4"]
+        binding.n5.text = keyLabels["5"]
+        binding.n6.text = keyLabels["6"]
+        binding.n7.text = keyLabels["7"]
+        binding.n8.text = keyLabels["8"]
+        binding.n9.text = keyLabels["9"]
+        binding.n0.text = keyLabels["0"]
+    }
+
+    fun setSpecialKeys(keyLabels: Map<String, String>) {
+        keyLabels[";"]?.let { binding.colonWijesekara.text = it }
+        keyLabels[","]?.let { binding.commaWijesekara.text = it }
+        keyLabels["."]?.let { binding.dot.text = it }
+    }
+
+    fun setLangIndicator(text: String) {
+        // Video-style circular language button: English starts as "En" and
+        // Sinhala layouts are shown with the Sinhala label "සිං".
+        binding.toolbarLanguage.text = when (text.uppercase()) {
+            "SI", "SINHALA" -> "සිං"
+            else -> "En"
+        }
+        binding.toolbarLanguage.contentDescription = if (text.equals("SI", ignoreCase = true)) {
+            "Sinhala language"
+        } else {
+            "English language"
+        }
+    }
+
+    fun setLangIndicatorIcon(iconResId: Int) {
+        binding.lang.setImageResource(iconResId)
+    }
+
+    fun updateDimensions(newRowHeight: Int, newTextSize: Int) {
+        if (!::binding.isInitialized) return
+        this.rowHeight = newRowHeight
+        this.textSize = newTextSize
+
+        binding.keyRow1.layoutParams.height = newRowHeight
+        binding.keyRow2.layoutParams.height = newRowHeight
+        binding.keyRow3.layoutParams.height = newRowHeight
+        binding.keyRow4.layoutParams.height = newRowHeight
+        binding.keyRow5.layoutParams.height = newRowHeight
+
+        binding.keyRow1.requestLayout()
+        binding.keyRow2.requestLayout()
+        binding.keyRow3.requestLayout()
+        binding.keyRow4.requestLayout()
+        binding.keyRow5.requestLayout()
+
+        for (row in binding.keyboardRows.children) {
+            if (row is LinearLayout) {
+                for (button in row.children) {
+                    if (button is KeyboardButton) {
+                        button.textSize = newTextSize.toFloat()
+                        button.requestLayout()
+                        button.invalidate()
+                    }
+                }
+            }
+        }
+
+        val density = resources.displayMetrics.density
+        val targetIconSize = newTextSize * density
+        val padding = max(0, ((newRowHeight - targetIconSize) / 2).toInt())
+        binding.emojiView.btnBackspace.setPadding(padding, padding, padding, padding)
+        binding.emojiView.btnAbc.setPadding(padding, padding, padding, padding)
+
+        binding.emojiView.root.layoutParams.height = newRowHeight * 5
+        binding.emojiView.emojiSearch.textSize = (newTextSize * 0.42f).coerceIn(13f, 18f)
+        binding.emojiView.emojiBottomBar.layoutParams.height = newRowHeight
+        binding.clipboardView.root.layoutParams.height = newRowHeight * 5
+        binding.numpadView.root.layoutParams.height = newRowHeight * 5
+        binding.textEditorPanel.root.layoutParams.height = newRowHeight * 6
+
+        for (row in binding.numpadView.numpadRoot.children) {
+            if (row is LinearLayout) {
+                for (button in row.children) {
+                    if (button is KeyboardButton) {
+                        button.textSize = (newTextSize * 0.9f).coerceIn(18f, 32f)
+                        button.requestLayout()
+                        button.invalidate()
+                    }
+                }
+            }
+        }
+
+        refreshQuickEmojiRow()
+        binding.keyboardRows.requestLayout()
+        binding.root.requestLayout()
+        requestLayout()
+        invalidate()
+    }
+
+    var isNumpadMode = false
+        private set
+
+    fun refreshClipboardList() {
+        if (!::binding.isInitialized) return
+        val isEnabled = ClipboardHistoryManager.isEnabled(context)
+        binding.clipboardView.switchClipboardToggle.isChecked = isEnabled
+        val items = ClipboardHistoryManager.getItems(context)
+
+        if (items.isEmpty() || !isEnabled) {
+            clipboardAdapter?.submitList(emptyList())
+            binding.clipboardView.tvEmptyClipboard.visibility = VISIBLE
+            binding.clipboardView.tvEmptyClipboard.text = if (!isEnabled) {
+                "Clipboard history is paused."
+            } else {
+                "Copied text will show up here"
+            }
+            binding.clipboardView.clipboardRecycler.visibility = GONE
+        } else {
+            binding.clipboardView.tvEmptyClipboard.visibility = GONE
+            binding.clipboardView.clipboardRecycler.visibility = VISIBLE
+            clipboardAdapter?.submitList(items)
+        }
+    }
+
+    private fun setupCalculator() {
+        binding.calculatorView.root.layoutParams.height = rowHeight * 5
+        val buttons = listOf(
+            binding.calculatorView.calculator0,
+            binding.calculatorView.calculator1,
+            binding.calculatorView.calculator2,
+            binding.calculatorView.calculator3,
+            binding.calculatorView.calculator4,
+            binding.calculatorView.calculator5,
+            binding.calculatorView.calculator6,
+            binding.calculatorView.calculator7,
+            binding.calculatorView.calculator8,
+            binding.calculatorView.calculator9,
+            binding.calculatorView.calculatorDot,
+            binding.calculatorView.calculatorDivide,
+            binding.calculatorView.calculatorMultiply,
+            binding.calculatorView.calculatorPlus,
+            binding.calculatorView.calculatorMinus,
+            binding.calculatorView.calculatorEquals
+        )
+        buttons.forEach { button ->
+            button.textSize = textSize.toFloat()
+            button.background = AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+            button.clickListener = { value -> onCalculatorInput(value) }
+        }
+        listOf(
+            binding.calculatorView.calculatorDivide,
+            binding.calculatorView.calculatorMultiply,
+            binding.calculatorView.calculatorMinus,
+            binding.calculatorView.calculatorPlus
+        ).forEach { it.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        binding.calculatorView.calculatorEquals.typeface =
+            Typeface.create("sans-serif-black", Typeface.NORMAL)
+        binding.calculatorView.calculatorClear.background =
+            AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+        binding.calculatorView.calculatorBackspace.background =
+            AppCompatResources.getDrawable(context, R.drawable.bg_calculator_key)
+        binding.calculatorView.calculatorClear.setOnClickListener {
+            calculatorExpression = ""
+            updateCalculatorDisplay()
+        }
+        binding.calculatorView.calculatorBackspace.setOnClickListener {
+            if (calculatorExpression.isNotEmpty()) calculatorExpression = calculatorExpression.dropLast(1)
+            updateCalculatorDisplay()
+        }
+        binding.calculatorView.calculatorClose.setOnClickListener { toggleCalculatorView(false) }
+        updateCalculatorDisplay()
+    }
+
+    private fun onCalculatorInput(rawValue: String) {
+        val value = when (rawValue) {
+            "÷" -> "/"
+            "×" -> "*"
+            "−" -> "-"
+            else -> rawValue
+        }
+        if (value == "=") {
+            evaluateCalculatorExpression()?.let { result ->
+                calculatorExpression = result
+                clickListener.specialClick(result)
+            }
+        } else if (value in listOf("+", "-", "*", "/")) {
+            if (calculatorExpression.isEmpty()) {
+                if (value == "-") calculatorExpression = value
+            } else if (calculatorExpression.last() in "+-*/") {
+                calculatorExpression = calculatorExpression.dropLast(1) + value
+            } else {
+                calculatorExpression += value
+            }
+        } else if (value == ".") {
+            val currentNumber = calculatorExpression.takeLastWhile { it.isDigit() || it == '.' }
+            if (!currentNumber.contains('.')) calculatorExpression += if (currentNumber.isEmpty()) "0." else "."
+        } else if (value.all { it.isDigit() }) {
+            calculatorExpression += value
+        }
+        updateCalculatorDisplay()
+    }
+
+    private fun updateCalculatorDisplay() {
+        val display = calculatorExpression
+            .replace("/", "÷")
+            .replace("*", "×")
+            .replace("-", "−")
+            .ifEmpty { "" }
+        binding.calculatorView.calculatorDisplay.text = display
+    }
+
+    private fun evaluateCalculatorExpression(): String? {
+        if (calculatorExpression.isBlank() || calculatorExpression.last() in "+-*/") return null
+        val numbers = mutableListOf<Double>()
+        val operators = mutableListOf<Char>()
+        var number = StringBuilder()
+
+        fun applyOperation(): Boolean {
+            if (numbers.size < 2 || operators.isEmpty()) return false
+            val right = numbers.removeAt(numbers.lastIndex)
+            val left = numbers.removeAt(numbers.lastIndex)
+            when (operators.removeAt(operators.lastIndex)) {
+                '+' -> numbers.add(left + right)
+                '-' -> numbers.add(left - right)
+                '*' -> numbers.add(left * right)
+                '/' -> if (right != 0.0) numbers.add(left / right) else return false
+            }
+            return true
+        }
+
+        fun precedence(operator: Char) = if (operator == '+' || operator == '-') 1 else 2
+
+        calculatorExpression.forEachIndexed { index, char ->
+            if (char.isDigit() || char == '.' || (char == '-' && (index == 0 || calculatorExpression[index - 1] in "+-*/"))) {
+                number.append(char)
+            } else if (char in "+-*/") {
+                if (number.isEmpty()) return null
+                numbers.add(number.toString().toDoubleOrNull() ?: return null)
+                number = StringBuilder()
+                while (operators.isNotEmpty() && precedence(operators.last()) >= precedence(char)) {
+                    if (!applyOperation()) return null
+                }
+                operators.add(char)
+            } else return null
+        }
+        if (number.isEmpty()) return null
+        numbers.add(number.toString().toDoubleOrNull() ?: return null)
+        while (operators.isNotEmpty()) if (!applyOperation()) return null
+        if (numbers.size != 1 || !numbers[0].isFinite()) return null
+        return if (numbers[0] % 1.0 == 0.0) numbers[0].toLong().toString() else numbers[0].toString()
+    }
+
+    fun toggleCalculatorView(visible: Boolean) {
+        if (!::binding.isInitialized) return
+        val calculator = binding.calculatorView.root
+        if (!visible) {
+            calculator.animate()
+                .translationY(calculator.height.toFloat())
+                .setDuration(180L)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    calculator.visibility = GONE
+                    calculator.translationY = 0f
+                    binding.topBar.visibility = VISIBLE
+                    binding.keyboardRows.visibility = VISIBLE
+                    setEmojiQuickAccessVisible(true)
+                }
+                .start()
+            return
+        }
+        binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.numpadView.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
+        binding.topBar.visibility = GONE
+        binding.keyboardRows.visibility = GONE
+        calculator.visibility = VISIBLE
+        calculator.post {
+            calculator.translationY = calculator.height.toFloat()
+            calculator.animate()
+                .translationY(0f)
+                .setDuration(220L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
+        setEmojiQuickAccessVisible(false)
+    }
+
+    fun toggleNumpadView(visible: Boolean) {
+        if (!::binding.isInitialized) return
+        binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        binding.calculatorView.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        setEmojiQuickAccessVisible(true)
+        isNumpadMode = visible
+        if (visible) {
+            binding.keyboardRows.visibility = GONE
+            binding.emojiView.root.visibility = GONE
+            binding.clipboardView.root.visibility = GONE
+            binding.numpadView.root.visibility = VISIBLE
+            binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+            binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+        } else {
+            binding.numpadView.root.visibility = GONE
+            binding.keyboardRows.visibility = VISIBLE
+            binding.emojiView.root.visibility = GONE
+            binding.clipboardView.root.visibility = GONE
+            binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+            binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+        }
+    }
+
+    fun toggleTextEditor() {
+        if (!::binding.isInitialized) return
+        binding.textStylePanel.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        val visible = binding.textEditorPanel.root.visibility != VISIBLE
+        binding.topBar.visibility = if (visible) GONE else VISIBLE
+        setEmojiQuickAccessVisible(!visible)
+        binding.keyboardRows.visibility = if (visible) GONE else VISIBLE
+        binding.numpadView.root.visibility = GONE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = if (visible) VISIBLE else GONE
+    }
+
+    val isTextEditorVisible: Boolean
+        get() = ::binding.isInitialized && binding.textEditorPanel.root.isVisible
+
+    fun setEditorSelectionMode(enabled: Boolean) {
+        if (!::binding.isInitialized) return
+        binding.textEditorPanel.editorSelect.text = if (enabled) "DONE" else "SELECT"
+        binding.textEditorPanel.editorSelect.isSelected = enabled
+    }
+
+    fun toggleFlashboard() {
+        if (!::binding.isInitialized) return
+        if (flashboardCollapsed) {
+            restoreFromFlashboard()
+            return
+        }
+
+        val managedViews = listOf(
+            binding.topBar,
+            binding.featurePanel.root,
+            binding.textStylePanel,
+            binding.editToolbar.root,
+            binding.emojiQuickAccess,
+            binding.keyboardRows,
+            binding.emojiView.root,
+            binding.clipboardView.root,
+            binding.numpadView.root,
+            binding.textEditorPanel.root
+        )
+        flashboardVisibilitySnapshot = managedViews.map { it to it.visibility }
+        flashboardCollapsed = true
+        keyboardBackgroundBeforeFlashboard = binding.root.background
+        binding.root.background = Color.TRANSPARENT.toDrawable()
+
+        binding.flashboardPill.visibility = VISIBLE
+        binding.flashboardPill.alpha = 0f
+        binding.flashboardPill.bringToFront()
+        binding.flashboardPill.animate().alpha(1f).setDuration(180L).start()
+
+        managedViews.filter { it.isVisible }.forEach { view ->
+            view.animate().cancel()
+            view.animate()
+                .translationY(view.height.coerceAtLeast(rowHeight).toFloat())
+                .alpha(0f)
+                .setDuration(180L)
+                .withEndAction {
+                    view.visibility = GONE
+                    view.translationY = 0f
+                    view.alpha = 1f
+                    requestLayout()
+                }
+                .start()
+        }
+        requestLayout()
+    }
+
+    private fun restoreFromFlashboard() {
+        val snapshot = flashboardVisibilitySnapshot ?: return
+        flashboardCollapsed = false
+        binding.root.background = keyboardBackgroundBeforeFlashboard
+        binding.flashboardPill.animate().cancel()
+        binding.flashboardPill.visibility = GONE
+        binding.flashboardPill.alpha = 1f
+
+        snapshot.forEach { (view, savedVisibility) ->
+            view.animate().cancel()
+            view.visibility = savedVisibility
+            if (savedVisibility == VISIBLE) {
+                view.alpha = 0f
+                view.translationY = (rowHeight * 0.35f)
+                view.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(220L)
+                    .start()
+            } else {
+                view.alpha = 1f
+                view.translationY = 0f
+            }
+        }
+        applyEmojiQuickRowVisibility()
+        flashboardVisibilitySnapshot = null
+        requestLayout()
+    }
+
+    fun toggleEmojiView(visible: Boolean) {
+        if (!::binding.isInitialized) return
+        binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        setEmojiQuickAccessVisible(true)
+        binding.emojiView.root.animate().cancel()
+        if (visible) {
+            binding.keyboardRows.visibility = GONE
+            binding.numpadView.root.visibility = GONE
+            binding.clipboardView.root.visibility = GONE
+            binding.emojiView.root.visibility = VISIBLE
+            binding.emojiView.root.alpha = 0f
+            binding.emojiView.root.translationY = rowHeight * 0.18f
+            binding.emojiView.root.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(240L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+            binding.btnEmoji.setImageResource(R.drawable.ic_keyboard_arrow_left)
+            binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+
+            val firstChild = binding.emojiView.emojiCategories.getChildAt(0) as? TextView
+            if (firstChild?.background != null) {
+                emojiAdapter.updateEmojis(EmojiData.emojis["Recent"] ?: emptyList())
+            }
+        } else {
+            binding.emojiView.root.visibility = GONE
+            binding.emojiView.root.alpha = 1f
+            binding.emojiView.root.translationY = 0f
+            binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+            if (isNumpadMode) {
+                binding.numpadView.root.visibility = VISIBLE
+                binding.keyboardRows.visibility = GONE
+            } else {
+                binding.keyboardRows.visibility = VISIBLE
+                binding.numpadView.root.visibility = GONE
+            }
+        }
+    }
+
+    fun toggleClipboardView(visible: Boolean) {
+        if (!::binding.isInitialized) return
+        binding.featurePanel.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        if (visible) {
+            binding.keyboardRows.visibility = GONE
+            binding.numpadView.root.visibility = GONE
+            binding.emojiView.root.visibility = GONE
+            binding.clipboardView.root.visibility = VISIBLE
+            binding.btnClipboard.setImageResource(R.drawable.ic_keyboard_arrow_left)
+            binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+            refreshClipboardList()
+        } else {
+            binding.clipboardView.root.visibility = GONE
+            binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+            if (isNumpadMode) {
+                binding.numpadView.root.visibility = VISIBLE
+                binding.keyboardRows.visibility = GONE
+            } else {
+                binding.keyboardRows.visibility = VISIBLE
+                binding.numpadView.root.visibility = GONE
+            }
+        }
+    }
+
+    // Expose top bar and suggestion views for IME to control
+    val topBarView: LinearLayout get() = binding.topBar
+    val toolbarExpandView: View get() = binding.toolbarExpand
+    val emojiButtonView: ImageView get() = binding.btnEmoji
+    val clipboardButtonView: ImageView get() = binding.btnClipboard
+    val toolbarButtonViews: List<View> get() = listOf(
+        binding.toolbarLanguage,
+        binding.btnEmoji,
+        binding.toolbarTextTools,
+        binding.btnClipboard,
+        binding.toolbarFont,
+        binding.toolbarEdit
+    )
+    val numpadActionView: ImageView get() = binding.numpadView.numAction
+    // suggestionContainer in the binding is a generated binding object; use its root view when a View is expected
+    val suggestionContainerView: View get() = binding.suggestionContainer.root
+    fun getSuggestionTextViews(): List<TextView> {
+        val list = ArrayList<TextView>()
+        // Use the root view of the suggestion container binding to access children
+        val suggestionContainerRoot = binding.suggestionContainer.root
+
+        if (suggestionContainerRoot is ViewGroup) {
+            // Iterate children and check tag to ensure correct order (0, 1, 2)
+            for (child in suggestionContainerRoot.children) {
+                if (child is TextView && child.tag?.toString()?.startsWith("suggest_") == true) {
+                    list.add(child)
+                }
+            }
+            // Sort the list based on the numeric part of the tag
+            list.sortBy { it.tag.toString().substringAfter("_").toIntOrNull() ?: Int.MAX_VALUE }
+        }
+        return list
+    }
+}

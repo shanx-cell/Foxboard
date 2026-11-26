@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingTop="2dp"
+    android:background="@color/emoji_panel_background">
+
+    <LinearLayout
+        android:id="@+id/emoji_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:background="@color/emoji_panel_background">
+
+        <ImageView
+            android:id="@+id/btn_emoji_search"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_toolbar_circle"
+            android:contentDescription="Search emoji"
+            android:padding="10dp"
+            android:src="@drawable/ic_search" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="😊"
+            android:textColor="@color/keyboard_primary_text"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="GIF"
+            android:textColor="@color/keyboard_secondary_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="▣"
+            android:textColor="@color/keyboard_secondary_text"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Aa"
+            android:textColor="@color/keyboard_secondary_text"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_emoji_delete"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_toolbar_circle"
+            android:contentDescription="Delete emoji"
+            android:padding="10dp"
+            android:src="@drawable/ic_backspace" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/emoji_search"
+        android:importantForAutofill="no"
+        tools:targetApi="o"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginHorizontal="8dp"
+        android:background="@drawable/bg_toolbar_circle"
+        android:hint="@string/hint_search_emoji_338eae"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="16dp"
+        android:textColor="?attr/foreground"
+        android:textColorHint="?attr/foreground_2"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <HorizontalScrollView
+        android:id="@+id/emoji_categories_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        android:background="@color/emoji_panel_background">
+        <LinearLayout
+            android:id="@+id/emoji_categories"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp" />
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/emoji_section_title"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:text="RECENTLY USAGE"
+        android:textColor="@color/keyboard_secondary_text"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/emoji_grid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="2dp"
+        android:scrollbars="none"
+        android:clipToPadding="false" />
+
+    <LinearLayout
+        android:id="@+id/emojiBottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="2dp"
+        android:background="@color/emoji_panel_background">
+        <ImageView
+            android:id="@+id/btn_abc"
+            android:layout_width="48dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_emoji_return"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_keyboard_arrow_left"
+            android:contentDescription="@string/a11y_keyboard_3fbcf2" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="14dp"
+            android:gravity="center"
+            android:text="😊"
+            android:textColor="@color/keyboard_primary_text"
+            android:textSize="20sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="18dp"
+            android:gravity="center"
+            android:text="GIF"
+            android:textColor="@color/keyboard_secondary_text"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="18dp"
+            android:gravity="center"
+            android:text="▣"
+            android:textColor="@color/keyboard_secondary_text"
+            android:textSize="20sp" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+        <ImageView
+            android:id="@+id/btn_backspace"
+            android:layout_width="48dp"
+            android:layout_height="42dp"
+            android:background="@drawable/key_background_function"
+            android:contentDescription="@string/a11y_delete_emoji_or_character_619830"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_backspace" />
+    </LinearLayout>
+</LinearLayout>
