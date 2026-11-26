@@ -83,6 +83,7 @@ class KeyboardButton : AppCompatTextView {
 
     var clickListener: (tag: String) -> Unit = { }
     var repeatsWhileHeld: Boolean = false
+    var showPreviewBeforeClick: Boolean = false
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
     private var pendingTapValue: String? = null
@@ -272,8 +273,9 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     pendingTapValue = tagString.takeIf { hasLongPressAlternates() || longPressAction != null }
+                    if (showPreviewBeforeClick) showPreview(tagString)
                     if (pendingTapValue == null && !gestureTapDeferred) clickListener.invoke(tagString)
-                    showPreview(tagString)
+                    if (!showPreviewBeforeClick) showPreview(tagString)
                     startRepeating(tagString)
                     true
                 }
