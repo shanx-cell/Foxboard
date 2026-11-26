@@ -482,7 +482,7 @@ class KeyboardButton : AppCompatTextView {
         val preview = previewView ?: AppCompatTextView(context).apply {
             gravity = CENTER
             textSize = 34f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
         }.also { previewView = it }
         if (preview.parent !== container) {
