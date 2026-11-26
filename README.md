@@ -67,6 +67,68 @@ All input processing happens locally on the device and only in memory.
 
 ---
 
+## Local Android APK Build
+
+The repository includes a Gradle Wrapper, so a system-wide Gradle installation is not required. The project uses Android Gradle Plugin `8.13.2`, Gradle `8.13`, Java `17`, and Android SDK platform `34`.
+
+### Requirements
+
+- Java Development Kit (JDK) 17. JDK 21 also works with the current Gradle version, but JDK 17 is the recommended project toolchain.
+- Android SDK with these packages installed:
+  - `platform-tools`
+  - `platforms;android-34`
+  - `build-tools;35.0.0`
+- Android SDK command-line tools or Android Studio.
+
+Android Studio users can install the SDK packages from **Tools > SDK Manager**. Command-line users can run:
+
+```bash
+sdkmanager "platform-tools" "platforms;android-34" "build-tools;35.0.0"
+```
+
+Set `ANDROID_HOME` or `ANDROID_SDK_ROOT` to the SDK directory if it is not detected automatically. If Gradle cannot find the SDK, create `local.properties` in the repository root with the SDK path:
+
+```properties
+sdk.dir=/absolute/path/to/Android/Sdk
+```
+
+On Windows, use escaped backslashes or forward slashes, for example `sdk.dir=C:/Users/YourName/AppData/Local/Android/Sdk`.
+
+### Build a debug APK
+
+Linux/macOS:
+
+```bash
+chmod +x ./gradlew   # only needed once after a fresh checkout
+./gradlew :app:assembleUnicodeDebug
+```
+
+Windows PowerShell:
+
+```powershell
+.\gradlew.bat :app:assembleUnicodeDebug
+```
+
+The APK is generated at:
+
+```text
+app/build/outputs/apk/unicode/debug/app-unicode-debug.apk
+```
+
+### Run checks and install on a connected device
+
+```bash
+./gradlew :app:lintUnicodeDebug
+./gradlew :app:testUnicodeDebugUnitTest
+adb install -r app/build/outputs/apk/unicode/debug/app-unicode-debug.apk
+```
+
+After installation, enable **Fox Keyboard** in the device's keyboard settings and select it as the active input method. To build a clean APK, run `./gradlew clean :app:assembleUnicodeDebug`.
+
+The first Gradle run downloads the pinned Gradle distribution and dependencies. Later builds use the local Gradle cache and are faster.
+
+---
+
 <div align="center">
 <img alt="App image" src="https://raw.githubusercontent.com/xzunk/Foxkeyboard/refs/heads/main/media/image/1.jpeg" width="30%">
 <img alt="App image" src="https://raw.githubusercontent.com/xzunk/Foxkeyboard/refs/heads/main/media/image/2.jpeg" width="30%">
