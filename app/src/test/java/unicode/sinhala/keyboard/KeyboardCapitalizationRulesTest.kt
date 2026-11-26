@@ -13,29 +13,39 @@ class KeyboardCapitalizationRulesTest {
     }
 
     @Test
-    fun numbersFollowedByOneOrMoreSpacesPrepareOneShotCapitalization() {
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("123 "))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("123  "))
+    fun numbersFollowedBySpacesStayLowercase() {
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123 "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123  "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123 Abc"))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("123 ")) // backspace removed the capitalized letter
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123 ")) // after backspacing the letter
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123")) // backspace removed the separator
     }
 
     @Test
-    fun symbolsRequireASeparatingSpaceBeforeCapitalization() {
+    fun leadingSymbolsStayLowercaseAfterSpaces() {
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("@hello"))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("@ "))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("# "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("@ "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("# "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("# apple"))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("##  "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("##  "))
     }
 
     @Test
-    fun mixedNumberAndSymbolRunNeedsSpaceEvenWhenItEndsWithSentencePunctuation() {
+    fun mixedLeadingNumberAndSymbolRunStaysLowercaseAfterSpace() {
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+?"))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize(".7&+? "))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize(".7&+?  "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+? "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+?  "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+? A"))
+    }
+
+    @Test
+    fun leadingPunctuationAndNumbersDoNotCapitalizeTheNextWord() {
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("."))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(". "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("? "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(", "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("1 "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("@ "))
     }
 
     @Test

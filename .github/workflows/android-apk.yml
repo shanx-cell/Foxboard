@@ -33,6 +33,9 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;35.0.0"
 
+      - name: Run unit tests
+        run: ./gradlew :app:testUnicodeDebugUnitTest --stacktrace --no-daemon
+
       - name: Build debug APK
         run: ./gradlew :app:assembleUnicodeDebug --stacktrace --no-daemon
 

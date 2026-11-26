@@ -11,6 +11,16 @@ internal object KeyboardCapitalizationRules {
 
         val previousCharacter = trimmed.last()
         val hasSeparatingSpace = textBeforeCursor.lastOrNull()?.isWhitespace() == true
+
+        // A leading number or symbol (for example "1 ", "@ ", or "? ") is not
+        // a sentence boundary. Keep the next word lowercase in these cases.
+        if (trimmed.none { it.isLetter() } &&
+            (previousCharacter.isDigit() ||
+                (!previousCharacter.isLetterOrDigit() && !previousCharacter.isWhitespace()))
+        ) {
+            return false
+        }
+
         if (previousCharacter in sentenceEndings) {
             val tokenBeforeEnding = trimmed.dropLast(1).takeLastWhile { !it.isWhitespace() }
             val hasNumberOrOperator = tokenBeforeEnding.any { character ->

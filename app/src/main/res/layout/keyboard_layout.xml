@@ -220,7 +220,7 @@
     <HorizontalScrollView
         android:id="@+id/emoji_quick_access"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="26dp"
         android:background="?attr/fox_background"
         android:scrollbars="none"
         android:overScrollMode="never">

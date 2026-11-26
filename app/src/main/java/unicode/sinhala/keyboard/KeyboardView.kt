@@ -1150,18 +1150,18 @@ class KeyboardView(
         val recent = EmojiData.recentEmojis(context) + EmojiData.frequentEntries(context).map { it.emoji }
         val fallback = EmojiData.emojis["Smileys"].orEmpty()
         val items = (recent + fallback).distinct().take(12)
-        // Keep the strip large enough to match the reference while scaling with
+        // Keep the compact strip at about half its previous size, scaled with
         // the user's keyboard-height preference on small screens.
-        val size = (rowHeight * 0.9f).toInt().coerceIn(42, 58)
+        val size = (rowHeight * 0.45f).toInt().coerceIn(21, 26)
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
-                textSize = (textSize * 1.05f).coerceIn(26f, 34f)
+                textSize = (textSize * 0.525f).coerceIn(13f, 17f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
                 minWidth = size
                 minHeight = size
-                setPadding(6, 0, 6, 0)
+                setPadding(3, 0, 3, 0)
                 contentDescription = "Insert $emoji"
                 setOnClickListener {
                     clickListener.emojiClick(emoji)
