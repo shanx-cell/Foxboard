@@ -753,7 +753,7 @@ class KeyboardButton : AppCompatTextView {
         const val PREVIEW_CONTINUOUS_TYPING_MS = 180L
         const val PREVIEW_ENTER_OVERSHOOT = 0.65f
         const val PREVIEW_REENTRY_OVERSHOOT = 0.35f
-        const val KEY_PREVIEW_WIDTH_DP = 56f
+        const val KEY_PREVIEW_WIDTH_DP = 48f
         const val KEY_REPEAT_START_DELAY_MS = 400L
         const val KEY_REPEAT_INTERVAL_MS = 90L
     }
