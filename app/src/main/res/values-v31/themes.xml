@@ -1,34 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ must not substitute wallpaper-derived Material You colors. -->
+    <!-- Keep explicit keyboard palettes on Android 12+ instead of wallpaper-derived colors. -->
     <style name="Light" parent="unicodesinhala">
-        <item name="fox_background">@color/keyboard_background</item>
-        <item name="accent">@color/keyboard_space_enter</item>
-        <item name="foreground">@color/keyboard_primary_text</item>
-        <item name="foreground_2">@color/keyboard_secondary_text</item>
-        <item name="isLight">false</item>
-        <item name="border">@color/keyboard_background</item>
-        <item name="keyNormal">@color/keyboard_key</item>
-        <item name="keyFunction">@color/keyboard_key</item>
-        <item name="keyAction">@color/keyboard_space_enter</item>
-        <item name="keyNormalPressed">@color/keyboard_key_pressed</item>
-        <item name="keyFunctionPressed">@color/keyboard_key_pressed</item>
-        <item name="keyActionPressed">@color/m3_accent_pressed</item>
-        <item name="keyShadowColor">#20000000</item>
-        <item name="keySpecial">@color/keyboard_key</item>
-        <item name="keySpecialPressed">@color/keyboard_key_pressed</item>
-        <item name="colorPrimary">@color/keyboard_space_enter</item>
-        <item name="colorOnPrimary">@color/keyboard_primary_text</item>
-        <item name="colorSecondary">@color/keyboard_toolbar</item>
-        <item name="colorOnSecondary">@color/keyboard_primary_text</item>
-        <item name="colorSurface">@color/keyboard_background</item>
-        <item name="colorOnSurface">@color/keyboard_primary_text</item>
-        <item name="colorOnSurfaceVariant">@color/keyboard_secondary_text</item>
-        <item name="colorControlActivated">@color/keyboard_space_enter</item>
-        <item name="android:colorAccent">@color/keyboard_space_enter</item>
+        <item name="fox_background">@color/keyboard_light_background</item>
+        <item name="accent">@color/keyboard_light_action</item>
+        <item name="foreground">@color/keyboard_light_primary_text</item>
+        <item name="foreground_2">@color/keyboard_light_secondary_text</item>
+        <item name="isLight">true</item>
+        <item name="border">@color/keyboard_light_background</item>
+        <item name="keyNormal">@color/keyboard_light_key</item>
+        <item name="keyFunction">@color/keyboard_light_key</item>
+        <item name="keyAction">@color/keyboard_light_action</item>
+        <item name="keyNormalPressed">@color/keyboard_light_key_pressed</item>
+        <item name="keyFunctionPressed">@color/keyboard_light_key_pressed</item>
+        <item name="keyActionPressed">@color/keyboard_light_key_pressed</item>
+        <item name="keyShadowColor">#24000000</item>
+        <item name="keySpecial">@color/keyboard_light_action</item>
+        <item name="keySpecialPressed">@color/keyboard_light_key_pressed</item>
+        <item name="toolbarSurface">@color/keyboard_light_toolbar</item>
+        <item name="toolbarSurfacePressed">@color/keyboard_light_key_pressed</item>
+        <item name="toolbarLightSurface">@color/keyboard_light_toolbar_light</item>
+        <item name="toolbarLightSurfacePressed">@color/keyboard_light_key_pressed</item>
+        <item name="toolbarIconDetail">@color/keyboard_light_key</item>
+        <item name="flashboardSurface">#DDE1E6</item>
+        <item name="flashboardOutline">#66707880</item>
+        <item name="panelSurface">@color/keyboard_light_background</item>
+        <item name="emojiSurface">@color/keyboard_light_background</item>
+        <item name="editorSurface">#F1F3F4</item>
+        <item name="editorBlackSurface">#E8EAED</item>
+        <item name="editorControlSurface">#FFFFFF</item>
+        <item name="decorationSurface">@color/keyboard_light_background</item>
+        <item name="suggestionDivider">#556270</item>
+        <item name="calculatorPressed">@color/keyboard_light_key_pressed</item>
+        <item name="contactSurface">@color/keyboard_light_toolbar</item>
+        <item name="contactBorder">@color/keyboard_light_toolbar_light</item>
+        <item name="featureLabel">@color/keyboard_light_secondary_text</item>
+        <item name="numberLabel">@color/keyboard_light_secondary_text</item>
+        <item name="colorPrimary">@color/keyboard_light_action</item>
+        <item name="colorOnPrimary">@color/keyboard_light_primary_text</item>
+        <item name="colorSecondary">@color/keyboard_light_toolbar</item>
+        <item name="colorOnSecondary">@color/keyboard_light_primary_text</item>
+        <item name="colorSurface">@color/keyboard_light_background</item>
+        <item name="colorOnSurface">@color/keyboard_light_primary_text</item>
+        <item name="colorOnSurfaceVariant">@color/keyboard_light_secondary_text</item>
+        <item name="colorControlActivated">@color/keyboard_light_action</item>
+        <item name="android:colorAccent">@color/keyboard_light_action</item>
     </style>
 
-    <style name="Night" parent="Light">
+    <style name="Night" parent="unicodesinhala">
         <item name="isLight">false</item>
     </style>
 
