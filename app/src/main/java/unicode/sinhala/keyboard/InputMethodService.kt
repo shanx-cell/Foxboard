@@ -632,6 +632,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             }
         }
 
+        if (keyboardSymbolsActive && tag.isNotEmpty()) {
+            numpadInputSinceOpened = true
+        }
+
         vibrate()
 
         try {
@@ -1204,7 +1208,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun numberClick(tag: String) {
-        if (::keyboardView.isInitialized && keyboardView.isNumpadMode) {
+        if (::keyboardView.isInitialized && (keyboardView.isNumpadMode || keyboardSymbolsActive)) {
             numpadInputSinceOpened = true
         }
         val ic = currentInputConnection
@@ -1633,7 +1637,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun specialClick(tag: String) {
-        val commitsSpace = tag == " " || tag == ". "
+        val commitsSpace = tag == " " || tag == "32" || tag == ". "
+        if (keyboardSymbolsActive && tag.isNotEmpty() && tag != " " && tag != "32") {
+            numpadInputSinceOpened = true
+        }
         val shouldReturnToAlphabet = commitsSpace &&
             ::keyboardView.isInitialized &&
             numpadInputSinceOpened &&
