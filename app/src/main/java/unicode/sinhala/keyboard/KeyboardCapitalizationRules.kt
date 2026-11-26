@@ -10,9 +10,16 @@ internal object KeyboardCapitalizationRules {
         if (trimmed.isEmpty()) return true
 
         val previousCharacter = trimmed.last()
-        if (previousCharacter in sentenceEndings) return true
-
         val hasSeparatingSpace = textBeforeCursor.lastOrNull()?.isWhitespace() == true
+        if (previousCharacter in sentenceEndings) {
+            val tokenBeforeEnding = trimmed.dropLast(1).takeLastWhile { !it.isWhitespace() }
+            val hasNumberOrOperator = tokenBeforeEnding.any { character ->
+                character.isDigit() ||
+                    (character.isCapitalizingSymbol() && character !in sentenceEndings)
+            }
+            return hasSeparatingSpace || !hasNumberOrOperator
+        }
+
         if (hasSeparatingSpace && (previousCharacter.isDigit() || previousCharacter.isCapitalizingSymbol())) {
             return true
         }

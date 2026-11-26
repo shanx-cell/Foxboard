@@ -31,6 +31,14 @@ class KeyboardCapitalizationRulesTest {
     }
 
     @Test
+    fun mixedNumberAndSymbolRunNeedsSpaceEvenWhenItEndsWithSentencePunctuation() {
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+?"))
+        assertTrue(KeyboardCapitalizationRules.shouldCapitalize(".7&+? "))
+        assertTrue(KeyboardCapitalizationRules.shouldCapitalize(".7&+?  "))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize(".7&+? A"))
+    }
+
+    @Test
     fun sentenceEndingsCapitalizeWithOrWithoutASpace() {
         assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello."))
         assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello. "))
