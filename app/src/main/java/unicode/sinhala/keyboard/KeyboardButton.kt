@@ -86,6 +86,7 @@ class KeyboardButton : AppCompatTextView {
 
     var clickListener: (tag: String) -> Unit = { }
     var repeatsWhileHeld: Boolean = false
+    var previewEnabled: Boolean = true
     var showPreviewBeforeClick: Boolean = true
     var deferClickUntilTouchUp: Boolean = false
     var preservePreviewOnDetach: Boolean = false
@@ -513,7 +514,7 @@ class KeyboardButton : AppCompatTextView {
         preview.alpha = 1f
         preview.scaleX = 1f
         preview.scaleY = 1f
-        container.alpha = 1f
+        container.alpha = if (previewEnabled) 1f else 0f
         alternateOptionViews = emptyList()
         secondaryAlternateView = null
         selectedAlternateOption = null
@@ -539,6 +540,13 @@ class KeyboardButton : AppCompatTextView {
 
         if (wasShowing) {
             popup.update(x, y, popupWidth, popupHeight)
+            if (!previewEnabled) {
+                container.alpha = 0f
+                container.scaleX = 1f
+                container.scaleY = 1f
+                container.translationY = 0f
+                return
+            }
             if (wasDismissing) {
                 container.animate()
                     .alpha(1f)
@@ -556,11 +564,12 @@ class KeyboardButton : AppCompatTextView {
             return
         }
 
-        container.alpha = 1f
-        container.scaleX = PREVIEW_START_SCALE
-        container.scaleY = PREVIEW_START_SCALE
-        container.translationY = PREVIEW_START_TRANSLATION_DP * density
+        container.alpha = if (previewEnabled) 1f else 0f
+        container.scaleX = if (previewEnabled) PREVIEW_START_SCALE else 1f
+        container.scaleY = if (previewEnabled) PREVIEW_START_SCALE else 1f
+        container.translationY = if (previewEnabled) PREVIEW_START_TRANSLATION_DP * density else 0f
         popup.showAtLocation(this, Gravity.TOP or Gravity.START, x, y)
+        if (!previewEnabled) return
         container.animate()
             .alpha(1f)
             .scaleX(1f)

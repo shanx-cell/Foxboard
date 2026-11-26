@@ -598,6 +598,7 @@ class KeyboardView(
             binding.panel.clickListener = { clickListener.functionClick(Function.PANEL) }
             binding.panel.showPreviewBeforeClick = true
             binding.panel.deferClickUntilTouchUp = true
+            binding.lE.previewEnabled = false
 
             val panelBaseBackground = binding.panel.background
             val panelPressedBackground = AppCompatResources.getDrawable(
