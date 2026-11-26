@@ -597,6 +597,7 @@ class KeyboardView(
             binding.editToolbar.editRedo.setOnClickListener { clickListener.functionClick(Function.REDO) }
             binding.panel.clickListener = { clickListener.functionClick(Function.PANEL) }
             binding.panel.showPreviewBeforeClick = true
+            binding.panel.deferClickUntilTouchUp = true
 
             val panelBaseBackground = binding.panel.background
             val panelPressedBackground = AppCompatResources.getDrawable(

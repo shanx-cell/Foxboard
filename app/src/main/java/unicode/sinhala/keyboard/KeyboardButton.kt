@@ -501,7 +501,12 @@ class KeyboardButton : AppCompatTextView {
         preview.textSize = PREVIEW_TEXT_SIZE_SP
         val availableTextWidth = (KEY_PREVIEW_WIDTH_DP - PREVIEW_HORIZONTAL_PADDING_DP) * density
         val naturalTextWidth = preview.paint.measureText(value)
-        if (naturalTextWidth > availableTextWidth) {
+        val characterIterator = java.text.BreakIterator.getCharacterInstance(Locale.ROOT).apply {
+            setText(value)
+        }
+        characterIterator.first()
+        val isSingleVisibleCharacter = characterIterator.next() == value.length
+        if (!isSingleVisibleCharacter && naturalTextWidth > availableTextWidth) {
             preview.textSize = (PREVIEW_TEXT_SIZE_SP * availableTextWidth / naturalTextWidth)
                 .coerceAtLeast(MIN_PREVIEW_TEXT_SIZE_SP)
         }
@@ -541,7 +546,7 @@ class KeyboardButton : AppCompatTextView {
                     .scaleY(1f)
                     .translationY(0f)
                     .setDuration(PREVIEW_REENTRY_DURATION_MS)
-                    .setInterpolator(OvershootInterpolator(PREVIEW_REENTRY_OVERSHOOT))
+                    .setInterpolator(AccelerateDecelerateInterpolator())
             } else if (continuousTyping) {
                 container.alpha = 1f
                 container.scaleX = 1f
@@ -562,7 +567,7 @@ class KeyboardButton : AppCompatTextView {
             .scaleY(1f)
             .translationY(0f)
             .setDuration(if (continuousTyping) PREVIEW_REENTRY_DURATION_MS else PREVIEW_ENTER_DURATION_MS)
-            .setInterpolator(OvershootInterpolator(if (continuousTyping) PREVIEW_REENTRY_OVERSHOOT else PREVIEW_ENTER_OVERSHOOT))
+            .setInterpolator(AccelerateDecelerateInterpolator())
             .withEndAction {
                 if (generation == previewAnimationGeneration) {
                     container.alpha = 1f
@@ -812,8 +817,6 @@ class KeyboardButton : AppCompatTextView {
         const val PREVIEW_REENTRY_DURATION_MS = 85L
         const val PREVIEW_EXIT_DURATION_MS = 75L
         const val PREVIEW_CONTINUOUS_TYPING_MS = 180L
-        const val PREVIEW_ENTER_OVERSHOOT = 0.65f
-        const val PREVIEW_REENTRY_OVERSHOOT = 0.35f
         const val KEY_PREVIEW_WIDTH_DP = 48f
         const val PREVIEW_HORIZONTAL_PADDING_DP = 12f
         const val PREVIEW_TEXT_SIZE_SP = 34f
