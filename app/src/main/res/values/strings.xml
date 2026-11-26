@@ -6,7 +6,7 @@
     <string name="app_name_si1">සිංහල</string>
     <string name="splash_brand_name">FOX KEYBOARD</string>
 
-    <string name="keyboard_panel_123">?123</string>
+    <string name="keyboard_panel_123">\?123</string>
     <string name="clipboard_suggestion_paste">Paste: %1$s</string>
 
     <!-- Extracted keyboard labels and accessibility text. -->
@@ -153,7 +153,7 @@
     <string name="keyboard_text_b_e9d71f5">b</string>
     <string name="keyboard_text_n_d1854ca">n</string>
     <string name="keyboard_text_m_6b0d31c">m</string>
-    <string name="keyboard_text_123_40bd001">?123</string>
+    <string name="keyboard_text_123_40bd001">\?123</string>
     <string name="keyboard_text_symbol_42099b4">/</string>
     <string name="keyboard_text_symbol_5c10b5b">,</string>
     <string name="keyboard_text_foxboard_a83d49d">Foxboard</string>

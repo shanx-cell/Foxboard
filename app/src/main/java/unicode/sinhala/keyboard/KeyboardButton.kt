@@ -118,7 +118,8 @@ class KeyboardButton : AppCompatTextView {
                 }
                 if (hasAlternates) {
                     longPressMenuShown = showAlternateMenu(value)
-                    longPressTriggered = longPressMenuShown
+                    longPressTriggered = true
+                    if (longPressMenuShown) cancelGestureObserverForAlternateMenu()
                     repeatRunnable = null
                     return
                 }
@@ -134,6 +135,17 @@ class KeyboardButton : AppCompatTextView {
     private fun stopRepeating() {
         repeatRunnable?.let(repeatHandler::removeCallbacks)
         repeatRunnable = null
+    }
+
+    private fun cancelGestureObserverForAlternateMenu() {
+        val observer = gestureTouchObserver ?: return
+        val now = SystemClock.uptimeMillis()
+        val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        try {
+            observer.onTouch(this, cancel)
+        } finally {
+            cancel.recycle()
+        }
     }
 
     override fun onDetachedFromWindow() {
@@ -222,7 +234,7 @@ class KeyboardButton : AppCompatTextView {
         setTextColor(typedValue.data)
 
         setOnTouchListener { view, event ->
-            val gestureConsumed = gestureTouchObserver?.onTouch(view, event) == true
+            val gestureConsumed = !longPressMenuShown && gestureTouchObserver?.onTouch(view, event) == true
             if (gestureConsumed) {
                 when (event.actionMasked) {
                     MotionEvent.ACTION_MOVE -> {
@@ -278,11 +290,7 @@ class KeyboardButton : AppCompatTextView {
                         longPressActionInvoked -> Unit
                         longPressMenuShown -> {
                             val selected = selectedAlternateValue
-                            if (selected == null) {
-                                clickListener.invoke(tapValue ?: currentPressValue)
-                            } else {
-                                dispatchAlternateValue(selected)
-                            }
+                            if (selected != null) dispatchAlternateValue(selected)
                             view.performClick()
                         }
                         !longPressTriggered -> {
@@ -296,7 +304,7 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     selectedAlternateValue = null
-                    dismissPreview(immediate = true)
+                    dismissPreview()
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
@@ -308,7 +316,7 @@ class KeyboardButton : AppCompatTextView {
                     longPressActionInvoked = false
                     selectedAlternateValue = null
                     gestureTapDeferred = false
-                    dismissPreview(immediate = true)
+                    dismissPreview()
                     true
                 }
                 else -> false
@@ -472,12 +480,7 @@ class KeyboardButton : AppCompatTextView {
 
         if (wasShowing) {
             popup.update(x, y, popupWidth, popupHeight)
-            if (continuousTyping) {
-                container.alpha = 1f
-                container.scaleX = 1f
-                container.scaleY = 1f
-                container.translationY = 0f
-            } else if (wasDismissing) {
+            if (wasDismissing) {
                 container.animate()
                     .alpha(1f)
                     .scaleX(1f)
@@ -485,6 +488,11 @@ class KeyboardButton : AppCompatTextView {
                     .translationY(0f)
                     .setDuration(PREVIEW_REENTRY_DURATION_MS)
                     .setInterpolator(OvershootInterpolator(PREVIEW_REENTRY_OVERSHOOT))
+            } else if (continuousTyping) {
+                container.alpha = 1f
+                container.scaleX = 1f
+                container.scaleY = 1f
+                container.translationY = 0f
             }
             return
         }
@@ -494,20 +502,13 @@ class KeyboardButton : AppCompatTextView {
         container.scaleY = PREVIEW_START_SCALE
         container.translationY = PREVIEW_START_TRANSLATION_DP * density
         popup.showAtLocation(this, Gravity.TOP or Gravity.START, x, y)
-        if (continuousTyping) {
-            container.alpha = 1f
-            container.scaleX = 1f
-            container.scaleY = 1f
-            container.translationY = 0f
-            return
-        }
         container.animate()
             .alpha(1f)
             .scaleX(1f)
             .scaleY(1f)
             .translationY(0f)
-            .setDuration(PREVIEW_ENTER_DURATION_MS)
-            .setInterpolator(OvershootInterpolator(PREVIEW_ENTER_OVERSHOOT))
+            .setDuration(if (continuousTyping) PREVIEW_REENTRY_DURATION_MS else PREVIEW_ENTER_DURATION_MS)
+            .setInterpolator(OvershootInterpolator(if (continuousTyping) PREVIEW_REENTRY_OVERSHOOT else PREVIEW_ENTER_OVERSHOOT))
             .withEndAction {
                 if (generation == previewAnimationGeneration) {
                     container.alpha = 1f

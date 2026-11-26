@@ -198,7 +198,7 @@ class KeyboardView(
                     glideActive
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
                 if (!glideTracking || !glideActive) {
                     glideTracking = false
                     false
@@ -211,6 +211,13 @@ class KeyboardView(
                     glideActive = false
                     true
                 }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                glideTracking = false
+                glideActive = false
+                glidePath.clear()
+                glideLastKey = ""
+                false
             }
             else -> glideActive
         }
