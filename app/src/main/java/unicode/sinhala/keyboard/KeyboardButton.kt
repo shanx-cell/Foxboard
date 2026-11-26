@@ -43,6 +43,9 @@ class KeyboardButton : AppCompatTextView {
     private var previewPopup: PopupWindow? = null
     private var previewContainer: FrameLayout? = null
     private var previewView: AppCompatTextView? = null
+    var pressedBackgroundOverride: Drawable? = null
+    private var touchBaseBackground: Drawable? = null
+    private var touchBackgroundCaptured = false
     private var alternateOptionViews: List<AppCompatTextView> = emptyList()
     private var secondaryAlternateView: AppCompatTextView? = null
     private var selectedAlternateOption: AppCompatTextView? = null
@@ -84,6 +87,8 @@ class KeyboardButton : AppCompatTextView {
     var clickListener: (tag: String) -> Unit = { }
     var repeatsWhileHeld: Boolean = false
     var showPreviewBeforeClick: Boolean = true
+    var deferClickUntilTouchUp: Boolean = false
+    var preservePreviewOnDetach: Boolean = false
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
     private var pendingTapValue: String? = null
@@ -96,6 +101,13 @@ class KeyboardButton : AppCompatTextView {
     ) {
         gestureTouchObserver = observer
         deferTapForGesture = deferTap
+    }
+
+    private fun restoreTouchBackground() {
+        if (!touchBackgroundCaptured) return
+        background = touchBaseBackground
+        touchBaseBackground = null
+        touchBackgroundCaptured = false
     }
 
     private fun startRepeating(value: String) {
@@ -151,13 +163,14 @@ class KeyboardButton : AppCompatTextView {
 
     override fun onDetachedFromWindow() {
         stopRepeating()
+        restoreTouchBackground()
         pendingTapValue = null
         currentPressValue = ""
         if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
         longPressMenuShown = false
         longPressActionInvoked = false
         longPressTriggered = false
-        dismissPreview(immediate = true, dispose = true)
+        dismissPreview(immediate = !preservePreviewOnDetach, dispose = true)
         super.onDetachedFromWindow()
     }
 
@@ -241,6 +254,7 @@ class KeyboardButton : AppCompatTextView {
                 when (event.actionMasked) {
                     MotionEvent.ACTION_MOVE -> {
                         view.isPressed = false
+                        restoreTouchBackground()
                         stopRepeating()
                         pendingTapValue = null
                         dismissPreview(immediate = true)
@@ -248,6 +262,7 @@ class KeyboardButton : AppCompatTextView {
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         view.isPressed = false
+                        restoreTouchBackground()
                         stopRepeating()
                         pendingTapValue = null
                         gestureTapDeferred = false
@@ -262,6 +277,13 @@ class KeyboardButton : AppCompatTextView {
                 }
             } else when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    pressedBackgroundOverride?.let { pressedBackground ->
+                        if (!touchBackgroundCaptured) {
+                            touchBaseBackground = background
+                            touchBackgroundCaptured = true
+                        }
+                        background = pressedBackground
+                    }
                     view.isPressed = true
                     gestureTapDeferred = deferTapForGesture?.invoke() == true
                     // Prefer visible text (what the user sees). Fallback to tag only when text is empty.
@@ -274,7 +296,9 @@ class KeyboardButton : AppCompatTextView {
                     longPressActionInvoked = false
                     pendingTapValue = tagString.takeIf { hasLongPressAlternates() || longPressAction != null }
                     if (showPreviewBeforeClick) showPreview(tagString)
-                    if (pendingTapValue == null && !gestureTapDeferred) clickListener.invoke(tagString)
+                    if (pendingTapValue == null && !gestureTapDeferred && !deferClickUntilTouchUp) {
+                        clickListener.invoke(tagString)
+                    }
                     if (!showPreviewBeforeClick) showPreview(tagString)
                     startRepeating(tagString)
                     true
@@ -285,6 +309,7 @@ class KeyboardButton : AppCompatTextView {
                 }
                 MotionEvent.ACTION_UP -> {
                     view.isPressed = false
+                    restoreTouchBackground()
                     stopRepeating()
                     if (longPressMenuShown) updateAlternateSelection(event.rawX, event.rawY)
                     val tapValue = pendingTapValue
@@ -298,7 +323,9 @@ class KeyboardButton : AppCompatTextView {
                         }
                         !longPressTriggered -> {
                             if (tapValue != null) clickListener.invoke(tapValue)
-                            else if (gestureTapDeferred) clickListener.invoke(currentPressValue)
+                            else if (gestureTapDeferred || deferClickUntilTouchUp) {
+                                clickListener.invoke(currentPressValue)
+                            }
                             view.performClick()
                         }
                     }
@@ -313,6 +340,7 @@ class KeyboardButton : AppCompatTextView {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     view.isPressed = false
+                    restoreTouchBackground()
                     stopRepeating()
                     pendingTapValue = null
                     if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
@@ -457,6 +485,13 @@ class KeyboardButton : AppCompatTextView {
         bubble.setColor(resolvePressedKeyColor())
         preview.setTextColor(Color.WHITE)
         preview.text = value
+        preview.textSize = PREVIEW_TEXT_SIZE_SP
+        val availableTextWidth = (KEY_PREVIEW_WIDTH_DP - PREVIEW_HORIZONTAL_PADDING_DP) * density
+        val naturalTextWidth = preview.paint.measureText(value)
+        if (naturalTextWidth > availableTextWidth) {
+            preview.textSize = (PREVIEW_TEXT_SIZE_SP * availableTextWidth / naturalTextWidth)
+                .coerceAtLeast(MIN_PREVIEW_TEXT_SIZE_SP)
+        }
         preview.alpha = 1f
         preview.scaleX = 1f
         preview.scaleY = 1f
@@ -755,6 +790,9 @@ class KeyboardButton : AppCompatTextView {
         const val PREVIEW_ENTER_OVERSHOOT = 0.65f
         const val PREVIEW_REENTRY_OVERSHOOT = 0.35f
         const val KEY_PREVIEW_WIDTH_DP = 48f
+        const val PREVIEW_HORIZONTAL_PADDING_DP = 12f
+        const val PREVIEW_TEXT_SIZE_SP = 34f
+        const val MIN_PREVIEW_TEXT_SIZE_SP = 12f
         const val KEY_REPEAT_START_DELAY_MS = 400L
         const val KEY_REPEAT_INTERVAL_MS = 90L
     }

@@ -835,44 +835,20 @@ class KeyboardView(
                 Typeface.create("sans-serif", Typeface.NORMAL)
             binding.numpadView.numAbc.typeface =
                 Typeface.create("sans-serif", Typeface.NORMAL)
+            binding.numpadView.numAbc.clickListener = {
+                clickListener.functionClick(Function.ABC)
+            }
+            binding.numpadView.numAbc.deferClickUntilTouchUp = true
+            binding.numpadView.numAbc.preservePreviewOnDetach = true
+            binding.numpadView.numAbc.pressedBackgroundOverride = AppCompatResources.getDrawable(
+                contextThemeWrapper,
+                R.drawable.key_background_pressed
+            )
             binding.numpadView.numSymbolToggle.clickListener = {
                 clickListener.functionClick(Function.PANEL)
             }
 
             binding.numpadView.numBackspace.setOnTouchListener(backspaceTouchListener)
-            binding.numpadView.numAbc.setOnClickListener { clickListener.functionClick(Function.ABC) }
-            val abcButton = binding.numpadView.numAbc
-            val abcBaseBackground = abcButton.background
-            val abcPressedBackground = AppCompatResources.getDrawable(
-                contextThemeWrapper,
-                R.drawable.key_background_pressed
-            )
-            var abcTouchActive = false
-            abcButton.setOnTouchListener { view, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        abcTouchActive = true
-                        view.isPressed = true
-                        view.background = abcPressedBackground
-                        true
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        val shouldClick = abcTouchActive && view.isEnabled
-                        abcTouchActive = false
-                        view.isPressed = false
-                        view.background = abcBaseBackground
-                        if (shouldClick) view.performClick()
-                        true
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        abcTouchActive = false
-                        view.isPressed = false
-                        view.background = abcBaseBackground
-                        true
-                    }
-                    else -> abcTouchActive
-                }
-            }
             binding.numpadView.numAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
             binding.numpadView.numExtraAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
 
