@@ -18,7 +18,7 @@
     <LinearLayout
         android:id="@+id/top_bar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="54dp"
         android:orientation="horizontal"
         android:background="?attr/fox_background"
         android:gravity="center_vertical"
