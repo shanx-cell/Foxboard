@@ -152,6 +152,7 @@ class KeyboardButton : AppCompatTextView {
         stopRepeating()
         pendingTapValue = null
         currentPressValue = ""
+        if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
         longPressMenuShown = false
         longPressActionInvoked = false
         longPressTriggered = false
@@ -300,6 +301,7 @@ class KeyboardButton : AppCompatTextView {
                         }
                     }
                     gestureTapDeferred = false
+                    if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
                     longPressTriggered = false
                     longPressMenuShown = false
                     longPressActionInvoked = false
@@ -311,6 +313,7 @@ class KeyboardButton : AppCompatTextView {
                     view.isPressed = false
                     stopRepeating()
                     pendingTapValue = null
+                    if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
                     longPressTriggered = false
                     longPressMenuShown = false
                     longPressActionInvoked = false
@@ -652,6 +655,7 @@ class KeyboardButton : AppCompatTextView {
             .translationY(0f)
             .setDuration(PREVIEW_ENTER_DURATION_MS)
             .setInterpolator(OvershootInterpolator(0.45f))
+        parent?.requestDisallowInterceptTouchEvent(true)
         return true
     }
 
