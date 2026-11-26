@@ -203,6 +203,16 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         Log.d("IME", "onDestroy called")
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        window?.window?.setVolumeControlStream(AudioManager.STREAM_SYSTEM)
+    }
+
+    override fun onWindowHidden() {
+        window?.window?.setVolumeControlStream(AudioManager.USE_DEFAULT_STREAM_TYPE)
+        super.onWindowHidden()
+    }
+
     private var clipboardManager: ClipboardManager? = null
     private val clipChangedListener = ClipboardManager.OnPrimaryClipChangedListener {
         onClipboardChanged()
