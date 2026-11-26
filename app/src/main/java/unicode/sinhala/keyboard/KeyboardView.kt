@@ -599,7 +599,6 @@ class KeyboardView(
             binding.panel.showPreviewBeforeClick = true
             binding.panel.deferClickUntilTouchUp = true
             binding.panel.previewEnabled = false
-            binding.lE.previewEnabled = false
 
             val panelBaseBackground = binding.panel.background
             val panelPressedBackground = AppCompatResources.getDrawable(
