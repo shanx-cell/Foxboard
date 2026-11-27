@@ -1257,7 +1257,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         updateCapsForInputText()
     }
 
-    override fun numberClick(tag: String) {
+    override fun numberClick(tag: String, literal: Boolean) {
         playKeypressSound(KeySoundCategory.NUMBER)
         if (::keyboardView.isInitialized && (keyboardView.isNumpadMode || keyboardSymbolsActive)) {
             numpadInputSinceOpened = true
@@ -1266,7 +1266,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         if (ic != null) {
             try {
 
-                val toCommit = if (::keyboardView.isInitialized && keyboardView.isNumpadMode) {
+                val toCommit = if (literal || (::keyboardView.isInitialized && keyboardView.isNumpadMode)) {
                     tag
                 } else {
                     when (keyboardLayout) {

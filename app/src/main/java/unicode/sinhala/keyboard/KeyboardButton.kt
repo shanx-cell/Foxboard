@@ -92,6 +92,7 @@ class KeyboardButton : AppCompatTextView {
     var preservePreviewOnDetach: Boolean = false
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
+    var longPressSecondaryLabelDirectly: Boolean = false
     private var pendingTapValue: String? = null
     private var longPressTriggered = false
     private var currentPressValue = ""
@@ -127,6 +128,16 @@ class KeyboardButton : AppCompatTextView {
                     pendingTapValue = null
                     dismissPreview(immediate = true)
                     holdAction()
+                    repeatRunnable = null
+                    return
+                }
+                val secondaryValue = secondaryAlternateValue
+                if (longPressSecondaryLabelDirectly && secondaryValue != null) {
+                    longPressActionInvoked = true
+                    longPressTriggered = true
+                    pendingTapValue = null
+                    dismissPreview(immediate = true)
+                    dispatchAlternateValue(secondaryValue)
                     repeatRunnable = null
                     return
                 }
@@ -468,7 +479,7 @@ class KeyboardButton : AppCompatTextView {
     }
 
     private fun showPreview(value: String) {
-        if (value.isBlank() || value == "\n" || value.length > 3) return
+        if (!previewEnabled || value.isBlank() || value == "\n" || value.length > 3) return
 
         activePreviewOwner?.takeIf { it !== this }?.dismissPreview(immediate = true)
         activePreviewOwner = this

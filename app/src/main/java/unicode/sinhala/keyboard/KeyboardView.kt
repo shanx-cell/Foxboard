@@ -102,7 +102,9 @@ class KeyboardView(
                 setTextColor(primaryTextColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
                 background = AppCompatResources.getDrawable(themedContext, R.drawable.key_background_normal)
-                clickListener = { numberClickHandler.numberClick(it) }
+                clickListener = { numberClickHandler.numberClick(it, literal = true) }
+                showPreviewBeforeClick = true
+                previewEnabled = true
                 layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
                     setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
                 }
@@ -116,7 +118,9 @@ class KeyboardView(
             setTextColor(primaryTextColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize.toFloat())
             background = AppCompatResources.getDrawable(themedContext, R.drawable.key_background_normal)
-            clickListener = { numberClickHandler.numberClick(it) }
+            clickListener = { numberClickHandler.numberClick(it, literal = true) }
+            showPreviewBeforeClick = true
+            previewEnabled = true
             layoutParams = LinearLayout.LayoutParams(0, keyHeight, 1f).apply {
                 setMargins((2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt(), (2 * density).toInt())
             }
@@ -149,7 +153,7 @@ class KeyboardView(
     interface ClickListener {
         fun letterOrSymbolClick(tag: String)
         fun emojiClick(tag: String)
-        fun numberClick(tag: String)
+        fun numberClick(tag: String, literal: Boolean = false)
         fun functionClick(type: Function, isRepeat: Boolean = false)
         fun canDeleteText(): Boolean
         fun featureClick(feature: String)
@@ -475,6 +479,11 @@ class KeyboardView(
                     else clickListener.specialClick(value)
                 }
             }
+            listOf(
+                binding.lS, binding.lD, binding.lF, binding.lG, binding.lH,
+                binding.lJ, binding.lK, binding.lL, binding.lZ, binding.lX,
+                binding.lC, binding.lV, binding.lB, binding.lN, binding.lM
+            ).forEach { it.longPressSecondaryLabelDirectly = true }
 
             binding.n0.clickListener = { clickListener.numberClick(it) }
             binding.n1.clickListener = { clickListener.numberClick(it) }
@@ -848,6 +857,8 @@ class KeyboardView(
             binding.numpadView.numAbc.clickListener = {
                 clickListener.functionClick(Function.ABC)
             }
+            binding.numpadView.numAbc.previewEnabled = false
+            binding.numpadView.numAbc.showPreviewBeforeClick = false
             binding.numpadView.numAbc.deferClickUntilTouchUp = true
             binding.numpadView.numAbc.preservePreviewOnDetach = true
             binding.numpadView.numAbc.pressedBackgroundOverride = AppCompatResources.getDrawable(
@@ -1156,7 +1167,7 @@ class KeyboardView(
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
-                textSize = (textSize * 0.525f).coerceIn(13f, 17f)
+                textSize = (textSize * 0.68f).coerceIn(16f, 21f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
                 minWidth = size
