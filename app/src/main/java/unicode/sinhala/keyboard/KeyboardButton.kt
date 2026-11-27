@@ -44,6 +44,7 @@ class KeyboardButton : AppCompatTextView {
     private var previewContainer: FrameLayout? = null
     private var previewView: AppCompatTextView? = null
     private var previewNumberView: AppCompatTextView? = null
+    private var previewAdditionalView: AppCompatTextView? = null
     var pressedBackgroundOverride: Drawable? = null
     private var touchBaseBackground: Drawable? = null
     private var touchBackgroundCaptured = false
@@ -242,6 +243,7 @@ class KeyboardButton : AppCompatTextView {
         previewContainer = null
         previewView = null
         previewNumberView = null
+        previewAdditionalView = null
         alternateOptionViews = emptyList()
         secondaryAlternateView = null
         selectedAlternateOption = null
@@ -532,8 +534,63 @@ class KeyboardButton : AppCompatTextView {
             preview.setPadding(0, 0, 0, (8 * density).toInt())
         } else {
             previewNumberView?.visibility = View.GONE
-            preview.gravity = CENTER
-            preview.setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
+        }
+        val previewAdditionalValues = buildList {
+            addAll(alternateValues)
+            secondaryAlternateValue?.takeIf { !it.all(Char::isDigit) }?.let(::add)
+        }
+        if (previewAdditionalValues.isNotEmpty()) {
+            val additionalView = previewAdditionalView ?: AppCompatTextView(context).apply {
+                gravity = CENTER
+                includeFontPadding = false
+                maxLines = 2
+                setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            }.also { previewAdditionalView = it }
+            additionalView.text = previewAdditionalValues
+                .chunked(4)
+                .joinToString("\n") { row -> row.joinToString("  ") }
+            additionalView.textSize = if (previewAdditionalValues.size > 6) 8f else 10f
+            additionalView.alpha = 0.82f
+            if (additionalView.parent !== container) {
+                container.addView(additionalView, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM
+                ).apply {
+                    leftMargin = (2 * density).toInt()
+                    rightMargin = (2 * density).toInt()
+                    bottomMargin = (3 * density).toInt()
+                })
+            }
+            additionalView.visibility = View.VISIBLE
+            preview.gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
+            preview.setPadding(0, (4 * density).toInt(), 0, (18 * density).toInt())
+        } else if (previewAdditionalView == null) {
+            preview.gravity = if (previewNumber != null) {
+                Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
+            } else {
+                CENTER
+            }
+            preview.setPadding(
+                if (previewNumber == null) (6 * density).toInt() else 0,
+                0,
+                if (previewNumber == null) (6 * density).toInt() else 0,
+                if (previewNumber != null) (8 * density).toInt() else 0
+            )
+        } else {
+            previewAdditionalView?.visibility = View.GONE
+            preview.gravity = if (previewNumber != null) {
+                Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
+            } else {
+                CENTER
+            }
+            preview.setPadding(
+                if (previewNumber == null) (6 * density).toInt() else 0,
+                0,
+                if (previewNumber == null) (6 * density).toInt() else 0,
+                if (previewNumber != null) (8 * density).toInt() else 0
+            )
         }
         preview.visibility = View.VISIBLE
         val bubble = container.background as? GradientDrawable ?: GradientDrawable().apply {
