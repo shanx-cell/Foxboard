@@ -95,7 +95,7 @@ class KeyboardView(
         val density = resources.displayMetrics.density
         val keyHeight = rowHeight
         for (digit in 1..9) {
-            val key = KeyboardButton(themedContext).apply {
+            val key = KeyboardButton(themedContext, null).apply {
                 text = digit.toString()
                 tag = digit.toString()
                 gravity = Gravity.CENTER
@@ -111,7 +111,7 @@ class KeyboardView(
             }
             numberRow.addView(key)
         }
-        val zero = KeyboardButton(themedContext).apply {
+        val zero = KeyboardButton(themedContext, null).apply {
             text = "0"
             tag = "0"
             gravity = Gravity.CENTER
@@ -438,7 +438,7 @@ class KeyboardView(
                         if (button is KeyboardButton)
                             button.textSize = textSize.toFloat()
 
-            binding.panel.textSize = min(textSize.toFloat(), 11f)
+            binding.panel.textSize = min(textSize.toFloat(), 13f)
             binding.panel.isSingleLine = true
 
             // Calculate padding to ensure icon size scales with text size
@@ -871,6 +871,7 @@ class KeyboardView(
                 Typeface.create("sans-serif", Typeface.NORMAL)
             binding.numpadView.numAbc.typeface =
                 Typeface.create("sans-serif", Typeface.NORMAL)
+            binding.numpadView.numAbc.textSize = (textSize * 0.58f).coerceIn(14f, 18f)
             binding.numpadView.numAbc.clickListener = {
                 clickListener.functionClick(Function.ABC)
             }
@@ -1178,13 +1179,12 @@ class KeyboardView(
         val recent = EmojiData.recentEmojis(context) + EmojiData.frequentEntries(context).map { it.emoji }
         val fallback = EmojiData.emojis["Smileys"].orEmpty()
         val items = (recent + fallback).distinct().take(12)
-        // Keep the compact strip at about half its previous size, scaled with
-        // the user's keyboard-height preference on small screens.
-        val size = (rowHeight * 0.45f).toInt().coerceIn(21, 26)
+        // Keep the quick strip slightly larger, scaled with the user's keyboard height.
+        val size = (rowHeight * 0.5f).toInt().coerceIn(24, 30)
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
-                textSize = (textSize * 0.68f).coerceIn(16f, 21f)
+                textSize = (this@KeyboardView.textSize * 0.78f).coerceIn(18f, 25f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
                 minWidth = size
@@ -1446,6 +1446,7 @@ class KeyboardView(
                 }
             }
         }
+        binding.panel.textSize = min(newTextSize.toFloat(), 13f)
 
         val density = resources.displayMetrics.density
         val targetIconSize = newTextSize * density
@@ -1464,7 +1465,11 @@ class KeyboardView(
             if (row is LinearLayout) {
                 for (button in row.children) {
                     if (button is KeyboardButton) {
-                        button.textSize = (newTextSize * 0.9f).coerceIn(18f, 32f)
+                        button.textSize = if (button === binding.numpadView.numAbc) {
+                            (newTextSize * 0.58f).coerceIn(14f, 18f)
+                        } else {
+                            (newTextSize * 0.9f).coerceIn(18f, 32f)
+                        }
                         button.requestLayout()
                         button.invalidate()
                     }

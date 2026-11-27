@@ -1296,6 +1296,16 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
 
+    private fun sendEnterKeyEvents(inputConnection: InputConnection) {
+        val downTime = System.currentTimeMillis()
+        inputConnection.sendKeyEvent(
+            KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER, 0)
+        )
+        inputConnection.sendKeyEvent(
+            KeyEvent(downTime, downTime + 1, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0)
+        )
+    }
+
     override fun functionClick(type: Function, isRepeat: Boolean) {
         when (type) {
             Function.ACTION -> playKeypressSound(KeySoundCategory.ENTER)
@@ -1320,14 +1330,11 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                         val customActionId = editorInfo?.actionId?.takeIf { it != 0 }
                         when {
                             customActionId != null -> ic.performEditorAction(customActionId)
+                            imeAction == EditorInfo.IME_ACTION_DONE -> ic.commitText("\n", 1)
                             imeAction != EditorInfo.IME_ACTION_NONE &&
                                 imeAction != EditorInfo.IME_ACTION_UNSPECIFIED ->
                                 ic.performEditorAction(imeAction)
-                            else -> {
-                                val now = System.currentTimeMillis()
-                                ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER, 0))
-                                ic.sendKeyEvent(KeyEvent(now, now + 1, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0))
-                            }
+                            else -> sendEnterKeyEvents(ic)
                         }
                         if (imeAction == EditorInfo.IME_ACTION_SEND) {
                             numpadInputSinceOpened = false
