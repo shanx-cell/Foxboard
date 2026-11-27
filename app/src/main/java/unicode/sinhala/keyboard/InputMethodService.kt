@@ -237,6 +237,16 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             "keyboard_theme" -> if (::keyboardView.isInitialized && activeKeyboardThemeIsDark != Prefs.getDarkTheme(this)) {
                 rebuildKeyboardForTheme(if (::keyboardLayout.isInitialized) keyboardLayout else Prefs.getSelectedLayout(this))
             }
+            "key_borders" -> if (::keyboardView.isInitialized) {
+                rebuildKeyboardForTheme(if (::keyboardLayout.isInitialized) keyboardLayout else Prefs.getSelectedLayout(this))
+            }
+            "height_percentage", "text_size" -> if (::keyboardView.isInitialized) {
+                keyboardView.updateDimensions(
+                    Prefs.getRowHeight(this),
+                    Prefs.getTextSize(this)
+                )
+                keyboardView.refreshNumberRow()
+            }
             "emoji_style" -> if (::keyboardView.isInitialized) keyboardView.refreshEmojiStyle()
             "emoji_quick_row_enabled" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRowVisibility()
             "clipboard_suggestions_enabled" -> if (::keyboardView.isInitialized) checkAndShowRecentClipboardChip()

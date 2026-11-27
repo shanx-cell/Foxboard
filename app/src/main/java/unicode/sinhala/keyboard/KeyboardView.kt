@@ -1381,6 +1381,7 @@ class KeyboardView(
 
     fun updateDimensions(newRowHeight: Int, newTextSize: Int) {
         if (!::binding.isInitialized) return
+        if (rowHeight == newRowHeight && textSize == newTextSize) return
         this.rowHeight = newRowHeight
         this.textSize = newTextSize
 
