@@ -43,6 +43,7 @@ class KeyboardButton : AppCompatTextView {
     private var previewPopup: PopupWindow? = null
     private var previewContainer: FrameLayout? = null
     private var previewView: AppCompatTextView? = null
+    private var previewNumberView: AppCompatTextView? = null
     var pressedBackgroundOverride: Drawable? = null
     private var touchBaseBackground: Drawable? = null
     private var touchBackgroundCaptured = false
@@ -240,6 +241,7 @@ class KeyboardButton : AppCompatTextView {
         previewPopup = null
         previewContainer = null
         previewView = null
+        previewNumberView = null
         alternateOptionViews = emptyList()
         secondaryAlternateView = null
         selectedAlternateOption = null
@@ -502,6 +504,36 @@ class KeyboardButton : AppCompatTextView {
             container.addView(preview, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
             ))
+        }
+        val previewNumber = secondaryAlternateValue?.takeIf {
+            it.codePointCount(0, it.length) == 1 && it[0].isDigit()
+        }
+        if (previewNumber != null) {
+            val numberView = previewNumberView ?: AppCompatTextView(context).apply {
+                gravity = CENTER
+                includeFontPadding = false
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
+            }.also { previewNumberView = it }
+            numberView.text = previewNumber
+            numberView.textSize = 12f
+            numberView.alpha = 0.82f
+            if (numberView.parent !== container) {
+                container.addView(numberView, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                ).apply {
+                    topMargin = (7 * density).toInt()
+                })
+            }
+            numberView.visibility = View.VISIBLE
+            preview.gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
+            preview.setPadding(0, 0, 0, (8 * density).toInt())
+        } else {
+            previewNumberView?.visibility = View.GONE
+            preview.gravity = CENTER
+            preview.setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
         }
         preview.visibility = View.VISIBLE
         val bubble = container.background as? GradientDrawable ?: GradientDrawable().apply {
