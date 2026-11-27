@@ -599,23 +599,41 @@ class KeyboardButton : AppCompatTextView {
     }
 
     private fun calculatePopupPosition(popupWidth: Int, popupHeight: Int, density: Float): Pair<Int, Int> {
-        val location = IntArray(2)
-        getLocationInWindow(location)
+        val keyScreenLocation = IntArray(2)
+        val hostScreenLocation = IntArray(2)
+        getLocationOnScreen(keyScreenLocation)
+        rootView.getLocationOnScreen(hostScreenLocation)
+
+        val visibleFrame = Rect()
+        getWindowVisibleDisplayFrame(visibleFrame)
+        val screenLeft = visibleFrame.left
+        val screenRight = visibleFrame.right.takeIf { it > screenLeft }
+            ?: (screenLeft + resources.displayMetrics.widthPixels)
+        val screenTop = visibleFrame.top
+        val screenBottom = visibleFrame.bottom.takeIf { it > screenTop }
+            ?: (screenTop + rootView.height)
         val margin = (6 * density).toInt()
-        val windowWidth = rootView.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        val x = (location[0] + (width - popupWidth) / 2)
-            .coerceIn(margin, (windowWidth - popupWidth - margin).coerceAtLeast(margin))
-        val y = (location[1] - popupHeight - (2 * density).toInt()).coerceAtLeast(margin)
-        return x to y
+        val gap = (2 * density).toInt()
+        val keyCenterX = keyScreenLocation[0] + width / 2
+        val screenX = (keyCenterX - popupWidth / 2)
+            .coerceIn(screenLeft + margin, (screenRight - popupWidth - margin).coerceAtLeast(screenLeft + margin))
+
+        val aboveY = keyScreenLocation[1] - popupHeight - gap
+        val belowY = keyScreenLocation[1] + height + gap
+        val screenY = if (aboveY >= screenTop + margin) {
+            aboveY
+        } else {
+            belowY.coerceAtMost(screenBottom - popupHeight - margin)
+        }.coerceIn(screenTop + margin, (screenBottom - popupHeight - margin).coerceAtLeast(screenTop + margin))
+
+        return (screenX - hostScreenLocation[0]) to (screenY - hostScreenLocation[1])
     }
 
     private fun updatePopupScreenPosition(windowX: Int, windowY: Int) {
-        val screenLocation = IntArray(2)
-        val windowLocation = IntArray(2)
-        getLocationOnScreen(screenLocation)
-        getLocationInWindow(windowLocation)
-        popupScreenX = screenLocation[0] - windowLocation[0] + windowX
-        popupScreenY = screenLocation[1] - windowLocation[1] + windowY
+        val hostScreenLocation = IntArray(2)
+        rootView.getLocationOnScreen(hostScreenLocation)
+        popupScreenX = hostScreenLocation[0] + windowX
+        popupScreenY = hostScreenLocation[1] + windowY
     }
 
     private fun showAlternateMenu(value: String): Boolean {
