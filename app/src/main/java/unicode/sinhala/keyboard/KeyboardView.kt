@@ -438,7 +438,7 @@ class KeyboardView(
                         if (button is KeyboardButton)
                             button.textSize = textSize.toFloat()
 
-            binding.panel.textSize = min(textSize.toFloat(), 13f)
+            binding.panel.textSize = min(textSize.toFloat(), 16f)
             binding.panel.isSingleLine = true
 
             // Calculate padding to ensure icon size scales with text size
@@ -871,7 +871,7 @@ class KeyboardView(
                 Typeface.create("sans-serif", Typeface.NORMAL)
             binding.numpadView.numAbc.typeface =
                 Typeface.create("sans-serif", Typeface.NORMAL)
-            binding.numpadView.numAbc.textSize = (textSize * 0.58f).coerceIn(14f, 18f)
+            binding.numpadView.numAbc.textSize = (textSize * 0.72f).coerceIn(16f, 20f)
             binding.numpadView.numAbc.clickListener = {
                 clickListener.functionClick(Function.ABC)
             }
@@ -1180,11 +1180,11 @@ class KeyboardView(
         val fallback = EmojiData.emojis["Smileys"].orEmpty()
         val items = (recent + fallback).distinct().take(12)
         // Keep the quick strip slightly larger, scaled with the user's keyboard height.
-        val size = (rowHeight * 0.5f).toInt().coerceIn(24, 30)
+        val size = (rowHeight * 0.6f).toInt().coerceIn(32, 38)
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
-                textSize = (this@KeyboardView.textSize * 0.78f).coerceIn(18f, 25f)
+                textSize = (this@KeyboardView.textSize * 0.95f).coerceIn(22f, 29f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
                 minWidth = size
@@ -1446,7 +1446,7 @@ class KeyboardView(
                 }
             }
         }
-        binding.panel.textSize = min(newTextSize.toFloat(), 13f)
+        binding.panel.textSize = min(newTextSize.toFloat(), 16f)
 
         val density = resources.displayMetrics.density
         val targetIconSize = newTextSize * density
@@ -1466,7 +1466,7 @@ class KeyboardView(
                 for (button in row.children) {
                     if (button is KeyboardButton) {
                         button.textSize = if (button === binding.numpadView.numAbc) {
-                            (newTextSize * 0.58f).coerceIn(14f, 18f)
+                            (newTextSize * 0.72f).coerceIn(16f, 20f)
                         } else {
                             (newTextSize * 0.9f).coerceIn(18f, 32f)
                         }
