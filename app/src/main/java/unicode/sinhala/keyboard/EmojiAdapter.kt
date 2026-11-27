@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 
@@ -17,6 +18,10 @@ class EmojiAdapter(
     emojis: List<String>,
     private val textSize: Int
 ) : RecyclerView.Adapter<EmojiAdapter.EmojiViewHolder>() {
+
+    init {
+        EmojiData.ensureLoaded(context)
+    }
 
     private val items = ArrayList<String>(emojis)
     private var skinTone = EmojiData.skinTone(context)
@@ -33,6 +38,12 @@ class EmojiAdapter(
         tv.setTextColor(if (darkTheme) Color.WHITE else Color.BLACK)
         tv.isFocusable = true
         tv.isClickable = true
+        val pressedState = TypedValue()
+        if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, pressedState, true) &&
+            pressedState.resourceId != 0
+        ) {
+            tv.setBackgroundResource(pressedState.resourceId)
+        }
         return EmojiViewHolder(tv)
     }
 
@@ -45,12 +56,25 @@ class EmojiAdapter(
             clickListener.emojiClick(emoji)
         }
         holder.textView.setOnLongClickListener {
-            if (rawEmoji.any { it.code in 0x1F466..0x1F9FF }) {
-                EmojiData.setSkinTone(context, nextTone(skinTone))
-                skinTone = EmojiData.skinTone(context)
-                notifyItemChanged(position)
+            val choices = EmojiData.skinToneChoices(rawEmoji)
+            if (choices.isEmpty()) return@setOnLongClickListener false
+            val labels = listOf("Default tone", "Light", "Medium-light", "Medium", "Medium-dark", "Dark")
+            val popup = PopupMenu(context, holder.textView)
+            popup.menu.setGroupCheckable(0, true, true)
+            choices.forEachIndexed { index, tone ->
+                popup.menu.add(0, index, index, labels.getOrElse(index) { "Tone ${index}" }).apply {
+                    isCheckable = true
+                    isChecked = tone == skinTone
+                }
+            }
+            popup.setOnMenuItemClickListener { item ->
+                skinTone = choices.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
+                EmojiData.setSkinTone(context, skinTone)
+                notifyDataSetChanged()
                 true
-            } else false
+            }
+            popup.show()
+            true
         }
     }
 
@@ -76,16 +100,6 @@ class EmojiAdapter(
         skinTone = EmojiData.skinTone(context)
         if (items.isNotEmpty()) notifyItemRangeChanged(0, items.size)
     }
-
-    private fun nextTone(current: String): String = when (current) {
-        "" -> "\uD83C\uDFFB"
-        "\uD83C\uDFFB" -> "\uD83C\uDFFC"
-        "\uD83C\uDFFC" -> "\uD83C\uDFFD"
-        "\uD83C\uDFFD" -> "\uD83C\uDFFE"
-        "\uD83C\uDFFE" -> "\uD83C\uDFFF"
-        else -> ""
-    }
-
     class EmojiViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val textView: TextView = itemView as TextView
     }

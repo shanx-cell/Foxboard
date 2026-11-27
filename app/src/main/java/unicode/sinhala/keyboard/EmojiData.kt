@@ -30,6 +30,7 @@ object EmojiData {
     @Volatile
     private var loaded = false
     private var allEntries: List<EmojiEntry> = emptyList()
+    private var skinToneVariants: Map<String, Map<String, String>> = emptyMap()
 
     val categories = mutableListOf("Recent", "Smileys", "People", "Animals", "Food", "Travel", "Activities", "Objects", "Symbols", "Flags")
     val emojis = mutableMapOf<String, List<String>>()
@@ -54,6 +55,7 @@ object EmojiData {
                 )
             }
         }
+        skinToneVariants = buildSkinToneVariants(allEntries)
         categories.filter { it != "Recent" }.forEach { category ->
             emojis[category] = allEntries.filter { it.category == category }.map { it.emoji }
         }
@@ -124,6 +126,13 @@ object EmojiData {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {putString(PREF_KEY_SKIN_TONE, tone)}
     }
 
+    /** Available tone choices for a standalone emoji that has catalogue variants. */
+    fun skinToneChoices(emoji: String): List<String> {
+        val key = skinToneBaseKey(emoji)
+        val variants = skinToneVariants[key] ?: return emptyList()
+        return listOf("") + variants.keys.sortedBy { it.codePointAt(0) }
+    }
+
     fun style(context: Context): EmojiStyle = runCatching {
         EmojiStyle.valueOf(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PREF_KEY_STYLE, EmojiStyle.ANDROID.name)!!)
     }.getOrDefault(EmojiStyle.ANDROID)
@@ -132,22 +141,64 @@ object EmojiData {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {putString(PREF_KEY_STYLE, style.name)}
     }
 
-    /** Applies a preferred skin tone only to sequences that contain a supported human emoji. */
+    /** Applies a preferred tone only when the exact standalone sequence has a catalogue variant. */
     fun applySkinTone(emoji: String, tone: String): String {
+        if (tone.isEmpty() || tone.codePointAtOrNull(0)?.let(::isSkinToneCodePoint) != true) return emoji
+        if (emoji.contains('\u200D')) return emoji
+        if (containsSkinTone(emoji)) return emoji
+        return skinToneVariants[skinToneBaseKey(emoji)]?.get(tone) ?: emoji
+    }
+
+    private fun buildSkinToneVariants(entries: List<EmojiEntry>): Map<String, Map<String, String>> {
+        val standaloneBases = entries.asSequence()
+            .filter { !it.emoji.contains('\u200D') && !containsSkinTone(it.emoji) }
+            .map { canonicalEmoji(it.emoji) }
+            .toSet()
+        val variants = mutableMapOf<String, MutableMap<String, String>>()
+        for (entry in entries) {
+            if (entry.emoji.contains('\u200D')) continue
+            val tones = mutableListOf<String>()
+            val base = StringBuilder()
+            var index = 0
+            while (index < entry.emoji.length) {
+                val codePoint = entry.emoji.codePointAt(index)
+                val value = String(Character.toChars(codePoint))
+                if (isSkinToneCodePoint(codePoint)) tones += value else base.append(value)
+                index += Character.charCount(codePoint)
+            }
+            if (tones.size != 1) continue
+            val key = canonicalEmoji(base.toString())
+            if (key in standaloneBases) variants.getOrPut(key) { mutableMapOf() }[tones.single()] = entry.emoji
+        }
+        return variants.mapValues { (_, value) -> value.toMap() }
+    }
+
+    private fun skinToneBaseKey(emoji: String): String {
+        val base = StringBuilder()
         var index = 0
-        var containsSkinTone = false
         while (index < emoji.length) {
             val codePoint = emoji.codePointAt(index)
-            if (codePoint in 0x1F3FB..0x1F3FF) {
-                containsSkinTone = true
-                break
-            }
+            if (!isSkinToneCodePoint(codePoint)) base.appendCodePoint(codePoint)
             index += Character.charCount(codePoint)
         }
-        if (tone.isEmpty() || containsSkinTone) return emoji
-        val supportedBases = setOf("👍", "👎", "👏", "🙏", "👋", "👌", "✌️", "🤝", "💪", "👩", "👨", "🧑", "👶", "🙋", "🤷", "🙌")
-        return if (supportedBases.any { emoji.startsWith(it) }) emoji + tone else emoji
+        return canonicalEmoji(base.toString())
     }
+
+    private fun canonicalEmoji(value: String): String = value.replace("\uFE0F", "")
+
+    private fun containsSkinTone(value: String): Boolean {
+        var index = 0
+        while (index < value.length) {
+            if (isSkinToneCodePoint(value.codePointAt(index))) return true
+            index += Character.charCount(value.codePointAt(index))
+        }
+        return false
+    }
+
+    private fun isSkinToneCodePoint(codePoint: Int): Boolean = codePoint in 0x1F3FB..0x1F3FF
+
+    private fun String.codePointAtOrNull(index: Int): Int? =
+        if (index in indices) codePointAt(index) else null
 
     private fun JSONArray.toStringList(): List<String> = buildList(length()) { for (i in 0 until length()) add(getString(i)) }
 }
