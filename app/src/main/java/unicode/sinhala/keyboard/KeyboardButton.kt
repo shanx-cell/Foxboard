@@ -321,7 +321,7 @@ class KeyboardButton : AppCompatTextView {
                     }
                     else -> true
                 }
-            } else when (event.action) {
+            } else when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     pressedBackgroundOverride?.let { pressedBackground ->
                         if (!touchBackgroundCaptured) {
@@ -350,7 +350,12 @@ class KeyboardButton : AppCompatTextView {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (longPressMenuShown) updateAlternateSelection(event.rawX, event.rawY)
+                    if (longPressMenuShown) {
+                        // Keep the original gesture routed here while the finger travels
+                        // through the popup or briefly outside its visible bounds.
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        updateAlternateSelection(event.rawX, event.rawY)
+                    }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
