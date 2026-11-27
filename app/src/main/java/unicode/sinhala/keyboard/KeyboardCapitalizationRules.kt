@@ -21,6 +21,10 @@ internal object KeyboardCapitalizationRules {
             return false
         }
 
+        // A period is ambiguous in email addresses and domains, so it must
+        // never enable automatic Shift, even when followed by whitespace.
+        if (previousCharacter == '.') return false
+
         if (previousCharacter in sentenceEndings) {
             val tokenBeforeEnding = trimmed.dropLast(1).takeLastWhile { !it.isWhitespace() }
             val hasNumberOrOperator = tokenBeforeEnding.any { character ->
@@ -40,6 +44,6 @@ internal object KeyboardCapitalizationRules {
     private fun Char.isCapitalizingSymbol(): Boolean =
         !isLetterOrDigit() && !isWhitespace() && this !in nonSentencePunctuation
 
-    private val sentenceEndings = setOf('.', '!', '?')
-    private val nonSentencePunctuation = setOf(',', ':', ';', ')', ']', '}', '»', '”')
+    private val sentenceEndings = setOf('!', '?')
+    private val nonSentencePunctuation = setOf('.', ',', ':', ';', ')', ']', '}', '»', '”')
 }

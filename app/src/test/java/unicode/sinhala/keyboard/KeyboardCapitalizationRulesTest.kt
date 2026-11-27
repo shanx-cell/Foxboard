@@ -49,14 +49,32 @@ class KeyboardCapitalizationRulesTest {
     }
 
     @Test
-    fun sentenceEndingsCapitalizeWithOrWithoutASpace() {
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello."))
-        assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello. "))
+    fun sentenceEndingsOtherThanPeriodCapitalizeWithOrWithoutASpace() {
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("Hello."))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("Hello. "))
         assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello!"))
         assertTrue(KeyboardCapitalizationRules.shouldCapitalize("Hello?  "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("Hello, "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("Hello: "))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("Hello; "))
+    }
+
+    @Test
+    fun periodsNeverEnableAutoShiftInSentencesEmailsOrDomains() {
+        listOf(
+            ".",
+            ". ",
+            "hello.",
+            "hello. ",
+            "hello. world",
+            "Shan@gmail.",
+            "abc.",
+            "gmail.",
+            "example.co.",
+            "example.co.uk"
+        ).forEach { text ->
+            assertFalse("Unexpected capitalization after: $text", KeyboardCapitalizationRules.shouldCapitalize(text))
+        }
     }
 
     @Test
