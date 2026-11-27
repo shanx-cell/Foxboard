@@ -26,7 +26,7 @@ class TopBarController(
     }
 
     fun showNormal() {
-        setSuggestionWeight(1f)
+        setSuggestionLayout(compact = false)
         chipClipboardSuggestion?.visibility = View.GONE
         suggestionContainer?.visibility = View.GONE
         setToolbarButtonsVisible(!menuOpen)
@@ -65,16 +65,20 @@ class TopBarController(
 
     fun showClipboardSuggestion(text: String, onClick: (String) -> Boolean) {
         if (menuOpen || text.isBlank()) return
-        // The copied-text chip temporarily occupies the complete toolbar area.
-        setSuggestionWeight(7f)
+        setSuggestionLayout(compact = true)
         suggestionContainer?.visibility = View.VISIBLE
-        setToolbarButtonsVisible(false)
-        setMenuToggleVisible(false)
+        setToolbarButtonsVisible(true)
+        setMenuToggleVisible(true)
         setDividersVisible(false)
 
         chipClipboardSuggestion?.let { chip ->
-            chip.text = chip.context.getString(R.string.clipboard_suggestion_paste, text.replace("\n", " "))
+            chip.text = text.replace(Regex("\\s+"), " ").trim()
             chip.visibility = View.VISIBLE
+            chip.animate().cancel()
+            chip.alpha = 0f
+            chip.scaleX = 0.96f
+            chip.scaleY = 0.96f
+            chip.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140L).start()
             chip.setOnClickListener {
                 if (onClick(text)) chip.visibility = View.GONE
             }
@@ -92,9 +96,9 @@ class TopBarController(
             else return
         }
 
+        setSuggestionLayout(compact = false, expandedWeight = 7f)
         setToolbarButtonsVisible(false)
         setMenuToggleVisible(false)
-        setSuggestionWeight(7f)
         suggestionContainer?.visibility = View.VISIBLE
         setDividersVisible(true)
         for (i in 0 until 3) {
@@ -109,10 +113,13 @@ class TopBarController(
         }
     }
 
-    private fun setSuggestionWeight(weight: Float) {
+    private fun setSuggestionLayout(compact: Boolean, expandedWeight: Float = 1f) {
         val view = suggestionContainer ?: return
         val params = view.layoutParams as? LinearLayout.LayoutParams ?: return
-        if (params.weight != weight) {
+        val width = if (compact) ViewGroup.LayoutParams.WRAP_CONTENT else 0
+        val weight = if (compact) 0f else expandedWeight
+        if (params.width != width || params.weight != weight) {
+            params.width = width
             params.weight = weight
             view.layoutParams = params
         }
