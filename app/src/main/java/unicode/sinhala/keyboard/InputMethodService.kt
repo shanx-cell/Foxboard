@@ -1460,7 +1460,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 performEditContextAction(android.R.id.selectAll)
                 resetEditorSelectionMode()
             }
-            Function.COPY -> performEditContextAction(android.R.id.copy)
+            Function.COPY -> copySelectionToClipboardAndShow()
             Function.CUT -> {
                 performEditContextAction(android.R.id.cut)
                 resetEditorSelectionMode()
@@ -2006,6 +2006,19 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             currentInputConnection?.performContextMenuAction(actionId)
         } catch (t: Throwable) {
             Log.e("IME", "Edit action $actionId failed", t)
+        }
+    }
+
+    private fun copySelectionToClipboardAndShow() {
+        val selectedText = try {
+            currentInputConnection?.getSelectedText(0)?.toString().orEmpty()
+        } catch (t: Throwable) {
+            Log.e("IME", "Unable to read selected text before copy", t)
+            ""
+        }
+        performEditContextAction(android.R.id.copy)
+        if (selectedText.isNotBlank()) {
+            showClipboardChip(ClipboardItem(text = selectedText))
         }
     }
 

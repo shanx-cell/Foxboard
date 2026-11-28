@@ -1,6 +1,7 @@
 package ime.imeui
 
 import android.graphics.Color
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -15,6 +16,11 @@ class TopBarController(
 ) {
 
     private val chipClipboardSuggestion: TextView? = suggestionContainer?.findViewById(R.id.chip_clipboard_suggestion)
+    private val suggestionTextViews: List<TextView> = listOf(
+        R.id.suggestion_1,
+        R.id.suggestion_2,
+        R.id.suggestion_3
+    ).mapNotNull { id -> suggestionContainer?.findViewById(id) }
     private val dividers: List<View> = (suggestionContainer as? ViewGroup)?.let { root ->
         (0 until root.childCount).map { root.getChildAt(it) }.filter { it !is TextView }
     }.orEmpty()
@@ -27,6 +33,7 @@ class TopBarController(
 
     fun showNormal() {
         setSuggestionLayout(compact = false)
+        (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
         chipClipboardSuggestion?.visibility = View.GONE
         suggestionContainer?.visibility = View.GONE
         setToolbarButtonsVisible(!menuOpen)
@@ -65,10 +72,12 @@ class TopBarController(
 
     fun showClipboardSuggestion(text: String, onClick: (String) -> Boolean) {
         if (menuOpen || text.isBlank()) return
-        setSuggestionLayout(compact = true)
+        setSuggestionLayout(compact = false)
+        (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER
+        suggestionTextViews.forEach { it.visibility = View.GONE }
         suggestionContainer?.visibility = View.VISIBLE
-        setToolbarButtonsVisible(true)
-        setMenuToggleVisible(true)
+        setToolbarButtonsVisible(false)
+        setMenuToggleVisible(false)
         setDividersVisible(false)
 
         chipClipboardSuggestion?.let { chip ->
@@ -96,6 +105,7 @@ class TopBarController(
             else return
         }
 
+        (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
         setSuggestionLayout(compact = false, expandedWeight = 7f)
         setToolbarButtonsVisible(false)
         setMenuToggleVisible(false)
