@@ -14,7 +14,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp"
-        android:background="?attr/emojiSurface">
+        android:background="?attr/emojiSurface"
+        android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/emoji_search_shell"
@@ -75,17 +76,33 @@
                 android:src="@drawable/ic_keyboard_arrow_left"
                 android:tint="@android:color/white" />
 
-            <ImageView
+            <LinearLayout
                 android:id="@+id/btn_emoji_category_search"
-                android:layout_width="36dp"
+                android:layout_width="wrap_content"
                 android:layout_height="36dp"
+                android:minWidth="88dp"
                 android:layout_marginHorizontal="2dp"
                 android:background="@drawable/bg_toolbar_circle"
                 android:contentDescription="@string/hint_search_emoji_338eae"
-                android:padding="9dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_search"
-                android:tint="?attr/foreground" />
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"
+                    android:tint="?attr/foreground" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="@string/emoji_search_prompt"
+                    android:textColor="?attr/foreground"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
     </HorizontalScrollView>
 

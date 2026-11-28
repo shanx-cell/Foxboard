@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.inputmethod.InputMethodManager
 import android.os.SystemClock
 import android.view.animation.DecelerateInterpolator
 import android.view.View
@@ -824,7 +825,7 @@ class KeyboardView(
             }
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiCategorySearch.setOnClickListener {
-                binding.emojiView.emojiSearch.requestFocus()
+                toggleEmojiSearch()
             }
             binding.emojiView.btnEmojiKeyboard.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiPanelEmojis.setOnClickListener {
@@ -1137,6 +1138,8 @@ class KeyboardView(
     fun openStylishDecorationsPanel() {
         val decorationsPanel = binding.root.findViewById<View>(R.id.stylish_decorations_panel)
         setPanelHeight(decorationsPanel, keyboardReplacementHeight())
+        binding.topBar.visibility = VISIBLE
+        clickListener.menuStateChanged(false)
         binding.textStylePanel.visibility = GONE
         binding.featurePanel.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
@@ -1171,6 +1174,7 @@ class KeyboardView(
         binding.featurePanel.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
+        if (show) clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!show)
         setKeyboardRowsVisible(!show)
         binding.textStylePanel.visibility = if (show) VISIBLE else GONE
@@ -1189,13 +1193,13 @@ class KeyboardView(
         binding.featurePanel.root.visibility = if (show) VISIBLE else GONE
         featureMenuOpen = show
         applyFeatureMenuState(show)
-        clickListener.menuStateChanged(show)
+        clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!show)
         setKeyboardRowsVisible(!show)
     }
 
     private fun applyFeatureMenuState(open: Boolean) {
-        toolbarButtonViews.forEach { it.visibility = if (open) GONE else VISIBLE }
+        toolbarButtonViews.forEach { it.visibility = VISIBLE }
         binding.toolbarExpand.visibility = VISIBLE
         if (open) binding.suggestionContainer.root.visibility = GONE
     }
@@ -1768,17 +1772,13 @@ class KeyboardView(
         if (!::binding.isInitialized) return
         val visible = binding.textEditorPanel.root.visibility != VISIBLE
         if (visible) {
-            val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
-                ?: (46 * resources.displayMetrics.density).toInt()
-            setPanelHeight(
-                binding.textEditorPanel.root,
-                keyboardReplacementHeight() + toolbarHeight
-            )
+            setPanelHeight(binding.textEditorPanel.root, keyboardReplacementHeight())
         }
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.featurePanel.root.visibility = GONE
-        binding.topBar.visibility = if (visible) GONE else VISIBLE
+        binding.topBar.visibility = VISIBLE
+        if (visible) clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!visible)
         setKeyboardRowsVisible(!visible)
         binding.numpadView.root.visibility = GONE
@@ -1871,6 +1871,29 @@ class KeyboardView(
         requestLayout()
     }
 
+    private fun toggleEmojiSearch() {
+        if (!::binding.isInitialized) return
+        val searchBar = binding.emojiView.emojiTopBar
+        val searchField = binding.emojiView.emojiSearch
+        val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+
+        if (searchBar.isVisible) {
+            inputMethodManager?.hideSoftInputFromWindow(searchField.windowToken, 0)
+            searchField.setText("")
+            searchField.clearFocus()
+            searchBar.visibility = GONE
+        } else {
+            searchBar.visibility = VISIBLE
+            searchField.requestFocus()
+            searchField.setSelection(searchField.text.length)
+            searchField.post {
+                if (searchBar.isVisible) {
+                    inputMethodManager?.showSoftInput(searchField, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+        }
+    }
+
     fun toggleEmojiView(visible: Boolean) {
         if (!::binding.isInitialized) return
         val emojiPanel = binding.emojiView.root
@@ -1887,7 +1910,10 @@ class KeyboardView(
         if (featureMenuOpen) {
             featureMenuOpen = false
             applyFeatureMenuState(false)
+        }
+        if (visible) {
             clickListener.menuStateChanged(false)
+            binding.emojiView.emojiCategoriesScroll.visibility = VISIBLE
         }
         binding.calculatorView.root.visibility = GONE
         binding.calculatorView.root.translationY = 0f
@@ -1902,7 +1928,12 @@ class KeyboardView(
             emojiPanel.translationY = 0f
             emojiPanel.visibility = VISIBLE
         } else {
-            binding.emojiView.emojiSearch.clearFocus()
+            val searchField = binding.emojiView.emojiSearch
+            (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                ?.hideSoftInputFromWindow(searchField.windowToken, 0)
+            searchField.setText("")
+            searchField.clearFocus()
+            binding.emojiView.emojiTopBar.visibility = GONE
             emojiPanel.visibility = GONE
             emojiPanel.alpha = 1f
             emojiPanel.translationY = 0f
@@ -1925,6 +1956,7 @@ class KeyboardView(
         binding.topBar.visibility = VISIBLE
         setEmojiQuickAccessVisible(!visible && !isNumpadMode)
         if (visible) {
+            clickListener.menuStateChanged(false)
             setPanelHeight(binding.clipboardView.root, panelHeight)
             setKeyboardRowsVisible(false)
             binding.numpadView.root.visibility = GONE
