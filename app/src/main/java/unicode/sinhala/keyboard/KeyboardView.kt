@@ -1172,16 +1172,15 @@ class KeyboardView(
         val recent = EmojiData.recentEmojis(context) + EmojiData.frequentEntries(context).map { it.emoji }
         val fallback = EmojiData.emojis["Smileys"].orEmpty()
         val items = (recent + fallback).distinct().take(12)
-        // Keep the quick strip slightly larger, scaled with the user's keyboard height.
-        val size = (rowHeight * 0.6f).toInt().coerceIn(32, 38)
+        val emojiSizeDp = Prefs.getEmojiQuickRowSize(context)
+        val density = resources.displayMetrics.density
+        val itemSizePx = (emojiSizeDp * density).toInt()
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
-                textSize = (this@KeyboardView.textSize * 0.95f).coerceIn(22f, 29f)
+                textSize = (emojiSizeDp * 0.75f).coerceIn(20f, 36f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
-                minWidth = size
-                minHeight = size
                 setPadding(3, 0, 3, 0)
                 contentDescription = "Insert $emoji"
                 setOnClickListener {
@@ -1190,9 +1189,9 @@ class KeyboardView(
                     refreshQuickEmojiRow()
                 }
             }
-            val params = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
-            params.marginStart = 1
-            params.marginEnd = 1
+            val params = LayoutParams(itemSizePx, LayoutParams.MATCH_PARENT)
+            params.marginStart = (2 * density).toInt()
+            params.marginEnd = (2 * density).toInt()
             row.addView(item, params)
         }
         applyEmojiQuickRowVisibility()

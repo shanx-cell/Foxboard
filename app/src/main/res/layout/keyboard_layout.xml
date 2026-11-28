@@ -227,7 +227,7 @@
         android:overScrollMode="never">
         <LinearLayout
             android:id="@+id/emoji_quick_row"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:orientation="horizontal"
             android:gravity="center_vertical"

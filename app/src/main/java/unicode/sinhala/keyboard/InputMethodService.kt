@@ -249,6 +249,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             }
             "emoji_style" -> if (::keyboardView.isInitialized) keyboardView.refreshEmojiStyle()
             "emoji_quick_row_enabled" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRowVisibility()
+            "emoji_quick_row_size" -> if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRow()
             "clipboard_suggestions_enabled" -> if (::keyboardView.isInitialized) checkAndShowRecentClipboardChip()
         }
     }

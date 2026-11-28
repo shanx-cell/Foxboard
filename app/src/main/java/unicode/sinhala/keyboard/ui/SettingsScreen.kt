@@ -153,6 +153,15 @@ fun SettingsScreen() {
             onCheckedChange = { quickEmojiRow.value = it }
         )
 
+        val emojiQuickRowSize = rememberIntPreference(context, "emoji_quick_row_size", 34)
+        SliderPreference(
+            title = "Emoji Row Size",
+            value = emojiQuickRowSize.value,
+            unit = " dp",
+            range = 28f..48f,
+            onValueChange = { emojiQuickRowSize.value = it }
+        )
+
         var emojiStyle by remember { mutableStateOf(EmojiData.style(context)) }
         EmojiStylePreference(
             selected = emojiStyle,
