@@ -109,7 +109,7 @@ class Prefs(context: Context) {
 
         fun getEmojiQuickRowSize(context: Context): Int {
             val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
-            return prefs.getInt("emoji_quick_row_size", 34).coerceIn(28, 48)
+            return prefs.getInt("emoji_quick_row_size", 35).coerceIn(28, 48)
         }
 
         fun getSwipeToErase(context: Context): Boolean {

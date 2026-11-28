@@ -100,6 +100,7 @@ class KeyboardButton : AppCompatTextView {
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
     private var pendingTapValue: String? = null
+    private var pendingAlternateCommit: Runnable? = null
     private var longPressTriggered = false
     private var currentPressValue = ""
 
@@ -185,8 +186,15 @@ class KeyboardButton : AppCompatTextView {
                     longPressActionInvoked = true
                     longPressTriggered = true
                     pendingTapValue = null
-                    dismissPreview(immediate = true)
-                    dispatchAlternateValue(secondaryValue)
+                    cancelPendingAlternateCommit()
+                    showPreview(secondaryValue, alternatePreview = true)
+                    val commit = Runnable {
+                        pendingAlternateCommit = null
+                        dismissPreview(immediate = true)
+                        dispatchAlternateValue(secondaryValue)
+                    }
+                    pendingAlternateCommit = commit
+                    repeatHandler.postDelayed(commit, ALTERNATE_PREVIEW_COMMIT_DELAY_MS)
                     repeatRunnable = null
                     return
                 }
@@ -218,6 +226,11 @@ class KeyboardButton : AppCompatTextView {
         repeatRunnable = null
     }
 
+    private fun cancelPendingAlternateCommit() {
+        pendingAlternateCommit?.let(repeatHandler::removeCallbacks)
+        pendingAlternateCommit = null
+    }
+
     private fun cancelGestureObserverForAlternateMenu() {
         val observer = gestureTouchObserver ?: return
         val now = SystemClock.uptimeMillis()
@@ -231,6 +244,7 @@ class KeyboardButton : AppCompatTextView {
 
     override fun onDetachedFromWindow() {
         stopRepeating()
+        cancelPendingAlternateCommit()
         restoreTouchBackground()
         resetPressedTransform()
         pendingTapValue = null
@@ -431,7 +445,7 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     selectedAlternateValue = null
-                    dismissPreview()
+                    if (pendingAlternateCommit == null) dismissPreview()
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
@@ -439,6 +453,7 @@ class KeyboardButton : AppCompatTextView {
                     restoreTouchBackground()
                     animatePressedOut()
                     stopRepeating()
+                    cancelPendingAlternateCommit()
                     pendingTapValue = null
                     if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
                     longPressTriggered = false
@@ -557,7 +572,7 @@ class KeyboardButton : AppCompatTextView {
         }
     }
 
-    private fun showPreview(value: String) {
+    private fun showPreview(value: String, alternatePreview: Boolean = false) {
         if (!previewEnabled || value.isBlank() || value == "\n" || value.length > 3) return
 
         activePreviewOwner?.takeIf { it !== this }?.dismissPreview(immediate = true)
@@ -587,7 +602,8 @@ class KeyboardButton : AppCompatTextView {
             ))
         }
         val previewNumber = secondaryAlternateValue?.takeIf {
-            !letterOnlyPreview && it.codePointCount(0, it.length) == 1 && it[0].isDigit()
+            !alternatePreview && !letterOnlyPreview &&
+                it.codePointCount(0, it.length) == 1 && it[0].isDigit()
         }
         if (showLargePreview && previewNumber != null) {
             val numberView = previewNumberView ?: AppCompatTextView(context).apply {
@@ -614,7 +630,9 @@ class KeyboardButton : AppCompatTextView {
         } else {
             previewNumberView?.visibility = View.GONE
         }
-        val previewAdditionalValues = if (showLargePreview && !letterOnlyPreview) buildList {
+        val previewAdditionalValues = if (
+            showLargePreview && !letterOnlyPreview && !alternatePreview
+        ) buildList {
             addAll(alternateValues)
             secondaryAlternateValue?.takeIf { !it.all(Char::isDigit) }?.let(::add)
         } else emptyList()
@@ -1056,5 +1074,6 @@ class KeyboardButton : AppCompatTextView {
         const val MIN_PREVIEW_TEXT_SIZE_SP = 12f
         const val KEY_REPEAT_START_DELAY_MS = 400L
         const val KEY_REPEAT_INTERVAL_MS = 90L
+        const val ALTERNATE_PREVIEW_COMMIT_DELAY_MS = 90L
     }
 }
