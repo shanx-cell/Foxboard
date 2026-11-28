@@ -14,7 +14,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * HorizontalScrollView with a small, symmetric content pull at either scroll boundary.
+ * HorizontalScrollView with a subtle, symmetric pull that avoids visible gaps at either boundary.
  * Normal scrolling, child click handling, and long presses remain owned by HorizontalScrollView.
  */
 class ElasticHorizontalScrollView @JvmOverloads constructor(
@@ -24,7 +24,7 @@ class ElasticHorizontalScrollView @JvmOverloads constructor(
 ) : HorizontalScrollView(context, attrs, defStyleAttr) {
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private val maxStretchPx = 24f * resources.displayMetrics.density
+    private val maxStretchPx = 4f * resources.displayMetrics.density
 
     private var downX = 0f
     private var downY = 0f
