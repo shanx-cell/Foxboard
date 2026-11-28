@@ -3,6 +3,7 @@
 <!-- Individually interactive keyboard keys are retained for reliable touch and accessibility behavior. -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -186,7 +187,7 @@
                 android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_keyboard_arrow_left"
-                android:tint="?attr/foreground" />
+                app:tint="?attr/foreground" />
         </LinearLayout>
         <TextView
             android:id="@+id/text_style_disable"

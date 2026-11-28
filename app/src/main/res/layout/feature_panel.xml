@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/feature_panel_root"
     android:layout_width="match_parent"
     android:layout_height="122dp"
@@ -23,7 +24,7 @@
             android:padding="9dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_keyboard_arrow_left"
-            android:tint="?attr/foreground" />
+            app:tint="?attr/foreground" />
 
         <TextView
             android:layout_width="0dp"
