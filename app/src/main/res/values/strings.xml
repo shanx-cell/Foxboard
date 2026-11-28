@@ -11,6 +11,7 @@
 
     <!-- Extracted keyboard labels and accessibility text. -->
     <string name="a11y_backspace_d8e1c3">Backspace</string>
+    <string name="a11y_back_to_keyboard">Back to keyboard</string>
     <string name="a11y_clear_all_48bca2">Clear All</string>
     <string name="a11y_close_calculator_139dac">Close calculator</string>
     <string name="a11y_close_clipboard_a5057d">Close Clipboard</string>

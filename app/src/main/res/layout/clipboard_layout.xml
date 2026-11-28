@@ -43,9 +43,9 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:padding="8dp"
-            android:src="@drawable/ic_keyboard"
+            android:src="@drawable/ic_keyboard_arrow_left"
             android:background="?android:selectableItemBackgroundBorderless"
-            android:contentDescription="@string/a11y_close_clipboard_a5057d" />
+            android:contentDescription="@string/a11y_back_to_keyboard" />
 
     </LinearLayout>
 

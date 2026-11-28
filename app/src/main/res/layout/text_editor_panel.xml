@@ -21,7 +21,7 @@
             android:id="@+id/editor_back"
             android:layout_width="56dp"
             android:layout_height="match_parent"
-            android:contentDescription="@string/a11y_close_text_editor_870125"
+            android:contentDescription="@string/a11y_back_to_keyboard"
             android:gravity="center"
             android:text="@string/ui_leftwards_arrow_69e969"
             android:textColor="?attr/foreground"

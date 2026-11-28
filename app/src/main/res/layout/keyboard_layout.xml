@@ -177,15 +177,16 @@
                 android:textColor="?attr/foreground"
                 android:textSize="18sp"
                 android:textStyle="bold" />
-            <TextView
+            <ImageView
                 android:id="@+id/btn_close_text_styles"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:gravity="center"
-                android:text="@string/keyboard_text_symbol_67fba2f"
-                android:textColor="?attr/foreground"
-                android:textSize="30sp"
-                android:contentDescription="@string/keyboard_a11y_close_stylish_fonts_0b1fc7b" />
+                android:background="?android:selectableItemBackgroundBorderless"
+                android:contentDescription="@string/a11y_back_to_keyboard"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_keyboard_arrow_left"
+                android:tint="?attr/foreground" />
         </LinearLayout>
         <TextView
             android:id="@+id/text_style_disable"

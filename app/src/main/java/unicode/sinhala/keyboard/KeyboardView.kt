@@ -585,6 +585,7 @@ class KeyboardView(
             binding.flashboardPill.setOnClickListener { restoreFromFlashboard() }
             binding.textEditorPanel.root.layoutParams.height = rowHeight * 6
             binding.textEditorPanel.editorBack.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
+            binding.featurePanel.btnFeatureBack.setOnClickListener { toggleFeaturePanel() }
             binding.textEditorPanel.editorCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
             binding.textEditorPanel.editorCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
             binding.textEditorPanel.editorCursorUp.setOnClickListener { clickListener.functionClick(Function.CURSOR_UP) }
@@ -1932,7 +1933,6 @@ class KeyboardView(
             binding.numpadView.root.visibility = GONE
             binding.emojiView.root.visibility = GONE
             binding.clipboardView.root.visibility = VISIBLE
-            binding.btnClipboard.setImageResource(R.drawable.ic_keyboard_arrow_left)
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
