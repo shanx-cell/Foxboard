@@ -707,7 +707,7 @@ class KeyboardView(
             binding.emojiView.btnEmojiDelete.setOnTouchListener(backspaceTouchListener)
 
             // Emoji Logic
-            binding.emojiView.root.layoutParams.height = rowHeight * 5
+            setPanelHeight(binding.emojiView.root, keyboardReplacementHeight())
             binding.emojiView.emojiBottomBar.layoutParams.height = rowHeight
 
             val emojiCategories = binding.emojiView.emojiCategories
@@ -1243,11 +1243,9 @@ class KeyboardView(
     }
 
     private fun keyboardReplacementHeight(): Int {
-        val rowParams = binding.keyboardRows.layoutParams as? FrameLayout.LayoutParams
-        val numberRowHeight = rowParams?.topMargin?.coerceAtLeast(0) ?: 0
-        val rowCount = 4 + if (numberRowHeight > 0) 1 else 0
-        val rowsHeight = (binding.keyboardRows.height + numberRowHeight)
-            .takeIf { it > 0 } ?: rowHeight * rowCount
+        val numberRowEnabled = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getBoolean("number_row_enabled", false)
+        val rowsHeight = rowHeight * (4 + if (numberRowEnabled) 1 else 0)
         val emojiHeight = if (Prefs.getEmojiQuickRowEnabled(context)) {
             binding.emojiQuickAccess.layoutParams?.height?.takeIf { it > 0 }
                 ?: (48 * resources.displayMetrics.density).toInt()
@@ -1479,7 +1477,7 @@ class KeyboardView(
         binding.emojiView.btnEmojiDelete.setPadding(padding, padding, padding, padding)
         binding.emojiView.btnAbc.setPadding(padding, padding, padding, padding)
 
-        binding.emojiView.root.layoutParams.height = newRowHeight * 5
+        setPanelHeight(binding.emojiView.root, keyboardReplacementHeight())
         binding.emojiView.emojiSearch.textSize = (newTextSize * 0.42f).coerceIn(13f, 18f)
         binding.emojiView.emojiBottomBar.layoutParams.height = newRowHeight
         binding.clipboardView.root.layoutParams.height = newRowHeight * 5
@@ -1690,6 +1688,9 @@ class KeyboardView(
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
+        val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
+            ?: (46 * resources.displayMetrics.density).toInt()
+        setPanelHeight(calculator, keyboardReplacementHeight() + toolbarHeight)
         binding.topBar.visibility = GONE
         setKeyboardRowsVisible(false)
         calculator.visibility = VISIBLE
