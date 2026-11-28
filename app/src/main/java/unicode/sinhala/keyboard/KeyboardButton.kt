@@ -337,11 +337,16 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     pendingTapValue = tagString.takeIf { hasLongPressAlternates() || longPressAction != null }
-                    if (showPreviewBeforeClick) showPreview(tagString)
-                    if (pendingTapValue == null && !gestureTapDeferred && !deferClickUntilTouchUp) {
+                    val dispatchImmediately = pendingTapValue == null &&
+                        !gestureTapDeferred && !deferClickUntilTouchUp
+                    if (showPreviewBeforeClick && dispatchImmediately) {
                         clickListener.invoke(tagString)
                     }
-                    if (!showPreviewBeforeClick) showPreview(tagString)
+                    if (showPreviewBeforeClick) showPreview(tagString)
+                    else {
+                        showPreview(tagString)
+                        if (dispatchImmediately) clickListener.invoke(tagString)
+                    }
                     startRepeating(tagString)
                     true
                 }
@@ -700,6 +705,13 @@ class KeyboardButton : AppCompatTextView {
         popup.showAtLocation(this, Gravity.TOP or Gravity.START, x, y)
         if (!previewEnabled) return
         if (showLargePreview) scheduleLargePreviewDismissal()
+        if (continuousTyping) {
+            container.alpha = 1f
+            container.scaleX = 1f
+            container.scaleY = 1f
+            container.translationY = 0f
+            return
+        }
         container.animate()
             .alpha(1f)
             .scaleX(1f)
@@ -978,10 +990,10 @@ class KeyboardButton : AppCompatTextView {
         const val PREVIEW_START_SCALE = 0.97f
         const val PREVIEW_EXIT_SCALE = 0.94f
         const val PREVIEW_START_TRANSLATION_DP = 1.5f
-        const val PREVIEW_ENTER_DURATION_MS = 55L
-        const val PREVIEW_REENTRY_DURATION_MS = 85L
-        const val PREVIEW_EXIT_DURATION_MS = 75L
-        const val PREVIEW_CONTINUOUS_TYPING_MS = 180L
+        const val PREVIEW_ENTER_DURATION_MS = 45L
+        const val PREVIEW_REENTRY_DURATION_MS = 55L
+        const val PREVIEW_EXIT_DURATION_MS = 55L
+        const val PREVIEW_CONTINUOUS_TYPING_MS = 260L
         const val KEY_PREVIEW_WIDTH_DP = 48f
         const val STANDARD_PREVIEW_WIDTH_DP = 48f
         const val STANDARD_PREVIEW_HEIGHT_DP = 88f

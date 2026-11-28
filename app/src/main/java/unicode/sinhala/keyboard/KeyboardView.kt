@@ -297,16 +297,16 @@ class KeyboardView(
     private fun startBackspaceRepeater() {
         backspaceRepeaterJob?.cancel()
         backspaceRepeaterJob = backspaceScope.launch {
-            delay(300L)
+            delay(190L)
             while (isActive) {
                 clickListener.functionClick(Function.BACKSPACE, isRepeat = true)
-                val heldFor = System.currentTimeMillis() - lastBackspaceDownTime
+                val heldFor = SystemClock.uptimeMillis() - lastBackspaceDownTime
                 delay(
                     when {
-                        heldFor > 2200L -> 30L
-                        heldFor > 1200L -> 45L
-                        heldFor > 600L -> 70L
-                        else -> 105L
+                        heldFor > 1800L -> 30L
+                        heldFor > 950L -> 42L
+                        heldFor > 400L -> 60L
+                        else -> 85L
                     }
                 )
             }
@@ -658,7 +658,7 @@ class KeyboardView(
                             v.background = android.graphics.Color.TRANSPARENT.toDrawable()
                         }
                         clickListener.functionClick(Function.BACKSPACE)
-                        lastBackspaceDownTime = System.currentTimeMillis()
+                        lastBackspaceDownTime = SystemClock.uptimeMillis()
                         v.performClick()
                         startBackspaceRepeater()
                     }
@@ -683,7 +683,7 @@ class KeyboardView(
                             R.drawable.key_background_pressed
                         )
                         clickListener.functionClick(Function.BACKSPACE)
-                        lastBackspaceDownTime = System.currentTimeMillis()
+                        lastBackspaceDownTime = SystemClock.uptimeMillis()
                         v.performClick()
                         startBackspaceRepeater()
                         true
