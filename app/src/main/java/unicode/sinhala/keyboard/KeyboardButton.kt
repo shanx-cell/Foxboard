@@ -74,8 +74,6 @@ class KeyboardButton : AppCompatTextView {
     private var cachedPreviewPressedColor: Int? = null
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var repeatRunnable: Runnable? = null
-    private var largePreviewDismissRunnable: Runnable? = null
-    private var largePreviewActive = false
     private var gestureTouchObserver: View.OnTouchListener? = null
     private var deferTapForGesture: (() -> Boolean)? = null
     private var gestureTapDeferred = false
@@ -145,7 +143,6 @@ class KeyboardButton : AppCompatTextView {
                     return
                 }
                 if (hasAlternates) {
-                    cancelLargePreviewDismissal()
                     longPressMenuShown = showAlternateMenu()
                     longPressTriggered = true
                     if (longPressMenuShown) cancelGestureObserverForAlternateMenu()
@@ -198,7 +195,6 @@ class KeyboardButton : AppCompatTextView {
     }
 
     fun dismissPreview(immediate: Boolean = false, dispose: Boolean = false) {
-        cancelLargePreviewDismissal()
         val popup = previewPopup
         val preview = previewContainer
         if (popup == null || preview == null || !popup.isShowing) {
@@ -235,22 +231,6 @@ class KeyboardButton : AppCompatTextView {
                     if (dispose) disposePreview()
                 }
             }
-    }
-
-    private fun cancelLargePreviewDismissal() {
-        largePreviewDismissRunnable?.let(repeatHandler::removeCallbacks)
-        largePreviewDismissRunnable = null
-        largePreviewActive = false
-    }
-
-    private fun scheduleLargePreviewDismissal() {
-        cancelLargePreviewDismissal()
-        largePreviewActive = true
-        largePreviewDismissRunnable = Runnable {
-            largePreviewDismissRunnable = null
-            largePreviewActive = false
-            dismissPreview()
-        }.also { repeatHandler.postDelayed(it, LARGE_PREVIEW_DURATION_MS) }
     }
 
     private fun disposePreview() {
@@ -387,7 +367,7 @@ class KeyboardButton : AppCompatTextView {
                     longPressMenuShown = false
                     longPressActionInvoked = false
                     selectedAlternateValue = null
-                    if (!largePreviewActive) dismissPreview()
+                    dismissPreview()
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
@@ -517,10 +497,10 @@ class KeyboardButton : AppCompatTextView {
 
         activePreviewOwner?.takeIf { it !== this }?.dismissPreview(immediate = true)
         activePreviewOwner = this
-        cancelLargePreviewDismissal()
         val now = SystemClock.uptimeMillis()
         val showLargePreview = isLargePreviewKey(value) && now >= largePreviewCooldownUntil
         if (showLargePreview) largePreviewCooldownUntil = now + LARGE_PREVIEW_COOLDOWN_MS
+        val letterOnlyPreview = value.lowercase(Locale.ROOT) in LETTER_ONLY_PREVIEW_KEYS
         val continuousTyping = now - lastPreviewShowAt <= PREVIEW_CONTINUOUS_TYPING_MS
         lastPreviewShowAt = now
 
@@ -541,7 +521,7 @@ class KeyboardButton : AppCompatTextView {
             ))
         }
         val previewNumber = secondaryAlternateValue?.takeIf {
-            it.codePointCount(0, it.length) == 1 && it[0].isDigit()
+            !letterOnlyPreview && it.codePointCount(0, it.length) == 1 && it[0].isDigit()
         }
         if (showLargePreview && previewNumber != null) {
             val numberView = previewNumberView ?: AppCompatTextView(context).apply {
@@ -568,7 +548,7 @@ class KeyboardButton : AppCompatTextView {
         } else {
             previewNumberView?.visibility = View.GONE
         }
-        val previewAdditionalValues = if (showLargePreview) buildList {
+        val previewAdditionalValues = if (showLargePreview && !letterOnlyPreview) buildList {
             addAll(alternateValues)
             secondaryAlternateValue?.takeIf { !it.all(Char::isDigit) }?.let(::add)
         } else emptyList()
@@ -694,7 +674,6 @@ class KeyboardButton : AppCompatTextView {
                 container.scaleY = 1f
                 container.translationY = 0f
             }
-            if (showLargePreview) scheduleLargePreviewDismissal()
             return
         }
 
@@ -704,7 +683,6 @@ class KeyboardButton : AppCompatTextView {
         container.translationY = if (previewEnabled) PREVIEW_START_TRANSLATION_DP * density else 0f
         popup.showAtLocation(this, Gravity.TOP or Gravity.START, x, y)
         if (!previewEnabled) return
-        if (showLargePreview) scheduleLargePreviewDismissal()
         if (continuousTyping) {
             container.alpha = 1f
             container.scaleX = 1f
@@ -983,8 +961,8 @@ class KeyboardButton : AppCompatTextView {
         var activePreviewOwner: KeyboardButton? = null
         var lastPreviewShowAt = 0L
         var largePreviewCooldownUntil = 0L
+        val LETTER_ONLY_PREVIEW_KEYS = setOf("a", "e", "y", "u", "i", "o", "s")
         val LARGE_PREVIEW_KEYS = setOf("e", "y", "u", "i", "o", "a", "s", "c")
-        const val LARGE_PREVIEW_DURATION_MS = 600L
         const val LARGE_PREVIEW_COOLDOWN_MS = 2000L
         const val PREVIEW_FALLBACK_COLOR = -13355718 // Existing #34353A preview color.
         const val PREVIEW_START_SCALE = 0.97f

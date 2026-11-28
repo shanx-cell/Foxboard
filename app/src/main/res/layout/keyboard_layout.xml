@@ -643,7 +643,7 @@
                         android:layout_gravity="center"
                         android:tag=""
                         android:text="@string/keyboard_text_123_40bd001"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:gravity="center"
                         android:singleLine="true"
                         android:maxLines="1"
