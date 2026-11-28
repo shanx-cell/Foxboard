@@ -30,6 +30,7 @@ class EmojiAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EmojiViewHolder {
         val tv = TextView(context)
+        tv.typeface = EmojiTypeface.get(context)
         val density = context.resources.displayMetrics.density
         val itemSize = (maxOf(38, (textSize * 1.18f).toInt()) * density).toInt()
         tv.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemSize)

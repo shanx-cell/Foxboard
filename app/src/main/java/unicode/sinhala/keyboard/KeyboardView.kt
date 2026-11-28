@@ -1315,6 +1315,7 @@ class KeyboardView(
         items.forEach { emoji ->
             val item = TextView(context).apply {
                 text = emoji
+                typeface = EmojiTypeface.get(context)
                 textSize = (emojiSizeDp * 0.75f).coerceIn(20f, 36f)
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)

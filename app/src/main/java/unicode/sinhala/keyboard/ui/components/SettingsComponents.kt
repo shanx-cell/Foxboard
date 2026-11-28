@@ -9,10 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import unicode.sinhala.keyboard.EmojiStyle
+import unicode.sinhala.keyboard.EmojiTypeface
 
 @Composable
 fun SettingsCategory(title: String) {
@@ -157,6 +160,7 @@ fun EmojiStylePreference(selected: EmojiStyle, onSelected: (EmojiStyle) -> Unit)
         onClick = { showDialog = true }
     )
     if (showDialog) {
+        val emojiFontFamily = FontFamily(EmojiTypeface.get(LocalContext.current))
         AlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text("Emoji Style") },
@@ -172,7 +176,12 @@ fun EmojiStylePreference(selected: EmojiStyle, onSelected: (EmojiStyle) -> Unit)
                             color = if (style == selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                         ) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("😀 🥰 👍", fontSize = 24.sp, modifier = Modifier.padding(end = 12.dp))
+                                Text(
+                                    "😀 🥰 👍",
+                                    fontSize = 24.sp,
+                                    fontFamily = emojiFontFamily,
+                                    modifier = Modifier.padding(end = 12.dp)
+                                )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(style.label, fontWeight = FontWeight.Medium)
                                     Text(
