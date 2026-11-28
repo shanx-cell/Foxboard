@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import unicode.sinhala.com.R
 
 class EmojiAdapter(
     private val context: Context,
