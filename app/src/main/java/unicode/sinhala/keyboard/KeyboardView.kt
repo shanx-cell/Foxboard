@@ -1,6 +1,8 @@
 package unicode.sinhala.keyboard
 
 import android.annotation.SuppressLint
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.widget.GridLayout
 import android.graphics.drawable.GradientDrawable
 import android.content.Context
@@ -196,6 +198,9 @@ class KeyboardView(
     private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
     private var emojiQuickAccessRequestedVisible = true
     private var selectedEmojiCategory = "Recent"
+    private var emojiBottomBarHidden = false
+    private var emojiScrollDirection = 0
+    private var emojiCategorySwitchPending = false
     private var calculatorExpression = ""
     private var featureMenuOpen = false
     private val glidePath = StringBuilder()
@@ -743,6 +748,7 @@ class KeyboardView(
             val categoryClickListener = OnClickListener { v ->
                 val category = v.tag as String
                 selectedEmojiCategory = category
+                if (!emojiCategorySwitchPending) emojiScrollDirection = 0
                 binding.emojiView.emojiSearch.setText("")
                 val entries = EmojiData.entriesForCategory(context, category).map { it.emoji }
                 localEmojiAdapter.updateEmojis(entries)
@@ -761,6 +767,56 @@ class KeyboardView(
                 renderEmojiEmptyState(entries.isEmpty())
                 emojiCategories.post { v.requestRectangleOnScreen(android.graphics.Rect(0, 0, v.width, v.height), false) }
             }
+
+            emojiGrid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dy > 1) {
+                        emojiScrollDirection = 1
+                        setEmojiBottomBarHidden(true)
+                    } else if (dy < -1) {
+                        emojiScrollDirection = -1
+                        setEmojiBottomBarHidden(false)
+                    }
+                }
+
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    if (newState != RecyclerView.SCROLL_STATE_IDLE || emojiScrollDirection == 0 ||
+                        emojiCategorySwitchPending || binding.emojiView.emojiSearch.text.isNotBlank()
+                    ) return
+
+                    val atBoundary = if (emojiScrollDirection > 0) {
+                        !recyclerView.canScrollVertically(1)
+                    } else {
+                        !recyclerView.canScrollVertically(-1)
+                    }
+                    if (!atBoundary) return
+
+                    val categoryIndex = EmojiData.categories.indexOf(selectedEmojiCategory)
+                    val nextIndex = categoryIndex + emojiScrollDirection
+                    val nextCategory = EmojiData.categories.getOrNull(nextIndex) ?: run {
+                        emojiScrollDirection = 0
+                        return
+                    }
+                    val nextCategoryView = emojiCategories.children.firstOrNull { it.tag == nextCategory }
+                    if (nextCategoryView == null) {
+                        emojiScrollDirection = 0
+                        return
+                    }
+
+                    val switchDirection = emojiScrollDirection
+                    emojiCategorySwitchPending = true
+                    nextCategoryView.performClick()
+                    val nextEntries = EmojiData.entriesForCategory(context, nextCategory)
+                    recyclerView.post {
+                        if (binding.emojiView.emojiSearch.text.isBlank()) {
+                            val targetPosition = if (switchDirection > 0) 0 else nextEntries.lastIndex
+                            recyclerView.scrollToPosition(targetPosition.coerceAtLeast(0))
+                        }
+                        emojiScrollDirection = 0
+                        emojiCategorySwitchPending = false
+                    }
+                }
+            })
 
             binding.emojiView.emojiSearch.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -1271,6 +1327,27 @@ class KeyboardView(
                 else -> "No emoji available"
             }
         }
+    }
+
+    private fun setEmojiBottomBarHidden(hidden: Boolean, animate: Boolean = true) {
+        if (!::binding.isInitialized) return
+        val bottomBar = binding.emojiView.emojiBottomBar
+        val targetVisibility = if (hidden) GONE else VISIBLE
+        if (emojiBottomBarHidden == hidden && bottomBar.visibility == targetVisibility) return
+
+        emojiBottomBarHidden = hidden
+        bottomBar.animate().cancel()
+        bottomBar.alpha = 1f
+        if (!animate) {
+            bottomBar.visibility = targetVisibility
+            return
+        }
+
+        TransitionManager.beginDelayedTransition(
+            binding.emojiView.root,
+            AutoTransition().apply { duration = 180L }
+        )
+        bottomBar.visibility = targetVisibility
     }
 
     private fun setEmojiQuickAccessVisible(visible: Boolean) {
@@ -1930,6 +2007,7 @@ class KeyboardView(
         binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
         binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
         if (visible) {
+            setEmojiBottomBarHidden(false, animate = false)
             setPanelHeight(emojiPanel, keyboardReplacementHeight())
             binding.numpadView.root.visibility = GONE
             setKeyboardRowsVisible(false)
@@ -1938,6 +2016,7 @@ class KeyboardView(
             emojiPanel.translationY = 0f
             emojiPanel.visibility = VISIBLE
         } else {
+            setEmojiBottomBarHidden(false, animate = false)
             val searchField = binding.emojiView.emojiSearch
             (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
                 ?.hideSoftInputFromWindow(searchField.windowToken, 0)
