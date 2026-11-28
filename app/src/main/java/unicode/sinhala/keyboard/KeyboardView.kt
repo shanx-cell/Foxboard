@@ -857,7 +857,11 @@ class KeyboardView(
                 "Activities" to R.drawable.ic_emoji_activities,
                 "Objects" to R.drawable.ic_emoji_objects,
                 "Symbols" to R.drawable.ic_emoji_symbols,
-                "Flags" to R.drawable.ic_emoji_flags
+                "Flags" to R.drawable.ic_emoji_flags,
+                "Weather" to R.drawable.ic_emoji_weather,
+                "Arrows" to R.drawable.ic_emoji_arrows,
+                "Shapes" to R.drawable.ic_emoji_shapes,
+                "Misc" to R.drawable.ic_emoji_misc
             )
             val categoryDensity = resources.displayMetrics.density
             for (category in EmojiData.categories) {

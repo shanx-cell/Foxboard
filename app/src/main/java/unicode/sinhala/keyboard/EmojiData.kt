@@ -33,8 +33,18 @@ object EmojiData {
     private var allEntries: List<EmojiEntry> = emptyList()
     private var skinToneVariants: Map<String, Map<String, String>> = emptyMap()
 
-    val categories = mutableListOf("Recent", "Favorites", "Smileys", "People", "Animals", "Food", "Travel", "Activities", "Objects", "Symbols", "Flags")
+    val categories = mutableListOf(
+        "Recent", "Favorites", "Smileys", "People", "Animals", "Food", "Travel",
+        "Activities", "Objects", "Symbols", "Flags", "Weather", "Arrows", "Shapes", "Misc"
+    )
     val emojis = mutableMapOf<String, List<String>>()
+
+    private val customCategoryTerms = mapOf(
+        "Weather" to listOf("sun", "moon", "cloud", "rain", "snow", "lightning", "wind", "umbrella", "rainbow", "tornado", "fog", "hot", "cold"),
+        "Arrows" to listOf("arrow", "up", "down", "left", "right", "return", "curve", "counterclockwise", "clockwise"),
+        "Shapes" to listOf("circle", "square", "triangle", "diamond", "star", "heart", "plus", "minus", "cross", "cube", "box"),
+        "Misc" to listOf("warning", "check", "flag", "sign", "symbol", "radioactive", "biohazard", "recycle", "pin", "dot")
+    )
 
     @Synchronized
     fun ensureLoaded(context: Context) {
@@ -58,7 +68,11 @@ object EmojiData {
         }
         skinToneVariants = buildSkinToneVariants(allEntries)
         categories.filter { it != "Recent" && it != "Favorites" }.forEach { category ->
-            emojis[category] = allEntries.filter { it.category == category }.map { it.emoji }
+            emojis[category] = if (category in customCategoryTerms) {
+                customCategoryEntries(category).map { it.emoji }
+            } else {
+                allEntries.filter { it.category == category }.map { it.emoji }
+            }
         }
         emojis["Recent"] = recentEmojis(context)
         emojis["Favorites"] = favoriteEmojis(context)
@@ -72,7 +86,16 @@ object EmojiData {
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
             "Favorites" -> favoriteEmojis(context)
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
+            category in customCategoryTerms -> customCategoryEntries(category)
             else -> allEntries.filter { it.category == category }
+        }
+    }
+
+    private fun customCategoryEntries(category: String): List<EmojiEntry> {
+        val terms = customCategoryTerms[category].orEmpty()
+        return allEntries.filter { entry ->
+            val haystack = (entry.name + " " + entry.keywords.joinToString(" ")).lowercase()
+            terms.any { haystack.contains(it) }
         }
     }
 
