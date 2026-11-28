@@ -36,7 +36,7 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <HorizontalScrollView
+    <unicode.sinhala.keyboard.ElasticHorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -51,5 +51,5 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="4dp" />
-    </HorizontalScrollView>
+    </unicode.sinhala.keyboard.ElasticHorizontalScrollView>
 </LinearLayout>

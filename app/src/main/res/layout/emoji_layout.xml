@@ -50,12 +50,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <HorizontalScrollView
+    <unicode.sinhala.keyboard.ElasticHorizontalScrollView
         android:id="@+id/emoji_categories_scroll"
         android:layout_width="match_parent"
         android:layout_height="42dp"
         android:scrollbars="none"
-        android:overScrollMode="always"
+        android:overScrollMode="never"
         android:background="?attr/emojiSurface">
 
         <LinearLayout
@@ -106,7 +106,7 @@
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>
-    </HorizontalScrollView>
+    </unicode.sinhala.keyboard.ElasticHorizontalScrollView>
 
     <TextView
         android:id="@+id/emoji_section_title"

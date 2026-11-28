@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<unicode.sinhala.keyboard.ElasticHorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/edit_toolbar_root"
     android:layout_width="match_parent"
     android:layout_height="48dp"
     android:fillViewport="true"
     android:scrollbars="none"
+    android:overScrollMode="never"
     android:visibility="gone">
 
     <LinearLayout
@@ -25,4 +26,4 @@
         <TextView android:id="@+id/edit_undo" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_anticlockwise_top_semicircle_arrow_804d74" android:contentDescription="@string/a11y_undo_ad53fc" />
         <TextView android:id="@+id/edit_redo" style="@style/EditToolbarButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/ui_clockwise_top_semicircle_arrow_2b7f18" android:contentDescription="@string/a11y_redo_05109a" />
     </LinearLayout>
-</HorizontalScrollView>
+</unicode.sinhala.keyboard.ElasticHorizontalScrollView>

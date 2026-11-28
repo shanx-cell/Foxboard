@@ -63,6 +63,7 @@ dependencies {
     // Keep the AndroidX set aligned with the verified API 34 release.
     //noinspection GradleDependency
     implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
     // Keep the splash dependency on the API level used by the tested startup flow.
     //noinspection GradleDependency
     implementation 'androidx.core:core-splashscreen:1.0.1'
