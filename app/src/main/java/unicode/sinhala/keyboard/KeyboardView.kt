@@ -480,12 +480,6 @@ class KeyboardView(
                     else clickListener.specialClick(value)
                 }
             }
-            listOf(
-                binding.lS, binding.lD, binding.lF, binding.lG, binding.lH,
-                binding.lJ, binding.lK, binding.lL, binding.lZ, binding.lX,
-                binding.lC, binding.lV, binding.lB, binding.lN, binding.lM
-            ).forEach { it.longPressSecondaryLabelDirectly = true }
-
             binding.n0.clickListener = { clickListener.numberClick(it) }
             binding.n1.clickListener = { clickListener.numberClick(it) }
             binding.n2.clickListener = { clickListener.numberClick(it) }

@@ -96,7 +96,6 @@ class KeyboardButton : AppCompatTextView {
     var preservePreviewOnDetach: Boolean = false
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
-    var longPressSecondaryLabelDirectly: Boolean = false
     private var pendingTapValue: String? = null
     private var longPressTriggered = false
     private var currentPressValue = ""
@@ -136,7 +135,7 @@ class KeyboardButton : AppCompatTextView {
                     return
                 }
                 val secondaryValue = secondaryAlternateValue
-                if (longPressSecondaryLabelDirectly && secondaryValue != null) {
+                if (secondaryValue != null && longPressClickListener != null) {
                     longPressActionInvoked = true
                     longPressTriggered = true
                     pendingTapValue = null
@@ -145,21 +144,18 @@ class KeyboardButton : AppCompatTextView {
                     repeatRunnable = null
                     return
                 }
-                val secondaryDigit = secondaryAlternateValue?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
-                if (alternateValues.isEmpty() && secondaryDigit != null && longPressClickListener != null) {
-                    longPressActionInvoked = true
-                    longPressTriggered = true
-                    pendingTapValue = null
-                    dismissPreview(immediate = true)
-                    dispatchAlternateValue(secondaryDigit)
-                    repeatRunnable = null
-                    return
-                }
                 if (hasAlternates) {
                     cancelLargePreviewDismissal()
                     longPressMenuShown = showAlternateMenu()
                     longPressTriggered = true
                     if (longPressMenuShown) cancelGestureObserverForAlternateMenu()
+                    repeatRunnable = null
+                    return
+                }
+                if (longPressClickListener != null) {
+                    longPressTriggered = true
+                    pendingTapValue = null
+                    dismissPreview(immediate = true)
                     repeatRunnable = null
                     return
                 }
