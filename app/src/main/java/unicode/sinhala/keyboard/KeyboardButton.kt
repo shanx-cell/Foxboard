@@ -157,7 +157,7 @@ class KeyboardButton : AppCompatTextView {
                 }
                 if (hasAlternates) {
                     cancelLargePreviewDismissal()
-                    longPressMenuShown = showAlternateMenu(value)
+                    longPressMenuShown = showAlternateMenu()
                     longPressTriggered = true
                     if (longPressMenuShown) cancelGestureObserverForAlternateMenu()
                     repeatRunnable = null
@@ -449,13 +449,10 @@ class KeyboardButton : AppCompatTextView {
     fun setSecondaryLabel(label: String?, showLabel: Boolean = true) {
         secondaryLabel = label.takeIf { showLabel }
         val mappedAlternate = label?.takeIf {
-            it.isNotEmpty() && it.codePointCount(0, it.length) <= 8
+            it.codePointCount(0, it.length) in 1..8 && isNumberOrSymbolOnly(it)
         }
-        val base = text?.toString()?.takeIf { it.codePointCount(0, it.length) == 1 }
-        alternateValues = accentedAlternates(base)
-        secondaryAlternateValue = mappedAlternate?.takeIf {
-            it != base && it !in alternateValues
-        }
+        alternateValues = emptyList()
+        secondaryAlternateValue = mappedAlternate?.takeIf { it != text?.toString() }
         invalidate()
     }
 
@@ -469,22 +466,29 @@ class KeyboardButton : AppCompatTextView {
     private fun hasLongPressAlternates(): Boolean =
         alternateValues.isNotEmpty() || secondaryAlternateValue != null
 
-    private fun accentedAlternates(base: String?): List<String> {
-        if (base.isNullOrEmpty() || base.codePointCount(0, base.length) != 1) return emptyList()
-        val lower = base.lowercase(Locale.ROOT)
-        val values = when (lower) {
-            "a" -> listOf("â", "ā", "ä", "à", "á", "ã", "å", "æ")
-            "e" -> listOf("ê", "ē", "ë", "è", "é")
-            "i" -> listOf("î", "ī", "ï", "ì", "í")
-            "o" -> listOf("ô", "ō", "ö", "ò", "ó", "õ", "ø")
-            "u" -> listOf("û", "ū", "ü", "ù", "ú")
-            "c" -> listOf("ç", "ć", "č")
-            "n" -> listOf("ñ", "ń")
-            "s" -> listOf("ß", "ś", "š")
-            "y" -> listOf("ÿ", "ý")
-            else -> emptyList()
+    private fun isNumberOrSymbolOnly(value: String): Boolean {
+        var index = 0
+        while (index < value.length) {
+            val codePoint = value.codePointAt(index)
+            val type = Character.getType(codePoint)
+            val isSymbolOrPunctuation = when (type) {
+                Character.CONNECTOR_PUNCTUATION.toInt(),
+                Character.DASH_PUNCTUATION.toInt(),
+                Character.START_PUNCTUATION.toInt(),
+                Character.END_PUNCTUATION.toInt(),
+                Character.INITIAL_QUOTE_PUNCTUATION.toInt(),
+                Character.FINAL_QUOTE_PUNCTUATION.toInt(),
+                Character.OTHER_PUNCTUATION.toInt(),
+                Character.MATH_SYMBOL.toInt(),
+                Character.CURRENCY_SYMBOL.toInt(),
+                Character.MODIFIER_SYMBOL.toInt(),
+                Character.OTHER_SYMBOL.toInt() -> true
+                else -> false
+            }
+            if (!Character.isDigit(codePoint) && !isSymbolOrPunctuation) return false
+            index += Character.charCount(codePoint)
         }
-        return if (base == base.uppercase(Locale.ROOT)) values.map { it.uppercase(Locale.ROOT) } else values
+        return value.isNotEmpty()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -759,7 +763,7 @@ class KeyboardButton : AppCompatTextView {
         popupScreenY = hostScreenLocation[1] + windowY
     }
 
-    private fun showAlternateMenu(value: String): Boolean {
+    private fun showAlternateMenu(): Boolean {
         if (!hasLongPressAlternates()) return false
         val density = resources.displayMetrics.density
         val container = previewContainer ?: return false
