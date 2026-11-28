@@ -24,6 +24,7 @@ object EmojiData {
     private const val PREFS = "prefs"
     private const val PREF_KEY_RECENT = "recent_emojis"
     private const val PREF_KEY_FREQUENT = "frequent_emojis"
+    private const val PREF_KEY_FAVORITES = "favorite_emojis"
     private const val PREF_KEY_SKIN_TONE = "emoji_skin_tone"
     private const val PREF_KEY_STYLE = "emoji_style"
 
@@ -32,7 +33,7 @@ object EmojiData {
     private var allEntries: List<EmojiEntry> = emptyList()
     private var skinToneVariants: Map<String, Map<String, String>> = emptyMap()
 
-    val categories = mutableListOf("Recent", "Smileys", "People", "Animals", "Food", "Travel", "Activities", "Objects", "Symbols", "Flags")
+    val categories = mutableListOf("Recent", "Favorites", "Smileys", "People", "Animals", "Food", "Travel", "Activities", "Objects", "Symbols", "Flags")
     val emojis = mutableMapOf<String, List<String>>()
 
     @Synchronized
@@ -56,19 +57,23 @@ object EmojiData {
             }
         }
         skinToneVariants = buildSkinToneVariants(allEntries)
-        categories.filter { it != "Recent" }.forEach { category ->
+        categories.filter { it != "Recent" && it != "Favorites" }.forEach { category ->
             emojis[category] = allEntries.filter { it.category == category }.map { it.emoji }
         }
         emojis["Recent"] = recentEmojis(context)
+        emojis["Favorites"] = favoriteEmojis(context)
         loaded = true
     }
 
     fun entriesForCategory(context: Context, category: String): List<EmojiEntry> {
         ensureLoaded(context)
-        return if (category == "Recent") {
-            (recentEmojis(context) + frequentEntries(context).map { it.emoji }).distinct()
+        return when (category) {
+            "Recent" -> (recentEmojis(context) + frequentEntries(context).map { it.emoji }).distinct()
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
-        } else allEntries.filter { it.category == category }
+            "Favorites" -> favoriteEmojis(context)
+                .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
+            else -> allEntries.filter { it.category == category }
+        }
     }
 
     fun search(context: Context, query: String): List<EmojiEntry> {
@@ -88,6 +93,29 @@ object EmojiData {
 
     fun recentEmojis(context: Context): List<String> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         .getString(PREF_KEY_RECENT, "")!!.split("|").filter { it.isNotEmpty() }
+
+    fun favoriteEmojis(context: Context): List<String> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getString(PREF_KEY_FAVORITES, "")!!.split("|").filter { it.isNotEmpty() }
+
+    fun isFavorite(context: Context, emoji: String): Boolean = emoji in favoriteEmojis(context)
+
+    /** Toggles a Unicode emoji sequence in the user's local favorites and returns its new state. */
+    fun toggleFavorite(context: Context, emoji: String): Boolean {
+        ensureLoaded(context)
+        val favorites = favoriteEmojis(context).toMutableList()
+        val isNowFavorite = if (emoji in favorites) {
+            favorites.remove(emoji)
+            false
+        } else {
+            favorites.add(0, emoji)
+            true
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString(PREF_KEY_FAVORITES, favorites.joinToString("|"))
+        }
+        emojis["Favorites"] = favorites
+        return isNowFavorite
+    }
 
     fun frequentEmojis(context: Context): List<String> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         .getString(PREF_KEY_FREQUENT, "")!!.split("|").filter { it.isNotEmpty() }

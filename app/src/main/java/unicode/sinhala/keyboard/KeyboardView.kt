@@ -147,9 +147,10 @@ class KeyboardView(
         if (event.keyCode == KeyEvent.KEYCODE_BACK &&
             event.action == KeyEvent.ACTION_UP &&
             ::binding.isInitialized &&
-            binding.calculatorView.root.isVisible
+            (binding.calculatorView.root.isVisible || binding.emojiView.root.isVisible)
         ) {
-            toggleCalculatorView(false)
+            if (binding.calculatorView.root.isVisible) toggleCalculatorView(false)
+            else toggleEmojiView(false)
             return true
         }
         return super.dispatchKeyEventPreIme(event)
@@ -719,7 +720,16 @@ class KeyboardView(
                 clickListener,
                 darkTheme,
                 EmojiData.emojis["Recent"] ?: emptyList(),
-                textSize
+                textSize,
+                onFavoritesChanged = {
+                    if (::emojiAdapter.isInitialized && selectedEmojiCategory == "Favorites" &&
+                        binding.emojiView.emojiSearch.text.isNullOrBlank()
+                    ) {
+                        val favorites = EmojiData.entriesForCategory(context, "Favorites").map { it.emoji }
+                        emojiAdapter.updateEmojis(favorites)
+                        renderEmojiEmptyState(favorites.isEmpty())
+                    }
+                }
             )
             emojiAdapter = localEmojiAdapter
             val emojiColumns = (resources.displayMetrics.widthPixels /
@@ -767,7 +777,20 @@ class KeyboardView(
 
             for (category in EmojiData.categories) {
                 val categoryView = TextView(contextThemeWrapper)
-                val emojiIcon = if (category == "Recent") "🕒" else (EmojiData.emojis[category]?.first() ?: "😀")
+                val emojiIcon = when (category) {
+                    "Recent" -> "🕒"
+                    "Favorites" -> "★"
+                    "Smileys" -> "😀"
+                    "People" -> "👤"
+                    "Animals" -> "🐾"
+                    "Food" -> "🍔"
+                    "Travel" -> "🚗"
+                    "Activities" -> "⚽"
+                    "Objects" -> "💡"
+                    "Symbols" -> "♥"
+                    "Flags" -> "🏳"
+                    else -> "😀"
+                }
                 categoryView.text = emojiIcon
                 categoryView.textSize = (textSize * 0.8f).coerceIn(18f, 26f)
                 categoryView.gravity = Gravity.CENTER
@@ -777,7 +800,7 @@ class KeyboardView(
                 categoryView.isClickable = true
                 val categorySize = (32f * resources.displayMetrics.density).toInt()
                 val lp = LayoutParams(categorySize, categorySize)
-                val horizontalGap = (6f * resources.displayMetrics.density).toInt()
+                val horizontalGap = (4f * resources.displayMetrics.density).toInt()
                 val verticalGap = (2f * resources.displayMetrics.density).toInt()
                 lp.setMargins(horizontalGap, verticalGap, horizontalGap, verticalGap)
                 categoryView.layoutParams = lp
@@ -790,17 +813,12 @@ class KeyboardView(
             (emojiCategories.getChildAt(0) as? TextView)?.performClick()
             refreshQuickEmojiRow()
 
-            binding.btnEmoji.setOnClickListener { }
+            binding.btnEmoji.setOnClickListener {
+                toggleEmojiView(!binding.emojiView.root.isVisible)
+            }
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiSearch.setOnClickListener {
-                val showSearch = binding.emojiView.emojiSearch.visibility != VISIBLE
-                binding.emojiView.emojiSearch.visibility = if (showSearch) VISIBLE else GONE
-                if (!showSearch) {
-                    binding.emojiView.emojiSearch.setText("")
-                    binding.emojiView.emojiSearch.clearFocus()
-                } else {
-                    binding.emojiView.emojiSearch.requestFocus()
-                }
+                binding.emojiView.emojiSearch.requestFocus()
             }
             binding.emojiView.btnEmojiDelete.setOnTouchListener(backspaceTouchListener)
 
@@ -1840,22 +1858,49 @@ class KeyboardView(
     }
 
     fun toggleEmojiView(visible: Boolean) {
-        if (!::binding.isInitialized || visible) return
+        if (!::binding.isInitialized) return
+        val emojiPanel = binding.emojiView.root
+        if (visible == emojiPanel.isVisible) return
+
+        emojiPanel.animate().cancel()
+        binding.calculatorView.root.animate().cancel()
         binding.textStylePanel.visibility = GONE
         binding.featurePanel.root.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
-        setEmojiQuickAccessVisible(true)
-        binding.emojiView.root.animate().cancel()
-        binding.emojiView.root.visibility = GONE
-        binding.emojiView.root.alpha = 1f
-        binding.emojiView.root.translationY = 0f
+        if (featureMenuOpen) {
+            featureMenuOpen = false
+            applyFeatureMenuState(false)
+            clickListener.menuStateChanged(false)
+        }
+        binding.calculatorView.root.visibility = GONE
+        binding.calculatorView.root.translationY = 0f
         binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
-        if (isNumpadMode) {
-            binding.numpadView.root.visibility = VISIBLE
-            setKeyboardRowsVisible(false)
-        } else {
-            setKeyboardRowsVisible(true)
+        binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+        if (visible) {
+            setPanelHeight(emojiPanel, keyboardReplacementHeight())
             binding.numpadView.root.visibility = GONE
+            setKeyboardRowsVisible(false)
+            setEmojiQuickAccessVisible(false)
+            emojiPanel.alpha = 1f
+            emojiPanel.translationY = 0f
+            emojiPanel.visibility = VISIBLE
+        } else {
+            binding.emojiView.emojiSearch.clearFocus()
+            emojiPanel.visibility = GONE
+            emojiPanel.alpha = 1f
+            emojiPanel.translationY = 0f
+            if (isNumpadMode) {
+                binding.numpadView.root.visibility = VISIBLE
+                setKeyboardRowsVisible(false)
+                setEmojiQuickAccessVisible(false)
+            } else {
+                binding.numpadView.root.visibility = GONE
+                setKeyboardRowsVisible(true)
+                setEmojiQuickAccessVisible(true)
+            }
         }
     }
 

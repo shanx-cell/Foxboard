@@ -16,7 +16,8 @@ class EmojiAdapter(
     private val clickListener: KeyboardView.ClickListener,
     private val darkTheme: Boolean,
     emojis: List<String>,
-    private val textSize: Int
+    private val textSize: Int,
+    private val onFavoritesChanged: () -> Unit
 ) : RecyclerView.Adapter<EmojiAdapter.EmojiViewHolder>() {
 
     init {
@@ -57,21 +58,37 @@ class EmojiAdapter(
         }
         holder.textView.setOnLongClickListener {
             val choices = EmojiData.skinToneChoices(rawEmoji)
-            if (choices.isEmpty()) return@setOnLongClickListener false
             val labels = listOf("Default tone", "Light", "Medium-light", "Medium", "Medium-dark", "Dark")
             val popup = PopupMenu(context, holder.textView)
-            popup.menu.setGroupCheckable(0, true, true)
-            choices.forEachIndexed { index, tone ->
-                popup.menu.add(0, index, index, labels.getOrElse(index) { "Tone ${index}" }).apply {
-                    isCheckable = true
-                    isChecked = tone == skinTone
+            popup.menu.add(0, FAVORITE_MENU_ID, 0, context.getString(
+                if (EmojiData.isFavorite(context, rawEmoji)) R.string.emoji_remove_from_favorites
+                else R.string.emoji_add_to_favorites
+            ))
+            if (choices.isNotEmpty()) {
+                popup.menu.add(1, SKIN_TONE_HEADER_ID, 1, R.string.emoji_skin_tone_header).isEnabled = false
+                popup.menu.setGroupCheckable(2, true, true)
+                choices.forEachIndexed { index, tone ->
+                    popup.menu.add(2, index, index + 2, labels.getOrElse(index) { "Tone $index" }).apply {
+                        isCheckable = true
+                        isChecked = tone == skinTone
+                    }
                 }
             }
             popup.setOnMenuItemClickListener { item ->
-                skinTone = choices.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
-                EmojiData.setSkinTone(context, skinTone)
-                notifyDataSetChanged()
-                true
+                when {
+                    item.itemId == FAVORITE_MENU_ID -> {
+                        EmojiData.toggleFavorite(context, rawEmoji)
+                        onFavoritesChanged()
+                        true
+                    }
+                    item.groupId == 2 -> {
+                        skinTone = choices.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
+                        EmojiData.setSkinTone(context, skinTone)
+                        notifyDataSetChanged()
+                        true
+                    }
+                    else -> false
+                }
             }
             popup.show()
             true
@@ -102,5 +119,10 @@ class EmojiAdapter(
     }
     class EmojiViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val textView: TextView = itemView as TextView
+    }
+
+    private companion object {
+        const val FAVORITE_MENU_ID = 100
+        const val SKIN_TONE_HEADER_ID = 101
     }
 }

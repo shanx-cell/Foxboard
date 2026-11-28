@@ -2,7 +2,7 @@
 
 The emoji catalogue is generated from Unicode Emoji 17.0 `emoji-test.txt` and CLDR English annotations. It contains fully-qualified RGI emoji sequences in official CLDR order, including skin-tone sequences, gender variants, family and profession ZWJ sequences, flags, keycaps, variation selectors, and other multi-code-point sequences.
 
-The picker exposes Recent, Smileys, People, Animals, Food, Travel, Activities, Objects, Symbols, and Flags. Search uses CLDR names and keywords. Recent and frequency counts are stored as Unicode sequences in `SharedPreferences`, so changing the rendering profile does not delete the user's history.
+The picker exposes Recent, Favorites, Smileys, People, Animals, Food, Travel, Activities, Objects, Symbols, and Flags. Search uses CLDR names and keywords. Long-pressing an emoji opens actions for adding or removing it from Favorites and, where available, selecting a skin tone. Favorites, Recent, and frequency counts are stored locally as Unicode sequences in `SharedPreferences`, so changing the rendering profile does not delete the user's history.
 
 Emoji insertion uses normal `InputConnection.commitText()` with the complete Unicode sequence. This preserves ZWJ sequences, skin-tone modifiers, variation selectors, and regional-indicator flags. The receiving application remains responsible for rendering the inserted text.
 
