@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.widget.GridLayout
 import android.graphics.drawable.GradientDrawable
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.util.Log
@@ -744,11 +745,15 @@ class KeyboardView(
                 val entries = EmojiData.entriesForCategory(context, category).map { it.emoji }
                 localEmojiAdapter.updateEmojis(entries)
                 for (child in emojiCategories.children) {
-                    child.background = null
-                    child.isSelected = false
+                    if (child.tag is String) {
+                        child.background = null
+                        child.isSelected = false
+                        (child as? ImageView)?.imageTintList = ColorStateList.valueOf(primaryTextColor)
+                    }
                 }
                 v.background = AppCompatResources.getDrawable(contextThemeWrapper, R.drawable.bg_emoji_category_selected)
                 v.isSelected = true
+                (v as ImageView).imageTintList = ColorStateList.valueOf(Color.WHITE)
                 binding.emojiView.emojiSectionTitle.text =
                     if (category == "Recent") "RECENT & FREQUENT" else category.uppercase()
                 renderEmojiEmptyState(entries.isEmpty())
@@ -775,42 +780,42 @@ class KeyboardView(
                 override fun afterTextChanged(s: Editable?) = Unit
             })
 
+            val categoryIcons = mapOf(
+                "Recent" to R.drawable.ic_emoji_recent,
+                "Favorites" to R.drawable.ic_emoji_favorite,
+                "Smileys" to R.drawable.ic_emoji_smile,
+                "People" to R.drawable.ic_emoji_people,
+                "Animals" to R.drawable.ic_emoji_animals,
+                "Food" to R.drawable.ic_emoji_food,
+                "Travel" to R.drawable.ic_emoji_travel,
+                "Activities" to R.drawable.ic_emoji_activities,
+                "Objects" to R.drawable.ic_emoji_objects,
+                "Symbols" to R.drawable.ic_emoji_symbols,
+                "Flags" to R.drawable.ic_emoji_flags
+            )
+            val categoryDensity = resources.displayMetrics.density
             for (category in EmojiData.categories) {
-                val categoryView = TextView(contextThemeWrapper)
-                val emojiIcon = when (category) {
-                    "Recent" -> "🕒"
-                    "Favorites" -> "★"
-                    "Smileys" -> "😀"
-                    "People" -> "👤"
-                    "Animals" -> "🐾"
-                    "Food" -> "🍔"
-                    "Travel" -> "🚗"
-                    "Activities" -> "⚽"
-                    "Objects" -> "💡"
-                    "Symbols" -> "♥"
-                    "Flags" -> "🏳"
-                    else -> "😀"
+                val categoryView = ImageView(contextThemeWrapper).apply {
+                    setImageResource(categoryIcons[category] ?: R.drawable.ic_emoji_smile)
+                    imageTintList = ColorStateList.valueOf(primaryTextColor)
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setPadding((8 * categoryDensity).toInt(), (8 * categoryDensity).toInt(), (8 * categoryDensity).toInt(), (8 * categoryDensity).toInt())
+                    contentDescription = category
+                    isFocusable = true
+                    isClickable = true
+                    tag = category
+                    setOnClickListener(categoryClickListener)
                 }
-                categoryView.text = emojiIcon
-                categoryView.textSize = (textSize * 0.8f).coerceIn(18f, 26f)
-                categoryView.gravity = Gravity.CENTER
-                categoryView.setTextColor(primaryTextColor)
-                categoryView.contentDescription = category
-                categoryView.isFocusable = true
-                categoryView.isClickable = true
-                val categorySize = (32f * resources.displayMetrics.density).toInt()
+                val categorySize = (36f * categoryDensity).toInt()
                 val lp = LayoutParams(categorySize, categorySize)
-                val horizontalGap = (4f * resources.displayMetrics.density).toInt()
-                val verticalGap = (2f * resources.displayMetrics.density).toInt()
-                lp.setMargins(horizontalGap, verticalGap, horizontalGap, verticalGap)
+                val gap = (2f * categoryDensity).toInt()
+                lp.setMargins(gap, gap, gap, gap)
                 categoryView.layoutParams = lp
-                categoryView.tag = category
-                categoryView.setOnClickListener(categoryClickListener)
                 emojiCategories.addView(categoryView)
             }
 
-            // Click the first category (Recent) to load it by default
-            (emojiCategories.getChildAt(0) as? TextView)?.performClick()
+            // Load Recent by default after the fixed back and search controls.
+            emojiCategories.children.firstOrNull { it.tag == "Recent" }?.performClick()
             refreshQuickEmojiRow()
 
             binding.btnEmoji.setOnClickListener {
@@ -819,6 +824,17 @@ class KeyboardView(
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiSearch.setOnClickListener {
                 binding.emojiView.emojiSearch.requestFocus()
+            }
+            binding.emojiView.btnEmojiCategorySearch.setOnClickListener {
+                binding.emojiView.emojiSearch.requestFocus()
+            }
+            binding.emojiView.btnEmojiKeyboard.setOnClickListener { toggleEmojiView(false) }
+            binding.emojiView.btnEmojiPanelEmojis.setOnClickListener {
+                binding.emojiView.emojiSearch.setText("")
+                emojiCategories.children.firstOrNull { it.tag == "Recent" }?.performClick()
+            }
+            binding.emojiView.btnEmojiPanelStickers.setOnClickListener {
+                clickListener.featureClick("GIF & Stickers")
             }
             binding.emojiView.btnEmojiDelete.setOnTouchListener(backspaceTouchListener)
 
