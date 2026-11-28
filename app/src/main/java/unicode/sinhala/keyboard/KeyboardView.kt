@@ -765,7 +765,7 @@ class KeyboardView(
                 binding.emojiView.emojiSectionTitle.text =
                     if (category == "Recent") "RECENT & FREQUENT" else category.uppercase()
                 renderEmojiEmptyState(entries.isEmpty())
-                emojiCategories.post { v.requestRectangleOnScreen(android.graphics.Rect(0, 0, v.width, v.height), false) }
+                emojiCategories.post { centerEmojiCategoryInRail(v) }
             }
 
             emojiGrid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -1331,6 +1331,14 @@ class KeyboardView(
                 else -> "No emoji available"
             }
         }
+    }
+
+    private fun centerEmojiCategoryInRail(categoryView: View) {
+        if (!::binding.isInitialized) return
+        val rail = binding.emojiView.emojiCategoriesScroll
+        val targetX = (categoryView.left - (rail.width - categoryView.width) / 2)
+            .coerceIn(0, (binding.emojiView.emojiCategories.width - rail.width).coerceAtLeast(0))
+        rail.smoothScrollTo(targetX, 0)
     }
 
     private fun setEmojiBottomBarHidden(hidden: Boolean, animate: Boolean = true) {

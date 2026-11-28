@@ -55,7 +55,7 @@
         android:layout_width="match_parent"
         android:layout_height="42dp"
         android:scrollbars="none"
-        android:overScrollMode="never"
+        android:overScrollMode="always"
         android:background="?attr/emojiSurface">
 
         <LinearLayout
@@ -127,6 +127,7 @@
         android:paddingHorizontal="4dp"
         android:paddingBottom="2dp"
         android:scrollbars="none"
+        android:overScrollMode="always"
         android:clipToPadding="false" />
 
     <TextView
