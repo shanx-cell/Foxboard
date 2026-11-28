@@ -26,15 +26,6 @@
             android:paddingStart="10dp"
             android:paddingEnd="8dp">
 
-            <ImageView
-                android:id="@+id/btn_emoji_search"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="@string/hint_search_emoji_338eae"
-                android:padding="1dp"
-                android:src="@drawable/ic_search"
-                android:tint="?attr/foreground" />
-
             <EditText
                 android:id="@+id/emoji_search"
                 android:layout_width="0dp"
@@ -46,7 +37,7 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:paddingStart="8dp"
+                android:paddingStart="0dp"
                 android:paddingEnd="0dp"
                 android:singleLine="true"
                 android:textColor="?attr/foreground"

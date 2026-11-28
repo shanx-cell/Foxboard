@@ -823,9 +823,6 @@ class KeyboardView(
                 toggleEmojiView(!binding.emojiView.root.isVisible)
             }
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
-            binding.emojiView.btnEmojiSearch.setOnClickListener {
-                binding.emojiView.emojiSearch.requestFocus()
-            }
             binding.emojiView.btnEmojiCategorySearch.setOnClickListener {
                 binding.emojiView.emojiSearch.requestFocus()
             }
