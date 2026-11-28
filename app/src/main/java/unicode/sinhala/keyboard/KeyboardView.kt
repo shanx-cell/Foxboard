@@ -534,7 +534,7 @@ class KeyboardView(
             binding.comma.clickListener = { clickListener.specialClick(it) }
             binding.commaWijesekara.clickListener = { clickListener.specialClick(it) }
             binding.dot.clickListener = { clickListener.specialClick(it) }
-            binding.comma.longPressAction = { toggleEmojiView(true) }
+            binding.comma.longPressAction = { }
             binding.dot.longPressAction = { toggleCalculatorView(true) }
 
 
@@ -785,7 +785,7 @@ class KeyboardView(
             (emojiCategories.getChildAt(0) as? TextView)?.performClick()
             refreshQuickEmojiRow()
 
-            binding.btnEmoji.setOnClickListener { toggleEmojiView(binding.emojiView.root.visibility != VISIBLE) }
+            binding.btnEmoji.setOnClickListener { }
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiSearch.setOnClickListener {
                 val showSearch = binding.emojiView.emojiSearch.visibility != VISIBLE
@@ -947,7 +947,6 @@ class KeyboardView(
             FeatureShortcut("Text Stickers", "▤"),
             FeatureShortcut("Clipboard", "▢"),
             FeatureShortcut("Text Editor", "✎"),
-            FeatureShortcut("Emoji", "☺"),
             FeatureShortcut("Unicode Converter", "Ω"),
             FeatureShortcut("Stylish Fonts", "Aa"),
             FeatureShortcut("Stylish Decorations", "✧"),
@@ -1798,45 +1797,22 @@ class KeyboardView(
     }
 
     fun toggleEmojiView(visible: Boolean) {
-        if (!::binding.isInitialized) return
+        if (!::binding.isInitialized || visible) return
         binding.textStylePanel.visibility = GONE
         binding.featurePanel.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
         setEmojiQuickAccessVisible(true)
         binding.emojiView.root.animate().cancel()
-        if (visible) {
+        binding.emojiView.root.visibility = GONE
+        binding.emojiView.root.alpha = 1f
+        binding.emojiView.root.translationY = 0f
+        binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+        if (isNumpadMode) {
+            binding.numpadView.root.visibility = VISIBLE
             binding.keyboardRows.visibility = GONE
-            binding.numpadView.root.visibility = GONE
-            binding.clipboardView.root.visibility = GONE
-            binding.emojiView.root.visibility = VISIBLE
-            binding.emojiView.root.alpha = 0f
-            binding.emojiView.root.translationY = rowHeight * 0.18f
-            binding.emojiView.root.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(240L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-            binding.btnEmoji.setImageResource(R.drawable.ic_keyboard_arrow_left)
-            binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
-
-            if (selectedEmojiCategory == "Recent" && binding.emojiView.emojiSearch.text.isNullOrBlank()) {
-                val entries = EmojiData.entriesForCategory(context, "Recent").map { it.emoji }
-                emojiAdapter.updateEmojis(entries)
-                renderEmojiEmptyState(entries.isEmpty())
-            }
         } else {
-            binding.emojiView.root.visibility = GONE
-            binding.emojiView.root.alpha = 1f
-            binding.emojiView.root.translationY = 0f
-            binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
-            if (isNumpadMode) {
-                binding.numpadView.root.visibility = VISIBLE
-                binding.keyboardRows.visibility = GONE
-            } else {
-                binding.keyboardRows.visibility = VISIBLE
-                binding.numpadView.root.visibility = GONE
-            }
+            binding.keyboardRows.visibility = VISIBLE
+            binding.numpadView.root.visibility = GONE
         }
     }
 

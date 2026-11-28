@@ -1526,7 +1526,6 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         when (feature) {
             "Clipboard" -> keyboardView.toggleClipboardView(true)
             "Text Editor" -> if (!keyboardView.isTextEditorVisible) keyboardView.toggleTextEditor()
-            "Emoji" -> keyboardView.toggleEmojiView(true)
             "Stylish Fonts" -> keyboardView.openTextStylePanel()
             "Stylish Decorations" -> keyboardView.openStylishDecorationsPanel()
             "Select All" -> functionClick(Function.SELECT_ALL)
