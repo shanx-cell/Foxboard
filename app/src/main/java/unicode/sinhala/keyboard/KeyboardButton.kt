@@ -24,6 +24,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
@@ -48,6 +49,10 @@ class KeyboardButton : AppCompatTextView {
     var pressedBackgroundOverride: Drawable? = null
     private var touchBaseBackground: Drawable? = null
     private var touchBackgroundCaptured = false
+    private var restingScaleX = 1f
+    private var restingScaleY = 1f
+    private var restingTranslationY = 0f
+    private var restingTranslationZ = 0f
     private var alternateOptionViews: List<AppCompatTextView> = emptyList()
     private var secondaryAlternateView: AppCompatTextView? = null
     private var selectedAlternateOption: AppCompatTextView? = null
@@ -111,6 +116,49 @@ class KeyboardButton : AppCompatTextView {
         background = touchBaseBackground
         touchBaseBackground = null
         touchBackgroundCaptured = false
+    }
+
+    private fun applyPressedBackground() {
+        pressedBackgroundOverride?.let { pressedBackground ->
+            if (!touchBackgroundCaptured) {
+                touchBaseBackground = background
+                touchBackgroundCaptured = true
+            }
+            background = pressedBackground
+        }
+    }
+
+    private fun animatePressedIn() {
+        val density = resources.displayMetrics.density
+        animate().cancel()
+        animate()
+            .scaleX(restingScaleX * PRESS_SCALE_X)
+            .scaleY(restingScaleY * PRESS_SCALE_Y)
+            .translationY(restingTranslationY + PRESS_TRANSLATION_Y_DP * density)
+            .translationZ(restingTranslationZ - PRESS_TRANSLATION_Z_DP * density)
+            .setDuration(PRESS_IN_DURATION_MS)
+            .setInterpolator(PRESS_IN_INTERPOLATOR)
+            .start()
+    }
+
+    private fun animatePressedOut() {
+        animate().cancel()
+        animate()
+            .scaleX(restingScaleX)
+            .scaleY(restingScaleY)
+            .translationY(restingTranslationY)
+            .translationZ(restingTranslationZ)
+            .setDuration(PRESS_OUT_DURATION_MS)
+            .setInterpolator(PRESS_OUT_INTERPOLATOR)
+            .start()
+    }
+
+    private fun resetPressedTransform() {
+        animate().cancel()
+        scaleX = restingScaleX
+        scaleY = restingScaleY
+        translationY = restingTranslationY
+        translationZ = restingTranslationZ
     }
 
     private fun startRepeating(value: String) {
@@ -184,6 +232,7 @@ class KeyboardButton : AppCompatTextView {
     override fun onDetachedFromWindow() {
         stopRepeating()
         restoreTouchBackground()
+        resetPressedTransform()
         pendingTapValue = null
         currentPressValue = ""
         if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
@@ -257,6 +306,10 @@ class KeyboardButton : AppCompatTextView {
     private fun init(attrs: AttributeSet?, defStyleAttr: Int) {
         gravity = CENTER
         isClickable = true
+        restingScaleX = scaleX
+        restingScaleY = scaleY
+        restingTranslationY = translationY
+        restingTranslationZ = translationZ
         // Use the regular sans face so key lettering stays consistent across layouts.
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
 
@@ -277,6 +330,7 @@ class KeyboardButton : AppCompatTextView {
                     MotionEvent.ACTION_MOVE -> {
                         view.isPressed = false
                         restoreTouchBackground()
+                        animatePressedOut()
                         stopRepeating()
                         pendingTapValue = null
                         dismissPreview(immediate = true)
@@ -285,6 +339,7 @@ class KeyboardButton : AppCompatTextView {
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         view.isPressed = false
                         restoreTouchBackground()
+                        animatePressedOut()
                         stopRepeating()
                         pendingTapValue = null
                         gestureTapDeferred = false
@@ -299,14 +354,9 @@ class KeyboardButton : AppCompatTextView {
                 }
             } else when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    pressedBackgroundOverride?.let { pressedBackground ->
-                        if (!touchBackgroundCaptured) {
-                            touchBaseBackground = background
-                            touchBackgroundCaptured = true
-                        }
-                        background = pressedBackground
-                    }
+                    applyPressedBackground()
                     view.isPressed = true
+                    animatePressedIn()
                     gestureTapDeferred = deferTapForGesture?.invoke() == true
                     // Prefer visible text (what the user sees). Fallback to tag only when text is empty.
                     val visible = text?.toString()?.takeIf { it.isNotEmpty() }
@@ -336,12 +386,26 @@ class KeyboardButton : AppCompatTextView {
                         // through the popup or briefly outside its visible bounds.
                         parent?.requestDisallowInterceptTouchEvent(true)
                         updateAlternateSelection(event.rawX, event.rawY)
+                    } else {
+                        val insideKey = event.x >= 0f && event.x < width &&
+                            event.y >= 0f && event.y < height
+                        if (insideKey != view.isPressed) {
+                            view.isPressed = insideKey
+                            if (insideKey) {
+                                applyPressedBackground()
+                                animatePressedIn()
+                            } else {
+                                restoreTouchBackground()
+                                animatePressedOut()
+                            }
+                        }
                     }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     view.isPressed = false
                     restoreTouchBackground()
+                    animatePressedOut()
                     stopRepeating()
                     if (longPressMenuShown) updateAlternateSelection(event.rawX, event.rawY)
                     val tapValue = pendingTapValue
@@ -373,6 +437,7 @@ class KeyboardButton : AppCompatTextView {
                 MotionEvent.ACTION_CANCEL -> {
                     view.isPressed = false
                     restoreTouchBackground()
+                    animatePressedOut()
                     stopRepeating()
                     pendingTapValue = null
                     if (longPressMenuShown) parent?.requestDisallowInterceptTouchEvent(false)
@@ -964,6 +1029,14 @@ class KeyboardButton : AppCompatTextView {
         val LETTER_ONLY_PREVIEW_KEYS = setOf("a", "e", "y", "u", "i", "o", "s")
         val LARGE_PREVIEW_KEYS = setOf("e", "y", "u", "i", "o", "a", "s", "c")
         const val LARGE_PREVIEW_COOLDOWN_MS = 2000L
+        const val PRESS_SCALE_X = 0.985f
+        const val PRESS_SCALE_Y = 0.96f
+        const val PRESS_TRANSLATION_Y_DP = 0.8f
+        const val PRESS_TRANSLATION_Z_DP = 0.5f
+        const val PRESS_IN_DURATION_MS = 45L
+        const val PRESS_OUT_DURATION_MS = 75L
+        val PRESS_IN_INTERPOLATOR = DecelerateInterpolator(1.5f)
+        val PRESS_OUT_INTERPOLATOR = AccelerateDecelerateInterpolator()
         const val PREVIEW_FALLBACK_COLOR = -13355718 // Existing #34353A preview color.
         const val PREVIEW_START_SCALE = 0.97f
         const val PREVIEW_EXIT_SCALE = 0.94f
