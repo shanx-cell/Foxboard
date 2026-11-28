@@ -6,6 +6,8 @@
     <color name="keyboard_light_key">#FFFFFF</color>
     <color name="keyboard_key_pressed">#3D3D3D</color>
     <color name="keyboard_light_key_pressed">#D4D9DF</color>
+    <color name="keyboard_key_pressed_depth">#505056</color>
+    <color name="keyboard_light_key_pressed_depth">#C3C8CE</color>
     <color name="keyboard_space_enter">#494949</color>
     <color name="keyboard_light_action">#C5CDD5</color>
     <color name="keyboard_toolbar">#303033</color>

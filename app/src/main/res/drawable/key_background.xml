@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="45"
+    android:exitFadeDuration="75">
     <item android:state_pressed="true">
         <layer-list>
             <item android:left="4dp" android:right="4dp" android:top="4dp" android:bottom="4dp">
