@@ -138,6 +138,11 @@ class KeyboardView(
         numberRowConfiguredTextSize = textSize
     }
 
+    private fun setKeyboardRowsVisible(visible: Boolean) {
+        binding.keyboardRows.visibility = if (visible) VISIBLE else GONE
+        numberRowView?.visibility = if (visible && numberRowConfiguredEnabled == true) VISIBLE else GONE
+    }
+
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK &&
             event.action == KeyEvent.ACTION_UP &&
@@ -984,6 +989,7 @@ class KeyboardView(
                         applyFeatureMenuState(false)
                         clickListener.menuStateChanged(false)
                         setEmojiQuickAccessVisible(true)
+                        setKeyboardRowsVisible(true)
                     }
                     clickListener.featureClick(shortcut.title)
                 }
@@ -1097,6 +1103,8 @@ class KeyboardView(
     }
 
     fun openStylishDecorationsPanel() {
+        val decorationsPanel = binding.root.findViewById<View>(R.id.stylish_decorations_panel)
+        setPanelHeight(decorationsPanel, keyboardReplacementHeight())
         binding.textStylePanel.visibility = GONE
         binding.featurePanel.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
@@ -1105,24 +1113,25 @@ class KeyboardView(
         binding.editToolbar.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.emojiQuickAccess.visibility = GONE
-        binding.keyboardRows.visibility = GONE
-        binding.root.findViewById<View>(R.id.stylish_decorations_panel).visibility = VISIBLE
+        setKeyboardRowsVisible(false)
+        decorationsPanel.visibility = VISIBLE
     }
 
     private fun closeStylishDecorationsPanel() {
         binding.root.findViewById<View>(R.id.stylish_decorations_panel).visibility = GONE
-        binding.keyboardRows.visibility = VISIBLE
+        setKeyboardRowsVisible(true)
         setEmojiQuickAccessVisible(true)
     }
 
     private fun hideTextStylePanel() {
         binding.textStylePanel.visibility = GONE
         setEmojiQuickAccessVisible(true)
-        binding.keyboardRows.visibility = VISIBLE
+        setKeyboardRowsVisible(true)
     }
 
     private fun toggleTextStylePanel() {
         val show = binding.textStylePanel.visibility != VISIBLE
+        if (show) setPanelHeight(binding.textStylePanel, keyboardReplacementHeight())
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
@@ -1131,12 +1140,13 @@ class KeyboardView(
         binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
         setEmojiQuickAccessVisible(!show)
-        binding.keyboardRows.visibility = if (show) GONE else VISIBLE
+        setKeyboardRowsVisible(!show)
         binding.textStylePanel.visibility = if (show) VISIBLE else GONE
     }
 
     private fun toggleFeaturePanel() {
         val show = binding.featurePanel.root.visibility != VISIBLE
+        if (show) setPanelHeight(binding.featurePanel.root, keyboardReplacementHeight())
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
@@ -1149,7 +1159,7 @@ class KeyboardView(
         applyFeatureMenuState(show)
         clickListener.menuStateChanged(show)
         setEmojiQuickAccessVisible(!show)
-        binding.keyboardRows.visibility = VISIBLE
+        setKeyboardRowsVisible(!show)
     }
 
     private fun applyFeatureMenuState(open: Boolean) {
@@ -1230,6 +1240,29 @@ class KeyboardView(
         }
         val shouldShow = emojiQuickAccessRequestedVisible && Prefs.getEmojiQuickRowEnabled(context)
         binding.emojiQuickAccess.visibility = if (shouldShow) VISIBLE else GONE
+    }
+
+    private fun keyboardReplacementHeight(): Int {
+        val rowParams = binding.keyboardRows.layoutParams as? FrameLayout.LayoutParams
+        val numberRowHeight = rowParams?.topMargin?.coerceAtLeast(0) ?: 0
+        val rowCount = 4 + if (numberRowHeight > 0) 1 else 0
+        val rowsHeight = (binding.keyboardRows.height + numberRowHeight)
+            .takeIf { it > 0 } ?: rowHeight * rowCount
+        val emojiHeight = if (Prefs.getEmojiQuickRowEnabled(context)) {
+            binding.emojiQuickAccess.layoutParams?.height?.takeIf { it > 0 }
+                ?: (48 * resources.displayMetrics.density).toInt()
+        } else {
+            0
+        }
+        return rowsHeight + emojiHeight
+    }
+
+    private fun setPanelHeight(view: View, height: Int) {
+        val params = view.layoutParams ?: return
+        if (params.height != height) {
+            params.height = height
+            view.layoutParams = params
+        }
     }
 
     fun refreshQuickEmojiRowVisibility() {
@@ -1644,7 +1677,7 @@ class KeyboardView(
                     calculator.visibility = GONE
                     calculator.translationY = 0f
                     binding.topBar.visibility = VISIBLE
-                    binding.keyboardRows.visibility = VISIBLE
+                    setKeyboardRowsVisible(true)
                     setEmojiQuickAccessVisible(true)
                 }
                 .start()
@@ -1658,7 +1691,7 @@ class KeyboardView(
         binding.numpadView.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = GONE
-        binding.keyboardRows.visibility = GONE
+        setKeyboardRowsVisible(false)
         calculator.visibility = VISIBLE
         calculator.post {
             calculator.translationY = calculator.height.toFloat()
@@ -1673,14 +1706,16 @@ class KeyboardView(
 
     fun toggleNumpadView(visible: Boolean) {
         if (!::binding.isInitialized) return
+        val panelHeight = if (visible) keyboardReplacementHeight() else 0
         binding.textStylePanel.visibility = GONE
         binding.featurePanel.root.visibility = GONE
         binding.calculatorView.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
-        setEmojiQuickAccessVisible(true)
+        setEmojiQuickAccessVisible(!visible)
         isNumpadMode = visible
         if (visible) {
-            binding.keyboardRows.visibility = GONE
+            setPanelHeight(binding.numpadView.root, panelHeight)
+            setKeyboardRowsVisible(false)
             binding.emojiView.root.visibility = GONE
             binding.clipboardView.root.visibility = GONE
             binding.numpadView.root.visibility = VISIBLE
@@ -1688,7 +1723,7 @@ class KeyboardView(
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
         } else {
             binding.numpadView.root.visibility = GONE
-            binding.keyboardRows.visibility = VISIBLE
+            setKeyboardRowsVisible(true)
             binding.emojiView.root.visibility = GONE
             binding.clipboardView.root.visibility = GONE
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
@@ -1698,13 +1733,21 @@ class KeyboardView(
 
     fun toggleTextEditor() {
         if (!::binding.isInitialized) return
+        val visible = binding.textEditorPanel.root.visibility != VISIBLE
+        if (visible) {
+            val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
+                ?: (46 * resources.displayMetrics.density).toInt()
+            setPanelHeight(
+                binding.textEditorPanel.root,
+                keyboardReplacementHeight() + toolbarHeight
+            )
+        }
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.featurePanel.root.visibility = GONE
-        val visible = binding.textEditorPanel.root.visibility != VISIBLE
         binding.topBar.visibility = if (visible) GONE else VISIBLE
         setEmojiQuickAccessVisible(!visible)
-        binding.keyboardRows.visibility = if (visible) GONE else VISIBLE
+        setKeyboardRowsVisible(!visible)
         binding.numpadView.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
@@ -1808,19 +1851,22 @@ class KeyboardView(
         binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
         if (isNumpadMode) {
             binding.numpadView.root.visibility = VISIBLE
-            binding.keyboardRows.visibility = GONE
+            setKeyboardRowsVisible(false)
         } else {
-            binding.keyboardRows.visibility = VISIBLE
+            setKeyboardRowsVisible(true)
             binding.numpadView.root.visibility = GONE
         }
     }
 
     fun toggleClipboardView(visible: Boolean) {
         if (!::binding.isInitialized) return
+        val panelHeight = if (visible) keyboardReplacementHeight() else 0
         binding.featurePanel.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
+        setEmojiQuickAccessVisible(!visible && !isNumpadMode)
         if (visible) {
-            binding.keyboardRows.visibility = GONE
+            setPanelHeight(binding.clipboardView.root, panelHeight)
+            setKeyboardRowsVisible(false)
             binding.numpadView.root.visibility = GONE
             binding.emojiView.root.visibility = GONE
             binding.clipboardView.root.visibility = VISIBLE
@@ -1832,9 +1878,9 @@ class KeyboardView(
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
             if (isNumpadMode) {
                 binding.numpadView.root.visibility = VISIBLE
-                binding.keyboardRows.visibility = GONE
+                setKeyboardRowsVisible(false)
             } else {
-                binding.keyboardRows.visibility = VISIBLE
+                setKeyboardRowsVisible(true)
                 binding.numpadView.root.visibility = GONE
             }
         }
