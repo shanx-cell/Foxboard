@@ -13,6 +13,8 @@
 
     <!-- Keyboard key colors -->
     <attr name="keyNormal" format="color" />
+    <attr name="keyNormalEmphasis" format="color" />
+    <attr name="keyNormalEmphasisPressed" format="color" />
     <attr name="keyFunction" format="color" />
     <attr name="keyAction" format="color" />
     <attr name="keyNormalPressed" format="color" />

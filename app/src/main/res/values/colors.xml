@@ -3,7 +3,11 @@
     <color name="keyboard_background">#000000</color>
     <color name="keyboard_light_background">#E8EAED</color>
     <color name="keyboard_key">#242426</color>
+    <color name="keyboard_key_emphasis">#1E1E20</color>
+    <color name="keyboard_key_emphasis_pressed">#141416</color>
     <color name="keyboard_light_key">#FFFFFF</color>
+    <color name="keyboard_light_key_emphasis">#E9EAEC</color>
+    <color name="keyboard_light_key_emphasis_pressed">#CCD1D7</color>
     <color name="keyboard_key_pressed">#3D3D3D</color>
     <color name="keyboard_light_key_pressed">#D4D9DF</color>
     <color name="keyboard_key_pressed_depth">#505056</color>

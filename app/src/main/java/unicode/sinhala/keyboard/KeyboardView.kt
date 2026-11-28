@@ -478,6 +478,10 @@ class KeyboardView(
             ).forEach {
                 it.setAllCaps(false)
                 it.repeatsWhileHeld = true
+                it.background = AppCompatResources.getDrawable(
+                    contextThemeWrapper,
+                    R.drawable.key_background_emphasis
+                )
             }
 
             listOf(
@@ -549,6 +553,11 @@ class KeyboardView(
             binding.dot.clickListener = { clickListener.specialClick(it) }
             binding.comma.longPressAction = { }
             binding.dot.longPressAction = { toggleCalculatorView(true) }
+            binding.dot.previewEnabled = false
+            binding.dot.pressedBackgroundOverride = AppCompatResources.getDrawable(
+                contextThemeWrapper,
+                R.drawable.key_background_emphasis_pressed
+            )
 
 
             if (binding.space.tag == null || binding.space.tag.toString().isEmpty()) {
@@ -953,6 +962,10 @@ class KeyboardView(
                 btn.clickListener = { tag ->
                     clickListener.numberClick(tag)
                 }
+                btn.background = AppCompatResources.getDrawable(
+                    contextThemeWrapper,
+                    R.drawable.key_background_emphasis
+                )
                 // Keep every label in the 123 keypad at the same regular weight as the alphabet keys.
                 btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             }
@@ -965,10 +978,18 @@ class KeyboardView(
             )
             for (btn in numericSymbolButtons) {
                 btn.clickListener = { tag -> clickListener.specialClick(tag) }
+                btn.background = AppCompatResources.getDrawable(
+                    contextThemeWrapper,
+                    R.drawable.key_background_emphasis
+                )
                 btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
             }
             binding.numpadView.numSymbolToggle.typeface =
                 Typeface.create("sans-serif", Typeface.NORMAL)
+            binding.numpadView.numSymbolToggle.background = AppCompatResources.getDrawable(
+                contextThemeWrapper,
+                R.drawable.key_background_emphasis
+            )
             binding.numpadView.numAbc.typeface =
                 Typeface.create("sans-serif", Typeface.NORMAL)
             binding.numpadView.numAbc.textSize = (textSize * 0.72f).coerceIn(16f, 20f)

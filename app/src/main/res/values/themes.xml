@@ -9,6 +9,8 @@
         <item name="isLight">false</item>
         <item name="border">@color/keyboard_background</item>
         <item name="keyNormal">@color/keyboard_key</item>
+        <item name="keyNormalEmphasis">@color/keyboard_key_emphasis</item>
+        <item name="keyNormalEmphasisPressed">@color/keyboard_key_emphasis_pressed</item>
         <item name="keyFunction">@color/keyboard_key</item>
         <item name="keyAction">@color/keyboard_space_enter</item>
         <item name="keyNormalPressed">@color/keyboard_key_pressed_depth</item>
@@ -88,6 +90,8 @@
         <item name="isLight">true</item>
         <item name="border">@color/keyboard_light_background</item>
         <item name="keyNormal">@color/keyboard_light_key</item>
+        <item name="keyNormalEmphasis">@color/keyboard_light_key_emphasis</item>
+        <item name="keyNormalEmphasisPressed">@color/keyboard_light_key_emphasis_pressed</item>
         <item name="keyFunction">@color/keyboard_light_key</item>
         <item name="keyAction">@color/keyboard_light_action</item>
         <item name="keyNormalPressed">@color/keyboard_light_key_pressed_depth</item>
