@@ -1519,14 +1519,8 @@ class KeyboardView(
             binding.lZ, binding.lX, binding.lC, binding.lV, binding.lB,
             binding.lN, binding.lM
         )
-        if (secondaryLabels != null) {
-            letterKeys.forEach {
-                it.setSecondaryLabelMetrics(rightPadding = 8f, topPadding = 8f, sizeScale = 0.38f)
-            }
-        } else {
-            letterKeys.take(10).forEach {
-                it.setSecondaryLabelMetrics(rightPadding = 16f, topPadding = 10f, sizeScale = 0.34f)
-            }
+        letterKeys.forEach {
+            it.setSecondaryLabelMetrics(rightPadding = 8f, topPadding = 8f, sizeScale = 0.38f)
         }
     }
 
