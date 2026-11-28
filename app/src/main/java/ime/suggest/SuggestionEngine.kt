@@ -32,6 +32,7 @@ class SuggestionEngine(private val context: Context) {
     private val initializeMutex = Mutex()
     private val englishTrie = Trie()
     private val sinhalaTrie = Trie()
+    private val emojiSuggestions = LinkedHashMap<String, List<String>>()
     @Volatile private var personalTrie = Trie()
     private val englishFrequency = RankedVocabulary()
     private val sinhalaFrequency = RankedVocabulary()
@@ -61,6 +62,7 @@ class SuggestionEngine(private val context: Context) {
         private const val SINHALA_FILE = "sinhala.json"
         private const val ENGLISH_FREQUENCY_FILE = "english_frequency.tsv.gz"
         private const val SINHALA_FREQUENCY_FILE = "sinhala_frequency.tsv.gz"
+        private const val EMOJI_SUGGESTIONS_FILE = "emojisuggest/si-LK.txt"
         private const val PREFIX_CANDIDATE_LIMIT = 128
         private const val FUZZY_PENALTY = 3.5
     }
@@ -74,6 +76,7 @@ class SuggestionEngine(private val context: Context) {
                 val sinhalaLoaded = loadDictionary(SINHALA_FILE, sinhalaTrie)
                 val englishRanked = loadFrequencyIndex(ENGLISH_FREQUENCY_FILE, englishFrequency, english = true)
                 val sinhalaRanked = loadFrequencyIndex(SINHALA_FREQUENCY_FILE, sinhalaFrequency, english = false)
+                loadEmojiSuggestions()
                 replacePersonalWords(personalDictionary.getWords())
                 refreshLearningData(force = true)
                 initialized.set(true)
@@ -97,6 +100,31 @@ class SuggestionEngine(private val context: Context) {
             }
         } catch (error: Exception) {
             Log.w(TAG, "Unable to load $file", error)
+        }
+        return loaded
+    }
+
+    private fun loadEmojiSuggestions(): Int {
+        var loaded = 0
+        emojiSuggestions.clear()
+        try {
+            context.assets.open(EMOJI_SUGGESTIONS_FILE).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.forEach { line ->
+                    val separator = line.indexOf(' ')
+                    if (separator <= 0) return@forEach
+                    val emoji = line.substring(0, separator).trim()
+                    val keywords = line.substring(separator + 1)
+                        .split(',')
+                        .map(::normalizeWord)
+                        .filter(String::isNotEmpty)
+                    if (emoji.isNotEmpty() && keywords.isNotEmpty()) {
+                        emojiSuggestions[emoji] = keywords
+                        loaded++
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "Unable to load $EMOJI_SUGGESTIONS_FILE", error)
         }
         return loaded
     }
@@ -204,8 +232,19 @@ class SuggestionEngine(private val context: Context) {
             if (visible.size >= limit) visible.removeAt(visible.lastIndex)
             visible.add(0, exactKnownWord)
         }
+        if (query.codePointCount(0, query.length) >= 2 && visible.size < limit) {
+            emojiMatches(query).forEach { emoji ->
+                if (visible.size < limit && emoji !in visible) visible += emoji
+            }
+        }
         return visible.take(limit)
     }
+
+    private fun emojiMatches(query: String): List<String> = emojiSuggestions.asSequence()
+        .filter { (_, keywords) -> keywords.any { it.startsWith(query) || it.contains(query) } }
+        .map { it.key }
+        .take(PREFIX_CANDIDATE_LIMIT)
+        .toList()
 
     /** Suggests a correction only when the frequency-ranked winner is clearly stronger. */
     fun suggestCorrection(token: String, includePersonalization: Boolean = true): String? {
