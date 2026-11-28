@@ -86,7 +86,7 @@ object EmojiData {
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
             "Favorites" -> favoriteEmojis(context)
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
-            category in customCategoryTerms -> customCategoryEntries(category)
+            in customCategoryTerms -> customCategoryEntries(category)
             else -> allEntries.filter { it.category == category }
         }
     }
