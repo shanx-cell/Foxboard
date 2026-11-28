@@ -1511,10 +1511,23 @@ class KeyboardView(
         binding.lY.setSecondaryLabel(labels["y"])
         binding.lZ.setSecondaryLabel(labels["z"], showDefaultSymbolHints)
 
-        listOf(
+        val letterKeys = listOf(
             binding.lQ, binding.lW, binding.lE, binding.lR, binding.lT,
-            binding.lY, binding.lU, binding.lI, binding.lO, binding.lP
-        ).forEach { it.setSecondaryLabelMetrics(rightPadding = 16f, topPadding = 10f, sizeScale = 0.34f) }
+            binding.lY, binding.lU, binding.lI, binding.lO, binding.lP,
+            binding.lA, binding.lS, binding.lD, binding.lF, binding.lG,
+            binding.lH, binding.lJ, binding.lK, binding.lL,
+            binding.lZ, binding.lX, binding.lC, binding.lV, binding.lB,
+            binding.lN, binding.lM
+        )
+        if (secondaryLabels != null) {
+            letterKeys.forEach {
+                it.setSecondaryLabelMetrics(rightPadding = 8f, topPadding = 8f, sizeScale = 0.38f)
+            }
+        } else {
+            letterKeys.take(10).forEach {
+                it.setSecondaryLabelMetrics(rightPadding = 16f, topPadding = 10f, sizeScale = 0.34f)
+            }
+        }
     }
 
     fun setNumberSymbolsMode(active: Boolean, secondPage: Boolean, finalHomeRowSymbol: String?) {
