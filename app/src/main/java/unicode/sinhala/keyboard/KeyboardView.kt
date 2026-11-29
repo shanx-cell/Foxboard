@@ -1387,7 +1387,13 @@ class KeyboardView(
         if (show) {
             val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
                 ?: (46 * resources.displayMetrics.density).toInt()
-            setPanelHeight(binding.featurePanel.root, (keyboardReplacementHeight() - toolbarHeight).coerceAtLeast(0))
+            // Rebuild on open so the menu cannot retain an empty/stale GridLayout after
+            // another panel has been shown, and keep enough height for the shortcut tiles.
+            buildFeatureShortcuts()
+            binding.featurePanel.featureItems.visibility = VISIBLE
+            val availableHeight = (keyboardReplacementHeight() - toolbarHeight)
+                .coerceAtLeast((rowHeight * 4).coerceAtLeast(220))
+            setPanelHeight(binding.featurePanel.root, availableHeight)
         }
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
@@ -1397,6 +1403,7 @@ class KeyboardView(
         binding.numpadView.root.visibility = GONE
         binding.topBar.visibility = VISIBLE
         binding.featurePanel.root.visibility = if (show) VISIBLE else GONE
+        if (show) binding.featurePanel.root.bringToFront()
         featureMenuOpen = show
         applyFeatureMenuState(show)
         clickListener.menuStateChanged(false)
