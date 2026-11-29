@@ -1599,10 +1599,7 @@ class KeyboardView(
             "SI", "SINHALA" -> "සිං"
             else -> "En"
         }
-        binding.toolbarLanguage.typeface = Typeface.create(
-            KeyboardTypography.regular(context),
-            Typeface.BOLD
-        )
+        binding.toolbarLanguage.typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         binding.toolbarLanguage.contentDescription = if (text.equals("SI", ignoreCase = true)) {
             "Sinhala language"
         } else {

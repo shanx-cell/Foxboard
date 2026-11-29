@@ -50,6 +50,7 @@
                 android:text="@string/keyboard_text_en_cf30a19"
                 android:textColor="?attr/foreground"
                 android:textSize="15sp"
+                android:fontFamily="sans-serif-black"
                 android:textStyle="bold"
                 android:contentDescription="@string/keyboard_a11y_language_89b86ab" />
         </FrameLayout>
