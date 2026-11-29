@@ -537,14 +537,14 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1.5"
-                    android:background="@android:color/transparent"
+                    android:background="@drawable/key_background_normal"
                     android:contentDescription="@string/keyboard_a11y_shift_469d5b1">
                     <ImageView
                         android:id="@+id/shift_icon"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@android:color/transparent"
-                        android:padding="5dp"
+                        android:padding="8dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_shift" />
                     <TextView
