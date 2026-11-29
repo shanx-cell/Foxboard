@@ -2,12 +2,12 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="#A45BC4" />
+            <solid android:color="#8062C7" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="#8E44AD" />
+            <solid android:color="#674FA3" />
         </shape>
     </item>
 </selector>

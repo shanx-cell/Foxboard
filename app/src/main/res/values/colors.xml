@@ -31,7 +31,7 @@
     <color name="m3_accent_pressed">#626262</color>
     <color name="toolbar_icon">@color/keyboard_primary_text</color>
     <color name="keyboard_black">@color/keyboard_background</color>
-    <color name="emoji_panel_background">#141414</color>
+    <color name="emoji_panel_background">#000000</color>
     <color name="splash_black">#000000</color>
     <color name="splash_logo">#FFFFFFFF</color>
     <color name="splash_text">#FFF5F5F5</color>
