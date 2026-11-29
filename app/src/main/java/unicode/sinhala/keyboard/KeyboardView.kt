@@ -484,7 +484,8 @@ class KeyboardView(
                 it.repeatsWhileHeld = true
                 it.background = AppCompatResources.getDrawable(
                     contextThemeWrapper,
-                    R.drawable.key_background_emphasis
+                    if (darkTheme) R.drawable.key_background_emphasis
+                    else R.drawable.key_background_normal
                 )
             }
 
