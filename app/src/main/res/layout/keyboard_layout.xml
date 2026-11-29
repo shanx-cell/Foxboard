@@ -187,17 +187,6 @@
                 android:src="@drawable/ic_keyboard_arrow_left"
                 app:tint="?attr/foreground" />
         </LinearLayout>
-        <TextView
-            android:id="@+id/text_style_disable"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:gravity="center"
-            android:text="@string/keyboard_text_default_808d7dc"
-            android:textColor="?attr/foreground"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_text_style_disable"
-            android:contentDescription="@string/keyboard_a11y_disable_text_style_0d76490" />
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -209,7 +198,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:columnCount="3"
-                android:rowCount="5"
+                android:rowCount="11"
                 android:useDefaultMargins="true"
                 android:paddingTop="6dp" />
         </ScrollView>

@@ -592,10 +592,6 @@ class KeyboardView(
             binding.toolbarLanguage.setOnClickListener { clickListener.functionClick(Function.LANG) }
             binding.toolbarTextTools.setOnClickListener { openStylishDecorationsPanel() }
             binding.btnCloseTextStyles.setOnClickListener { hideTextStylePanel() }
-            binding.textStyleDisable.setOnClickListener {
-                clickListener.textStyleClick(null)
-                hideTextStylePanel()
-            }
             buildTextStyleOptions()
             buildFeatureShortcuts()
             setupStylishDecorationsPanel()
@@ -1051,19 +1047,22 @@ class KeyboardView(
         TextStylePresets.all.forEachIndexed { index, preset ->
             val tile = TextView(context).apply {
                 text = preset.preview
-                textSize = 19f
+                textSize = if (index == 0) 18f else 20f
                 gravity = Gravity.CENTER
-                setTextColor(secondaryTextColor)
-                contentDescription = "${preset.label} text style, unlocked"
+                setTextColor(if (index == 0) secondaryTextColor else primaryTextColor)
+                contentDescription = if (index == 0) "Default text style" else "${preset.label} text style"
                 isClickable = true
                 isFocusable = true
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 36f * density
-                    setColor(if (darkTheme) Color.rgb(26, 26, 26) else Color.WHITE)
+                    setColor(
+                        if (index == 0) Color.WHITE
+                        else if (darkTheme) Color.rgb(52, 52, 52) else Color.rgb(238, 238, 238)
+                    )
                 }
                 setOnClickListener {
-                    clickListener.textStyleClick(index)
+                    clickListener.textStyleClick(if (index == 0) null else index)
                     hideTextStylePanel()
                 }
             }
