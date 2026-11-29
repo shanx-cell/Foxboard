@@ -556,7 +556,10 @@ class KeyboardView(
             binding.comma.clickListener = { clickListener.specialClick(it) }
             binding.commaWijesekara.clickListener = { clickListener.specialClick(it) }
             binding.dot.clickListener = { clickListener.specialClick(it) }
-            binding.comma.longPressAction = { }
+            binding.comma.longPressDelayMs = 800L
+            binding.comma.longPressAction = { toggleEmojiView(true) }
+            binding.commaWijesekara.longPressDelayMs = 800L
+            binding.commaWijesekara.longPressAction = { toggleEmojiView(true) }
             binding.dot.longPressAction = { toggleCalculatorView(true) }
             binding.dot.previewEnabled = false
             binding.dot.pressedBackgroundOverride = AppCompatResources.getDrawable(
@@ -1726,6 +1729,8 @@ class KeyboardView(
         )
         buttons.forEach { button ->
             button.textSize = textSize.toFloat()
+            button.previewEnabled = true
+            button.showPreviewBeforeClick = false
             button.background = AppCompatResources.getDrawable(
                 keyboardThemeContext ?: context,
                 R.drawable.bg_calculator_key
@@ -2059,9 +2064,15 @@ class KeyboardView(
             binding.numpadView.root.visibility = GONE
             setKeyboardRowsVisible(false)
             setEmojiQuickAccessVisible(false)
-            emojiPanel.alpha = 1f
-            emojiPanel.translationY = 0f
+            emojiPanel.alpha = 0f
+            emojiPanel.translationY = 18f * resources.displayMetrics.density
             emojiPanel.visibility = VISIBLE
+            emojiPanel.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(220L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
         } else {
             setEmojiBottomBarHidden(false, animate = false)
             val searchField = binding.emojiView.emojiSearch

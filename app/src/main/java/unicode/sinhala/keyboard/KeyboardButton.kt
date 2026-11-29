@@ -99,6 +99,7 @@ class KeyboardButton : AppCompatTextView {
     var preservePreviewOnDetach: Boolean = false
     var longPressClickListener: ((String) -> Unit)? = null
     var longPressAction: (() -> Unit)? = null
+    var longPressDelayMs: Long = KEY_REPEAT_START_DELAY_MS
     private var pendingTapValue: String? = null
     private var pendingAlternateCommit: Runnable? = null
     private var longPressTriggered = false
@@ -218,7 +219,7 @@ class KeyboardButton : AppCompatTextView {
             }
         }
         repeatRunnable = repeater
-        repeatHandler.postDelayed(repeater, KEY_REPEAT_START_DELAY_MS)
+        repeatHandler.postDelayed(repeater, longPressDelayMs.coerceAtLeast(0L))
     }
 
     private fun stopRepeating() {
