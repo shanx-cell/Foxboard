@@ -774,11 +774,29 @@ class KeyboardView(
                     if (child.tag is String) {
                         child.background = null
                         child.isSelected = false
+                        child.animate().cancel()
+                        child.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(140L)
+                            .start()
                         (child as? ImageView)?.imageTintList = ColorStateList.valueOf(primaryTextColor)
                     }
                 }
                 v.background = AppCompatResources.getDrawable(contextThemeWrapper, R.drawable.bg_emoji_category_selected)
                 v.isSelected = true
+                v.scaleX = 0.88f
+                v.scaleY = 0.88f
+                v.animate().cancel()
+                v.animate()
+                    .scaleX(1.08f)
+                    .scaleY(1.08f)
+                    .setDuration(150L)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
+                    .withEndAction {
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                    }
+                    .start()
                 (v as ImageView).imageTintList = ColorStateList.valueOf(Color.WHITE)
                 binding.emojiView.emojiSectionTitle.text =
                     if (category == "Recent") "RECENT & FREQUENT" else category.uppercase()
@@ -823,7 +841,25 @@ class KeyboardView(
 
                     val switchDirection = emojiScrollDirection
                     emojiCategorySwitchPending = true
-                    nextCategoryView.performClick()
+                    val travel = (recyclerView.width * 0.24f).coerceAtLeast(48f)
+                    recyclerView.animate().cancel()
+                    recyclerView.animate()
+                        .translationX(-switchDirection * travel)
+                        .alpha(0f)
+                        .setDuration(150L)
+                        .setInterpolator(DecelerateInterpolator())
+                        .withEndAction {
+                            nextCategoryView.performClick()
+                            recyclerView.translationX = switchDirection * travel
+                            recyclerView.alpha = 0f
+                            recyclerView.animate()
+                                .translationX(0f)
+                                .alpha(1f)
+                                .setDuration(220L)
+                                .setInterpolator(DecelerateInterpolator())
+                                .start()
+                        }
+                        .start()
                     val nextEntries = EmojiData.entriesForCategory(context, nextCategory)
                     recyclerView.post {
                         if (binding.emojiView.emojiSearch.text.isBlank()) {
@@ -915,10 +951,12 @@ class KeyboardView(
             }
             binding.emojiView.btnEmojiKeyboard.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiPanelEmojis.setOnClickListener {
+                animateEmojiBottomTab(binding.emojiView.btnEmojiPanelEmojis)
                 binding.emojiView.emojiSearch.setText("")
                 emojiCategories.children.firstOrNull { it.tag == "Recent" }?.performClick()
             }
             binding.emojiView.btnEmojiPanelStickers.setOnClickListener {
+                animateEmojiBottomTab(binding.emojiView.btnEmojiPanelStickers)
                 clickListener.featureClick("GIF & Stickers")
             }
             binding.emojiView.btnEmojiDelete.setOnTouchListener(backspaceTouchListener)
@@ -1444,6 +1482,34 @@ class KeyboardView(
         val targetX = (categoryView.left - (rail.width - categoryView.width) / 2)
             .coerceIn(0, (binding.emojiView.emojiCategories.width - rail.width).coerceAtLeast(0))
         rail.smoothScrollTo(targetX, 0)
+    }
+
+    private fun animateEmojiBottomTab(selected: View) {
+        if (!::binding.isInitialized) return
+        val tabs = listOf(
+            binding.emojiView.btnEmojiPanelEmojis,
+            binding.emojiView.btnEmojiPanelStickers
+        )
+        tabs.forEach { tab ->
+            tab.animate().cancel()
+            val active = tab === selected
+            tab.background = if (active) {
+                AppCompatResources.getDrawable(context, R.drawable.bg_toolbar_circle)
+            } else {
+                null
+            }
+            tab.scaleX = if (active) 0.88f else 1f
+            tab.scaleY = if (active) 0.88f else 1f
+            tab.animate()
+                .scaleX(if (active) 1.08f else 1f)
+                .scaleY(if (active) 1.08f else 1f)
+                .setDuration(if (active) 150L else 120L)
+                .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
+                .withEndAction {
+                    if (active) tab.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                }
+                .start()
+        }
     }
 
     private fun setEmojiBottomBarHidden(hidden: Boolean, animate: Boolean = true) {
@@ -2096,9 +2162,28 @@ class KeyboardView(
             inputMethodManager?.hideSoftInputFromWindow(searchField.windowToken, 0)
             searchField.setText("")
             searchField.clearFocus()
-            searchBar.visibility = GONE
+            searchBar.animate().cancel()
+            searchBar.animate()
+                .alpha(0f)
+                .translationY(-10f * resources.displayMetrics.density)
+                .setDuration(150L)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    searchBar.visibility = GONE
+                    searchBar.alpha = 1f
+                    searchBar.translationY = 0f
+                }
+                .start()
         } else {
             searchBar.visibility = VISIBLE
+            searchBar.alpha = 0f
+            searchBar.translationY = -10f * resources.displayMetrics.density
+            searchBar.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(220L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
             searchField.requestFocus()
             searchField.setSelection(searchField.text.length)
             searchField.post {

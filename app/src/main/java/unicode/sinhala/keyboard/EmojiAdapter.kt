@@ -56,6 +56,23 @@ class EmojiAdapter(
         holder.textView.text = emoji
         holder.textView.contentDescription = "Insert ${emoji}"
         holder.textView.setOnClickListener {
+            // The reference APK gives each emoji a short tactile scale/bounce on tap.
+            holder.textView.animate().cancel()
+            holder.textView.scaleX = 1f
+            holder.textView.scaleY = 1f
+            holder.textView.animate()
+                .scaleX(0.82f)
+                .scaleY(0.82f)
+                .setDuration(95L)
+                .withEndAction {
+                    holder.textView.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(238L)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.25f))
+                        .start()
+                }
+                .start()
             clickListener.emojiClick(emoji)
         }
         holder.textView.setOnLongClickListener {
