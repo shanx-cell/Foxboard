@@ -2161,11 +2161,13 @@ class KeyboardView(
             setKeyboardRowsVisible(false)
             binding.numpadView.root.visibility = GONE
             binding.emojiView.root.visibility = GONE
-            binding.clipboardView.root.visibility = VISIBLE
+            animatePanelInFromRight(binding.clipboardView.root)
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
             binding.clipboardView.root.visibility = GONE
+            binding.clipboardView.root.alpha = 1f
+            binding.clipboardView.root.translationX = 0f
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
             if (isNumpadMode) {
                 binding.numpadView.root.visibility = VISIBLE
