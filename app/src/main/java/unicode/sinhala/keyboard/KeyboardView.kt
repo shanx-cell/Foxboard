@@ -2214,6 +2214,11 @@ class KeyboardView(
         if (visible) {
             clickListener.menuStateChanged(false)
             binding.emojiView.emojiCategoriesScroll.visibility = VISIBLE
+            // Match the reference APK: returning from the keyboard opens the recent list,
+            // where the last inserted emoji is kept at position zero.
+            binding.emojiView.emojiCategories.children
+                .firstOrNull { it.tag == "Recent" }
+                ?.performClick()
         }
         binding.calculatorView.root.visibility = GONE
         binding.calculatorView.root.translationY = 0f
