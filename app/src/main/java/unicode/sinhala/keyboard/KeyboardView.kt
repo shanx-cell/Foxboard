@@ -1,7 +1,6 @@
 package unicode.sinhala.keyboard
 
 import android.annotation.SuppressLint
-import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.widget.GridLayout
 import android.graphics.drawable.GradientDrawable
@@ -1274,16 +1273,7 @@ class KeyboardView(
         binding.textEditorPanel.root.visibility = GONE
         binding.emojiQuickAccess.visibility = GONE
         setKeyboardRowsVisible(false)
-        decorationsPanel.animate().cancel()
-        decorationsPanel.visibility = VISIBLE
-        decorationsPanel.alpha = 0f
-        decorationsPanel.translationX = width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat())
-        decorationsPanel.animate()
-            .alpha(1f)
-            .translationX(0f)
-            .setDuration(190L)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
+        animatePanelInFromRight(decorationsPanel)
     }
 
     private fun closeStylishDecorationsPanel() {
@@ -1326,8 +1316,8 @@ class KeyboardView(
         panel.animate()
             .alpha(1f)
             .translationX(0f)
-            .setDuration(190L)
-            .setInterpolator(DecelerateInterpolator())
+            .setDuration(300L)
+            .setInterpolator(DecelerateInterpolator(1.5f))
             .start()
     }
 
@@ -1355,10 +1345,6 @@ class KeyboardView(
 
     private fun toggleFeaturePanel() {
         val show = binding.featurePanel.root.visibility != VISIBLE
-        TransitionManager.beginDelayedTransition(
-            binding.root,
-            AutoTransition().apply { duration = 200L }
-        )
         if (show) {
             val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
                 ?: (46 * resources.displayMetrics.density).toInt()
@@ -1963,14 +1949,7 @@ class KeyboardView(
         binding.topBar.visibility = GONE
         setKeyboardRowsVisible(false)
         calculator.visibility = VISIBLE
-        calculator.post {
-            calculator.translationY = calculator.height.toFloat()
-            calculator.animate()
-                .translationY(0f)
-                .setDuration(220L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-        }
+        animatePanelInFromRight(calculator)
         setEmojiQuickAccessVisible(false)
     }
 
@@ -1989,6 +1968,7 @@ class KeyboardView(
             binding.emojiView.root.visibility = GONE
             binding.clipboardView.root.visibility = GONE
             binding.numpadView.root.visibility = VISIBLE
+            animatePanelInFromRight(binding.numpadView.root)
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
         } else {
@@ -2018,6 +1998,7 @@ class KeyboardView(
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
         binding.textEditorPanel.root.visibility = if (visible) VISIBLE else GONE
+        if (visible) animatePanelInFromRight(binding.textEditorPanel.root)
     }
 
     val isTextEditorVisible: Boolean
@@ -2158,15 +2139,7 @@ class KeyboardView(
             binding.numpadView.root.visibility = GONE
             setKeyboardRowsVisible(false)
             setEmojiQuickAccessVisible(false)
-            emojiPanel.alpha = 0f
-            emojiPanel.translationY = 18f * resources.displayMetrics.density
-            emojiPanel.visibility = VISIBLE
-            emojiPanel.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(220L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+            animatePanelInFromRight(emojiPanel)
         } else {
             setEmojiBottomBarHidden(false, animate = false)
             val searchField = binding.emojiView.emojiSearch
