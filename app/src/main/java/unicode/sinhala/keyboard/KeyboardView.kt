@@ -746,7 +746,7 @@ class KeyboardView(
                 clickListener,
                 darkTheme,
                 EmojiData.emojis["Recent"] ?: emptyList(),
-                textSize,
+                Prefs.getEmojiPanelSize(context),
                 onFavoritesChanged = {
                     if (::emojiAdapter.isInitialized && selectedEmojiCategory == "Favorites" &&
                         binding.emojiView.emojiSearch.text.isNullOrBlank()
@@ -758,8 +758,9 @@ class KeyboardView(
                 }
             )
             emojiAdapter = localEmojiAdapter
+            val emojiSize = Prefs.getEmojiPanelSize(context)
             val emojiColumns = (resources.displayMetrics.widthPixels /
-                (textSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(8, 10)
+                (emojiSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(6, 10)
             emojiGrid.layoutManager = GridLayoutManager(context, emojiColumns)
             emojiGrid.adapter = localEmojiAdapter
 
@@ -1550,6 +1551,15 @@ class KeyboardView(
         val entries = EmojiData.entriesForCategory(context, selectedEmojiCategory).map { it.emoji }
         emojiAdapter.updateEmojis(entries)
         renderEmojiEmptyState(entries.isEmpty())
+    }
+
+    fun refreshEmojiSize() {
+        if (!::binding.isInitialized || !::emojiAdapter.isInitialized) return
+        val emojiSize = Prefs.getEmojiPanelSize(context)
+        emojiAdapter.setEmojiSize(emojiSize)
+        val emojiColumns = (resources.displayMetrics.widthPixels /
+            (emojiSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(6, 10)
+        binding.emojiView.emojiGrid.layoutManager = GridLayoutManager(context, emojiColumns)
     }
 
     fun setLetterKeys(keySet: Map<String, String>) {

@@ -17,7 +17,7 @@ class EmojiAdapter(
     private val clickListener: KeyboardView.ClickListener,
     private val darkTheme: Boolean,
     emojis: List<String>,
-    private val textSize: Int,
+    emojiSize: Int,
     private val onFavoritesChanged: () -> Unit
 ) : RecyclerView.Adapter<EmojiAdapter.EmojiViewHolder>() {
 
@@ -27,16 +27,21 @@ class EmojiAdapter(
 
     private val items = ArrayList<String>(emojis)
     private var skinTone = EmojiData.skinTone(context)
+    private var emojiSize = emojiSize.coerceIn(24, 48)
+
+    private fun applyEmojiSizing(textView: TextView) {
+        val density = context.resources.displayMetrics.density
+        val itemSize = (maxOf(48, (emojiSize * 1.18f).toInt()) * density).toInt()
+        textView.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemSize)
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, emojiSize.toFloat())
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EmojiViewHolder {
         val tv = TextView(context)
         tv.typeface = EmojiTypeface.get(context)
-        val density = context.resources.displayMetrics.density
-        val itemSize = (maxOf(38, (textSize * 1.18f).toInt()) * density).toInt()
-        tv.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemSize)
+        applyEmojiSizing(tv)
         tv.gravity = Gravity.CENTER
         tv.textAlignment = TextView.TEXT_ALIGNMENT_CENTER
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, (textSize * 0.72f).coerceIn(22f, 28f))
         tv.includeFontPadding = false
         tv.setTextColor(if (darkTheme) Color.WHITE else Color.BLACK)
         tv.isFocusable = true
@@ -51,6 +56,7 @@ class EmojiAdapter(
     }
 
     override fun onBindViewHolder(holder: EmojiViewHolder, position: Int) {
+        applyEmojiSizing(holder.textView)
         val rawEmoji = items[position]
         val emoji = EmojiData.applySkinTone(rawEmoji, skinTone)
         holder.textView.text = emoji
@@ -134,6 +140,13 @@ class EmojiAdapter(
 
     fun refreshStyle() {
         skinTone = EmojiData.skinTone(context)
+        if (items.isNotEmpty()) notifyItemRangeChanged(0, items.size)
+    }
+
+    fun setEmojiSize(size: Int) {
+        val newSize = size.coerceIn(24, 48)
+        if (newSize == emojiSize) return
+        emojiSize = newSize
         if (items.isNotEmpty()) notifyItemRangeChanged(0, items.size)
     }
     class EmojiViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {

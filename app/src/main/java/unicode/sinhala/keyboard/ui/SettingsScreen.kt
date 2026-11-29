@@ -162,6 +162,15 @@ fun SettingsScreen() {
             onValueChange = { emojiQuickRowSize.value = it }
         )
 
+        val emojiPanelSize = rememberIntPreference(context, "emoji_panel_size", 33)
+        SliderPreference(
+            title = "Emoji Panel Size",
+            value = emojiPanelSize.value,
+            unit = " sp",
+            range = 24f..48f,
+            onValueChange = { emojiPanelSize.value = it }
+        )
+
         var emojiStyle by remember { mutableStateOf(EmojiData.style(context)) }
         EmojiStylePreference(
             selected = emojiStyle,
