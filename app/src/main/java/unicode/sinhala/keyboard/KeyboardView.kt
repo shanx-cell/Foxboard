@@ -1546,6 +1546,9 @@ class KeyboardView(
         binding.symbol1.visibility = if (active) VISIBLE else GONE
         binding.symbol1.text = "12\n34"
         binding.symbol1.textSize = 12f
+        binding.symbol1.gravity = Gravity.CENTER
+        binding.symbol1.textAlignment = View.TEXT_ALIGNMENT_CENTER
+        binding.symbol1.includeFontPadding = false
         binding.symbol1.contentDescription = if (active) "Open numeric keypad" else null
         binding.blank1.visibility = if (active) GONE else VISIBLE
         binding.blank2.visibility = if (active) GONE else VISIBLE
