@@ -6,14 +6,33 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="#000000"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:paddingTop="0dp"
+    android:paddingBottom="0dp"
     android:visibility="gone">
+
+    <unicode.sinhala.keyboard.ElasticVerticalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="86dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <GridLayout
+            android:id="@+id/feature_items"
+            android:layout_width="match_parent"
+            android:layout_height="86dp"
+            android:columnCount="7"
+            android:alignmentMode="alignMargins"
+            android:useDefaultMargins="false"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp" />
+    </unicode.sinhala.keyboard.ElasticVerticalScrollView>
 
     <LinearLayout
         android:id="@+id/feature_panel_header"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -33,24 +52,4 @@
             android:textColor="#BDBDBD"
             android:textSize="14sp" />
     </LinearLayout>
-
-    <unicode.sinhala.keyboard.ElasticVerticalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-
-        <GridLayout
-            android:id="@+id/feature_items"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="4"
-            android:alignmentMode="alignMargins"
-            android:useDefaultMargins="false"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="12dp" />
-    </unicode.sinhala.keyboard.ElasticVerticalScrollView>
 </LinearLayout>

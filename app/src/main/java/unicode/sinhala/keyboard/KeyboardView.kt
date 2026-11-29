@@ -1136,111 +1136,71 @@ class KeyboardView(
 
     private fun buildFeatureShortcuts() {
         val shortcuts = listOf(
-            FeatureShortcut("Contact Us", "●"),
-            FeatureShortcut("Media Explorer", "▧"),
-            FeatureShortcut("Dictionary", "▤"),
-            FeatureShortcut("Name Generator", "T", "Stylish Name Generator"),
-            FeatureShortcut("AI (Beta)", "✦"),
-            FeatureShortcut("Incognito Mode", "◉"),
-            FeatureShortcut("Sticker", "◒"),
-            FeatureShortcut("Text Stickers", "✦"),
-            FeatureShortcut("Clipboard", "▢"),
-            FeatureShortcut("Text Editor", "✎"),
+            FeatureShortcut("Language", "En"),
             FeatureShortcut("Emoji", "☺"),
-            FeatureShortcut("Unicode Converter", "文"),
+            FeatureShortcut("Stylish Decorations", "✧"),
+            FeatureShortcut("Clipboard", "▢"),
             FeatureShortcut("Stylish Fonts", "Aa"),
-            FeatureShortcut("Stylish Decorations", "✧", "Stylish Decorator"),
-            FeatureShortcut("Voice Typing", "●"),
-            FeatureShortcut("Unicode Converter", "文"),
-            FeatureShortcut("Signature", "✎"),
-            FeatureShortcut("Quick Text", "⚡"),
-            FeatureShortcut("Paste", "▣"),
-            FeatureShortcut("Select All", "▣"),
-            FeatureShortcut("Copy", "▢"),
-            FeatureShortcut("Cut", "✂"),
-            FeatureShortcut("Settings", "⚙"),
-            FeatureShortcut("Smart Autocorrect", "✍"),
-            FeatureShortcut("Personal Dictionary", "📖"),
-            FeatureShortcut("GIF & Stickers", "GIF"),
-            FeatureShortcut("Glide Typing", "☝")
+            FeatureShortcut("Text Editor", "✎"),
+            FeatureShortcut("Menu", "▦")
         )
         val grid = binding.featurePanel.featureItems
         grid.removeAllViews()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         shortcuts.forEach { shortcut ->
-            val tile = LinearLayout(context).apply {
-                orientation = VERTICAL
-                gravity = Gravity.CENTER
+            val tile = FrameLayout(context).apply {
+                background = AppCompatResources.getDrawable(context, R.drawable.bg_feature_circle)
                 isClickable = true
                 isFocusable = true
                 contentDescription = shortcut.label
-                setPadding((3 * density).toInt(), 0, (3 * density).toInt(), 0)
+                setOnLongClickListener {
+                    val data = android.content.ClipData.newPlainText("toolbar", shortcut.title)
+                    startDragAndDrop(data, DragShadowBuilder(this), this, 0)
+                    true
+                }
                 setOnClickListener {
-                    val primaryFeature = shortcut.title in setOf(
-                        "Smart Autocorrect", "Personal Dictionary", "Voice Typing", "GIF & Stickers", "Glide Typing"
-                    )
-                    if (!primaryFeature) {
-                        binding.featurePanel.root.visibility = GONE
-                        featureMenuOpen = false
-                        applyFeatureMenuState(false)
-                        clickListener.menuStateChanged(false)
-                        setEmojiQuickAccessVisible(true)
-                        setKeyboardRowsVisible(true)
+                    when (shortcut.title) {
+                        "Language" -> clickListener.functionClick(Function.LANG)
+                        "Emoji" -> toggleEmojiView(true)
+                        "Clipboard" -> clickListener.featureClick("Clipboard")
+                        "Stylish Fonts" -> openTextStylePanel()
+                        "Stylish Decorations" -> openStylishDecorationsPanel()
+                        "Text Editor" -> clickListener.functionClick(Function.EDIT_TOOLBAR)
+                        "Menu" -> toggleFeaturePanel()
                     }
-                    clickListener.featureClick(shortcut.title)
                 }
             }
-            val icon = FrameLayout(context).apply {
-                background = AppCompatResources.getDrawable(context, R.drawable.bg_feature_circle)
-                val iconResource = when (shortcut.title) {
-                    "Contact Us" -> R.drawable.ic_contact_us_bubble
-                    "Media Explorer", "Text Stickers" -> R.drawable.ic_photo_style
-                    "Dictionary", "Clipboard", "Paste", "Select All", "Personal Dictionary" -> R.drawable.ic_clipboard
-                    "Name Generator", "Stylish Fonts" -> R.drawable.ic_stylish_font
-                    "AI (Beta)" -> R.drawable.ic_emoji_favorite
-                    "Incognito Mode", "Voice Typing", "Glide Typing" -> R.drawable.ic_keyboard
-                    "Sticker", "GIF & Stickers" -> R.drawable.ic_emoji_panel_sticker
-                    "Text Editor", "Signature", "Cut" -> R.drawable.ic_text_editor
-                    "Emoji" -> R.drawable.ic_emoji_smile
-                    "Unicode Converter" -> R.drawable.ic_clipboard_filter
-                    "Stylish Decorations" -> R.drawable.ic_photo_style
-                    "Copy" -> R.drawable.ic_clipboard
-                    "Settings" -> R.drawable.ic_clipboard_settings
-                    else -> 0
-                }
-                if (iconResource != 0) {
-                    addView(ImageView(context).apply {
-                        setImageResource(iconResource)
-                        imageTintList = ColorStateList.valueOf(Color.WHITE)
-                        scaleType = ImageView.ScaleType.CENTER_INSIDE
-                        setPadding(dp(15), dp(15), dp(15), dp(15))
-                    }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
-                } else {
-                    addView(TextView(context).apply {
-                        text = shortcut.icon
-                        textSize = if (shortcut.icon == "Aa") 23f else 28f
-                        gravity = Gravity.CENTER
-                        setTextColor(Color.WHITE)
-                    }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
-                }
+            val iconResource = when (shortcut.title) {
+                "Emoji" -> R.drawable.ic_emoji_smile
+                "Stylish Decorations" -> R.drawable.ic_photo_style
+                "Clipboard" -> R.drawable.ic_clipboard
+                "Stylish Fonts" -> R.drawable.ic_stylish_font
+                "Text Editor" -> R.drawable.ic_text_editor
+                else -> 0
             }
-            val label = TextView(context).apply {
-                text = shortcut.label
-                textSize = 11f
-                gravity = Gravity.CENTER
-                maxLines = 2
-                setTextColor(Color.WHITE)
+            if (iconResource != 0) {
+                tile.addView(ImageView(context).apply {
+                    setImageResource(iconResource)
+                    imageTintList = ColorStateList.valueOf(Color.WHITE)
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setPadding(dp(15), dp(15), dp(15), dp(15))
+                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
+            } else {
+                tile.addView(TextView(context).apply {
+                    text = shortcut.icon
+                    textSize = if (shortcut.icon == "Aa") 23f else 20f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
             }
-            tile.addView(icon, LayoutParams(dp(64), dp(70)))
-            tile.addView(label, LayoutParams(LayoutParams.MATCH_PARENT, dp(34)))
             val params = GridLayout.LayoutParams(
-                GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                GridLayout.spec(GridLayout.UNDEFINED)
+                GridLayout.spec(0, 1f),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
             ).apply {
                 width = 0
-                height = dp(112)
-                setMargins(dp(2), dp(4), dp(2), dp(4))
+                height = dp(72)
+                setMargins(dp(2), dp(6), dp(2), dp(6))
             }
             grid.addView(tile, params)
         }
