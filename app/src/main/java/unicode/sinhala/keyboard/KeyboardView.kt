@@ -1289,6 +1289,10 @@ class KeyboardView(
 
     private fun toggleFeaturePanel() {
         val show = binding.featurePanel.root.visibility != VISIBLE
+        TransitionManager.beginDelayedTransition(
+            binding.root,
+            AutoTransition().apply { duration = 200L }
+        )
         if (show) setPanelHeight(binding.featurePanel.root, keyboardReplacementHeight())
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
