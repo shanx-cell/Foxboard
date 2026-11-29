@@ -217,6 +217,37 @@
         android:id="@+id/edit_toolbar"
         layout="@layout/edit_toolbar" />
 
+    <!-- Toolbar panels live directly below the toolbar, not on top of the key rows. -->
+    <include
+        android:id="@+id/stylish_decorations_panel"
+        layout="@layout/stylish_decorations_panel"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/emoji_view"
+        layout="@layout/emoji_layout"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/clipboard_view"
+        layout="@layout/clipboard_layout"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/numpad_view"
+        layout="@layout/numpad_layout"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/calculator_view"
+        layout="@layout/calculator_layout"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/text_editor_panel"
+        layout="@layout/text_editor_panel"
+        android:visibility="gone" />
+
     <unicode.sinhala.keyboard.ElasticHorizontalScrollView
         android:id="@+id/emoji_quick_access"
         android:layout_width="match_parent"
@@ -743,35 +774,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <include
-            android:id="@+id/stylish_decorations_panel"
-            layout="@layout/stylish_decorations_panel"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/emoji_view"
-            layout="@layout/emoji_layout"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/clipboard_view"
-            layout="@layout/clipboard_layout"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/numpad_view"
-            layout="@layout/numpad_layout"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/calculator_view"
-            layout="@layout/calculator_layout"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/text_editor_panel"
-            layout="@layout/text_editor_panel"
-            android:visibility="gone" />
     </FrameLayout>
 
     <TextView

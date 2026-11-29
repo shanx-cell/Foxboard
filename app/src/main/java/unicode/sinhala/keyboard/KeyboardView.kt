@@ -1407,13 +1407,15 @@ class KeyboardView(
         val numberRowEnabled = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getBoolean("number_row_enabled", false)
         val rowsHeight = rowHeight * (4 + if (numberRowEnabled) 1 else 0)
+        val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
+            ?: (46 * resources.displayMetrics.density).toInt()
         val emojiHeight = if (Prefs.getEmojiQuickRowEnabled(context)) {
             binding.emojiQuickAccess.layoutParams?.height?.takeIf { it > 0 }
                 ?: (48 * resources.displayMetrics.density).toInt()
         } else {
             0
         }
-        return rowsHeight + emojiHeight
+        return rowsHeight + emojiHeight + toolbarHeight
     }
 
     private fun setPanelHeight(view: View, height: Int) {
@@ -1860,9 +1862,7 @@ class KeyboardView(
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
-        val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
-            ?: (46 * resources.displayMetrics.density).toInt()
-        setPanelHeight(calculator, keyboardReplacementHeight() + toolbarHeight)
+        setPanelHeight(calculator, keyboardReplacementHeight())
         binding.topBar.visibility = GONE
         setKeyboardRowsVisible(false)
         calculator.visibility = VISIBLE
