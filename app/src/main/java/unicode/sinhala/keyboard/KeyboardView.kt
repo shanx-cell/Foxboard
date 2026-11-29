@@ -203,6 +203,7 @@ class KeyboardView(
     private var emojiCategorySwitchPending = false
     private var calculatorExpression = ""
     private var featureMenuOpen = false
+    private var stylishPanelAnimationToken = 0
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -1184,7 +1185,6 @@ class KeyboardView(
         val panel = binding.root.findViewById<LinearLayout>(R.id.stylish_decorations_panel)
         val grid = binding.root.findViewById<GridLayout>(R.id.stylish_decorations_grid)
         val back = binding.root.findViewById<TextView>(R.id.stylish_decorations_back)
-        val disable = binding.root.findViewById<TextView>(R.id.stylish_decorations_disable)
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
 
@@ -1193,30 +1193,36 @@ class KeyboardView(
             setColor(Color.rgb(126, 87, 194))
         }
         back.setOnClickListener { closeStylishDecorationsPanel() }
-        disable.setOnClickListener { clickListener.decorationClick(null) }
 
         grid.removeAllViews()
-        DecorationPresets.all.forEachIndexed { index, preset ->
+        val itemCount = DecorationPresets.all.size + 1
+        for (gridIndex in 0 until itemCount) {
+            val presetIndex = gridIndex - 1
+            val preset = DecorationPresets.all.getOrNull(presetIndex)
+            val isDisable = gridIndex == 0
             val tile = FrameLayout(context).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(12).toFloat()
                     setColor(if (darkTheme) Color.rgb(30, 30, 30) else Color.WHITE)
                 }
-                contentDescription = preset.label
-                setOnClickListener { clickListener.decorationClick(index) }
+                contentDescription = if (isDisable) "Disable stylish decorations" else preset?.label
+                setOnClickListener {
+                    clickListener.decorationClick(if (isDisable) null else presetIndex)
+                }
             }
             tile.addView(TextView(context).apply {
-                text = preset.preview
+                text = if (isDisable) "Disable" else preset?.preview.orEmpty()
                 gravity = Gravity.CENTER
                 setTextColor(primaryTextColor)
-                textSize = 15f
+                textSize = if (isDisable) 14f else 15f
+                if (isDisable) setTypeface(typeface, Typeface.BOLD)
                 maxLines = 2
                 setPadding(dp(5), 0, dp(5), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val params = GridLayout.LayoutParams(
-                GridLayout.spec(index / 3, 1f),
-                GridLayout.spec(index % 3, 1f)
+                GridLayout.spec(gridIndex / 3, 1f),
+                GridLayout.spec(gridIndex % 3, 1f)
             ).apply {
                 width = 0
                 height = dp(58)
@@ -1228,6 +1234,7 @@ class KeyboardView(
 
     fun openStylishDecorationsPanel() {
         val decorationsPanel = binding.root.findViewById<View>(R.id.stylish_decorations_panel)
+        if (decorationsPanel.visibility == VISIBLE) return
         setPanelHeight(decorationsPanel, keyboardReplacementHeight())
         binding.topBar.visibility = GONE
         clickListener.menuStateChanged(false)
@@ -1240,14 +1247,39 @@ class KeyboardView(
         binding.textEditorPanel.root.visibility = GONE
         binding.emojiQuickAccess.visibility = GONE
         setKeyboardRowsVisible(false)
+        decorationsPanel.animate().cancel()
         decorationsPanel.visibility = VISIBLE
+        decorationsPanel.alpha = 0f
+        decorationsPanel.translationY = 12f * resources.displayMetrics.density
+        decorationsPanel.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(190L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
     }
 
     private fun closeStylishDecorationsPanel() {
-        binding.root.findViewById<View>(R.id.stylish_decorations_panel).visibility = GONE
-        binding.topBar.visibility = VISIBLE
-        setKeyboardRowsVisible(true)
-        setEmojiQuickAccessVisible(true)
+        val panel = binding.root.findViewById<View>(R.id.stylish_decorations_panel)
+        if (panel.visibility != VISIBLE) return
+        val animationToken = ++stylishPanelAnimationToken
+        panel.animate().cancel()
+        panel.animate()
+            .alpha(0f)
+            .translationY(8f * resources.displayMetrics.density)
+            .setDuration(140L)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                if (animationToken == stylishPanelAnimationToken) {
+                    panel.visibility = GONE
+                    panel.alpha = 1f
+                    panel.translationY = 0f
+                    binding.topBar.visibility = VISIBLE
+                    setKeyboardRowsVisible(true)
+                    setEmojiQuickAccessVisible(true)
+                }
+            }
+            .start()
     }
 
     private fun hideTextStylePanel() {

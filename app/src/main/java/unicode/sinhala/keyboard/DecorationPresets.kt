@@ -21,7 +21,9 @@ object DecorationPresets {
         Preset("Music", "♫ Abc ♫", "♫ ", " ♫"),
         Preset("Crowns", "♛ Abc ♛", "♛ ", " ♛"),
         Preset("Brackets", "『Abc』", "『", "』"),
-        Preset("Sparkle Heart", "⋆｡°✩ Abc", "⋆｡°✩ ", "")
+        Preset("Sparkle Heart", "⋆｡°✩ Abc", "⋆｡°✩ ", ""),
+        Preset("Moonlight", "☾ Abc ✨", "☾ ", " ✨"),
+        Preset("Petals", "✿ Abc ❀", "✿ ", " ❀")
     )
 
     fun transform(text: String, index: Int): String {
