@@ -310,16 +310,16 @@ class KeyboardView(
     private fun startBackspaceRepeater() {
         backspaceRepeaterJob?.cancel()
         backspaceRepeaterJob = backspaceScope.launch {
-            delay(190L)
+            delay(140L)
             while (isActive) {
                 clickListener.functionClick(Function.BACKSPACE, isRepeat = true)
                 val heldFor = SystemClock.uptimeMillis() - lastBackspaceDownTime
                 delay(
                     when {
-                        heldFor > 1800L -> 30L
-                        heldFor > 950L -> 42L
-                        heldFor > 400L -> 60L
-                        else -> 85L
+                        heldFor > 1800L -> 20L
+                        heldFor > 950L -> 32L
+                        heldFor > 400L -> 48L
+                        else -> 65L
                     }
                 )
             }
