@@ -979,8 +979,9 @@ class KeyboardView(
             }
 
             val numericSymbolButtons = listOf(
-                binding.numpadView.numPlus, binding.numpadView.numMultiply,
-                binding.numpadView.numDivide, binding.numpadView.numPercent,
+                binding.numpadView.numPlus, binding.numpadView.numMinus,
+                binding.numpadView.numMultiply, binding.numpadView.numDivide,
+                binding.numpadView.numPercent,
                 binding.numpadView.numEquals, binding.numpadView.numComma,
                 binding.numpadView.numDot
             )
@@ -991,6 +992,13 @@ class KeyboardView(
                     R.drawable.key_background_emphasis
                 )
                 btn.typeface = KeyboardTypography.regular(context)
+            }
+            val operatorButtons = listOf(
+                binding.numpadView.numPlus, binding.numpadView.numMinus,
+                binding.numpadView.numMultiply, binding.numpadView.numDivide
+            )
+            for (btn in operatorButtons) {
+                btn.background = null
             }
             binding.numpadView.numSymbolToggle.typeface =
                 KeyboardTypography.regular(context)
@@ -1018,7 +1026,7 @@ class KeyboardView(
 
             binding.numpadView.numBackspace.setOnTouchListener(backspaceTouchListener)
             binding.numpadView.numAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
-            binding.numpadView.numExtraAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
+            binding.numpadView.numExtraAction.setOnClickListener { clickListener.specialClick(" ") }
 
             setupCalculator()
         } catch (t: Throwable) {

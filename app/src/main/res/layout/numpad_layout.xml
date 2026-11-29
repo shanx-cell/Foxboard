@@ -10,142 +10,108 @@
     android:paddingBottom="2dp"
     tools:ignore="NestedWeights">
 
-    <!-- Number row 1 and the first fixed operator. -->
+    <!-- Upper keypad: one continuous operator column beside a balanced 3x4 grid. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="3"
         android:orientation="horizontal">
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_plus"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="0.55"
-            android:tag="+"
-            android:text="+" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_1"
+            android:layout_weight="0.62"
+            android:background="@drawable/key_background_emphasis"
+            android:orientation="vertical">
+            <unicode.sinhala.keyboard.KeyboardButton
+                android:id="@+id/num_plus"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:tag="+"
+                android:text="+" />
+            <unicode.sinhala.keyboard.KeyboardButton
+                android:id="@+id/num_minus"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:tag="-"
+                android:text="−" />
+            <unicode.sinhala.keyboard.KeyboardButton
+                android:id="@+id/num_multiply"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:tag="*"
+                android:text="*" />
+            <unicode.sinhala.keyboard.KeyboardButton
+                android:id="@+id/num_divide"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:tag="/"
+                android:text="/" />
+        </LinearLayout>
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="1"
-            android:text="@string/ui_digit_1_2b1800" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_2"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="2"
-            android:text="@string/ui_digit_2_f15a64" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_3"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="3"
-            android:text="@string/ui_digit_3_9fa017" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_percent"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="%"
-            android:text="%" />
+            android:layout_weight="4"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="1" android:text="@string/ui_digit_1_2b1800" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="2" android:text="@string/ui_digit_2_f15a64" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="3" android:text="@string/ui_digit_3_9fa017" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_percent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="%" android:text="%" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="4" android:text="@string/ui_digit_4_f4971d" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="5" android:text="@string/ui_digit_5_9d15ed" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="6" android:text="@string/ui_digit_6_cef1c7" />
+                <ImageView
+                    android:id="@+id/num_extra_action"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background_function"
+                    android:contentDescription="@string/a11y_space_a79110"
+                    android:padding="14dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_keyboard_return" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="7" android:text="@string/ui_digit_7_5cfbd7" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="8" android:text="@string/ui_digit_8_8337e9" />
+                <unicode.sinhala.keyboard.KeyboardButton android:id="@+id/num_9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:tag="9" android:text="@string/ui_digit_9_038c1d" />
+                <ImageView
+                    android:id="@+id/num_backspace"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/key_background_function"
+                    android:contentDescription="@string/a11y_backspace_d8e1c3"
+                    android:padding="14dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_backspace" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Number row 2 and the multiplication operator. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_multiply"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.55"
-            android:tag="*"
-            android:text="*" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_4"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="4"
-            android:text="@string/ui_digit_4_f4971d" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_5"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="5"
-            android:text="@string/ui_digit_5_9d15ed" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_6"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="6"
-            android:text="@string/ui_digit_6_cef1c7" />
-        <ImageView
-            android:id="@+id/num_extra_action"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/key_background_enter"
-            android:contentDescription="@string/a11y_enter_3f1004"
-            android:padding="8dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_keyboard_return" />
-    </LinearLayout>
-
-    <!-- Number row 3 and the division operator. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_divide"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.55"
-            android:tag="/"
-            android:text="/" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_7"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="7"
-            android:text="@string/ui_digit_7_5cfbd7" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_8"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="8"
-            android:text="@string/ui_digit_8_8337e9" />
-        <unicode.sinhala.keyboard.KeyboardButton
-            android:id="@+id/num_9"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:tag="9"
-            android:text="@string/ui_digit_9_038c1d" />
-        <ImageView
-            android:id="@+id/num_backspace"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/key_background_function"
-            android:contentDescription="@string/a11y_backspace_d8e1c3"
-            android:padding="14dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_backspace" />
-    </LinearLayout>
-
-    <!-- Bottom row: ABC, comma, symbol return, zero, equals, period, enter. -->
+    <!-- Bottom row: ABC, comma, symbols, zero, equals, period, enter. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
