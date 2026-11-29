@@ -25,7 +25,8 @@ class ElasticHorizontalScrollView @JvmOverloads constructor(
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val density = resources.displayMetrics.density
-    private val maxStretchPx = 12f * density
+    // The APK visibly pulls the complete emoji rail beyond the edge before it settles.
+    private val maxStretchPx = 22f * density
 
     private var downX = 0f
     private var downY = 0f
@@ -94,10 +95,10 @@ class ElasticHorizontalScrollView @JvmOverloads constructor(
             val progress = (abs(current) / limit).coerceIn(0f, 1f)
             // Reduce the gain as the pull grows. This follows the finger at first, then
             // resists further displacement instead of exposing a large edge gap.
-            val resistance = 0.42f * (1f - progress * 0.72f)
+            val resistance = 0.58f * (1f - progress * 0.68f)
             content.translationX = (current + fingerDelta * resistance).coerceIn(-limit, limit)
         } else if (current != 0f) {
-            val next = current + fingerDelta * 0.72f
+            val next = current + fingerDelta * 0.78f
             content.translationX = when {
                 current > 0f && next < 0f -> 0f
                 current < 0f && next > 0f -> 0f
@@ -118,9 +119,9 @@ class ElasticHorizontalScrollView @JvmOverloads constructor(
             DynamicAnimation.TRANSLATION_X,
             0f
         ).setSpring(
-            SpringForce(0f)
-                .setDampingRatio(0.86f)
-                .setStiffness(550f)
+                SpringForce(0f)
+                .setDampingRatio(0.82f)
+                .setStiffness(700f)
         ).also { it.start() }
     }
 
