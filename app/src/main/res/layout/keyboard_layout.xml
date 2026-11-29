@@ -142,7 +142,7 @@
                 android:background="@drawable/bg_toolbar_circle_light"
                 android:src="@drawable/ic_keyboard_hide"
                 android:padding="9dp"
-                android:contentDescription="@string/keyboard_a11y_hide_keyboard_long_press_for_3c67a7e" />
+                android:contentDescription="@string/keyboard_a11y_menu_button" />
         </FrameLayout>
     </LinearLayout>
 
