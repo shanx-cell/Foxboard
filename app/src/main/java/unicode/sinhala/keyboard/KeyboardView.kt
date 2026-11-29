@@ -1094,35 +1094,38 @@ class KeyboardView(
 
     private fun buildFeatureShortcuts() {
         val shortcuts = listOf(
-            FeatureShortcut("Contact Us", "contact"),
+            FeatureShortcut("Contact Us", "●"),
             FeatureShortcut("Media Explorer", "▧"),
-            FeatureShortcut("Dictionary", "📖"),
-            FeatureShortcut("Name Generator", "✦"),
-            FeatureShortcut("AI (Beta)", "AI"),
+            FeatureShortcut("Dictionary", "▤"),
+            FeatureShortcut("Name Generator", "T"),
+            FeatureShortcut("AI (Beta)", "✦"),
             FeatureShortcut("Incognito Mode", "◉"),
-            FeatureShortcut("Sticker", "▣"),
-            FeatureShortcut("Text Stickers", "▤"),
+            FeatureShortcut("Sticker", "◒"),
+            FeatureShortcut("Text Stickers", "✦"),
             FeatureShortcut("Clipboard", "▢"),
             FeatureShortcut("Text Editor", "✎"),
-            FeatureShortcut("Unicode Converter", "Ω"),
+            FeatureShortcut("Emoji", "☺"),
+            FeatureShortcut("Unicode Converter", "文"),
             FeatureShortcut("Stylish Fonts", "Aa"),
             FeatureShortcut("Stylish Decorations", "✧"),
-            FeatureShortcut("Stylist Decor", "❋"),
-            FeatureShortcut("Stylist Arts", "✿"),
+            FeatureShortcut("Voice Typing", "●"),
+            FeatureShortcut("Unicode Converter", "文"),
+            FeatureShortcut("Signature", "✎"),
+            FeatureShortcut("Quick Text", "⚡"),
+            FeatureShortcut("Paste", "▣"),
             FeatureShortcut("Select All", "▣"),
-            FeatureShortcut("Copy", "⧉"),
+            FeatureShortcut("Copy", "▢"),
             FeatureShortcut("Cut", "✂"),
             FeatureShortcut("Settings", "⚙"),
-            FeatureShortcut("Hide keyboard", "⌄"),
             FeatureShortcut("Smart Autocorrect", "✍"),
             FeatureShortcut("Personal Dictionary", "📖"),
-            FeatureShortcut("Voice Typing", "🎙"),
             FeatureShortcut("GIF & Stickers", "GIF"),
             FeatureShortcut("Glide Typing", "☝")
         )
-        val row = binding.featurePanel.featureItems
-        row.removeAllViews()
+        val grid = binding.featurePanel.featureItems
+        grid.removeAllViews()
         val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
         shortcuts.forEach { shortcut ->
             val tile = LinearLayout(context).apply {
                 orientation = VERTICAL
@@ -1146,51 +1149,58 @@ class KeyboardView(
                     clickListener.featureClick(shortcut.title)
                 }
             }
-            val icon: View = if (shortcut.title == "Contact Us") {
-                FrameLayout(context).apply {
-                    background = AppCompatResources.getDrawable(
-                        keyboardThemeContext ?: context,
-                        R.drawable.bg_contact_us_circle
-                    )
-                    addView(
-                        ImageView(context).apply {
-                            setImageResource(R.drawable.ic_contact_us_bubble)
-                            scaleType = ImageView.ScaleType.FIT_CENTER
-                        },
-                        FrameLayout.LayoutParams(
-                            (23 * density).toInt(),
-                            (23 * density).toInt(),
-                            Gravity.CENTER
-                        )
-                    )
+            val icon = FrameLayout(context).apply {
+                background = AppCompatResources.getDrawable(context, R.drawable.bg_feature_circle)
+                val iconResource = when (shortcut.title) {
+                    "Contact Us" -> R.drawable.ic_contact_us_bubble
+                    "Media Explorer", "Text Stickers" -> R.drawable.ic_photo_style
+                    "Dictionary", "Clipboard", "Paste", "Select All", "Personal Dictionary" -> R.drawable.ic_clipboard
+                    "Name Generator", "Stylish Fonts" -> R.drawable.ic_stylish_font
+                    "AI (Beta)" -> R.drawable.ic_emoji_favorite
+                    "Incognito Mode", "Voice Typing", "Glide Typing" -> R.drawable.ic_keyboard
+                    "Sticker", "GIF & Stickers" -> R.drawable.ic_emoji_panel_sticker
+                    "Text Editor", "Signature", "Cut" -> R.drawable.ic_text_editor
+                    "Emoji" -> R.drawable.ic_emoji_smile
+                    "Unicode Converter" -> R.drawable.ic_clipboard_filter
+                    "Stylish Decorations" -> R.drawable.ic_photo_style
+                    "Copy" -> R.drawable.ic_clipboard
+                    "Settings" -> R.drawable.ic_clipboard_settings
+                    else -> 0
                 }
-            } else {
-                TextView(context).apply {
-                    text = shortcut.icon
-                    textSize = if (shortcut.icon == "AI" || shortcut.icon == "Aa") 23f else 28f
-                    gravity = Gravity.CENTER
-                    setTextColor(primaryTextColor)
+                if (iconResource != 0) {
+                    addView(ImageView(context).apply {
+                        setImageResource(iconResource)
+                        imageTintList = ColorStateList.valueOf(Color.WHITE)
+                        scaleType = ImageView.ScaleType.CENTER_INSIDE
+                        setPadding(dp(15), dp(15), dp(15), dp(15))
+                    }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
+                } else {
+                    addView(TextView(context).apply {
+                        text = shortcut.icon
+                        textSize = if (shortcut.icon == "Aa") 23f else 28f
+                        gravity = Gravity.CENTER
+                        setTextColor(Color.WHITE)
+                    }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
                 }
             }
             val label = TextView(context).apply {
                 text = shortcut.title
-                textSize = 9.5f
+                textSize = 11f
                 gravity = Gravity.CENTER
                 maxLines = 2
-                setTextColor(secondaryTextColor)
+                setTextColor(Color.WHITE)
             }
-            if (shortcut.title == "Contact Us") {
-                tile.addView(
-                    icon,
-                    LayoutParams((48 * density).toInt(), (48 * density).toInt()).apply {
-                        gravity = Gravity.CENTER_HORIZONTAL
-                    }
-                )
-            } else {
-                tile.addView(icon, LayoutParams(LayoutParams.MATCH_PARENT, (48 * density).toInt()))
+            tile.addView(icon, LayoutParams(dp(64), dp(70)))
+            tile.addView(label, LayoutParams(LayoutParams.MATCH_PARENT, dp(34)))
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED, 1f),
+                GridLayout.spec(GridLayout.UNDEFINED)
+            ).apply {
+                width = 0
+                height = dp(112)
+                setMargins(dp(2), dp(4), dp(2), dp(4))
             }
-            tile.addView(label, LayoutParams(LayoutParams.MATCH_PARENT, (36 * density).toInt()))
-            row.addView(tile, LayoutParams((70 * density).toInt(), LayoutParams.MATCH_PARENT))
+            grid.addView(tile, params)
         }
     }
 
@@ -1345,20 +1355,30 @@ class KeyboardView(
             binding.root,
             AutoTransition().apply { duration = 200L }
         )
-        if (show) setPanelHeight(binding.featurePanel.root, keyboardReplacementHeight())
+        if (show) {
+            val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
+                ?: (46 * resources.displayMetrics.density).toInt()
+            setPanelHeight(binding.featurePanel.root, (keyboardReplacementHeight() - toolbarHeight).coerceAtLeast(0))
+        }
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
-        binding.topBar.visibility = if (show) GONE else VISIBLE
+        binding.topBar.visibility = VISIBLE
         binding.featurePanel.root.visibility = if (show) VISIBLE else GONE
         featureMenuOpen = show
         applyFeatureMenuState(show)
         clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!show)
         setKeyboardRowsVisible(!show)
+        if (show) {
+            animatePanelInFromRight(binding.featurePanel.root)
+        } else {
+            binding.featurePanel.root.alpha = 1f
+            binding.featurePanel.root.translationX = 0f
+        }
     }
 
     private fun applyFeatureMenuState(open: Boolean) {
