@@ -1,6 +1,7 @@
 package unicode.sinhala.keyboard
 
 import android.annotation.SuppressLint
+import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.widget.GridLayout
 import android.graphics.drawable.GradientDrawable
