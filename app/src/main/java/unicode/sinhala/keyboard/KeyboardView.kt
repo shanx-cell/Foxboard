@@ -300,6 +300,10 @@ class KeyboardView(
     val buttonColon: KeyboardButton get() = binding.colonWijesekara
     val buttonActionShift: ImageView get() = binding.shiftIcon
 
+    fun setCapsLockIndicator(locked: Boolean) {
+        binding.shiftLockIndicator.visibility = if (locked) VISIBLE else GONE
+    }
+
     val buttonSpecialComma: KeyboardButton get() = binding.comma
     val buttonSpecialCommaWijesekara: KeyboardButton get() = binding.commaWijesekara
     val buttonActionAction: ImageView get() = binding.action

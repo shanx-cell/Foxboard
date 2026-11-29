@@ -2154,10 +2154,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             }
         }
 
-        keyboardView.buttonActionShift.setImageResource(
-            if (caps) R.drawable.ic_shift_pressed
-            else R.drawable.ic_shift
-        )
+        keyboardView.buttonActionShift.setImageResource(R.drawable.ic_shift)
+        keyboardView.setCapsLockIndicator(capsLock)
 
 
         updateActionIcon(currentInputEditorInfo)
