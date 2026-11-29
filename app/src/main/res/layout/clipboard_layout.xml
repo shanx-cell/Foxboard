@@ -37,7 +37,7 @@
             android:padding="11dp"
             android:src="@drawable/ic_keyboard_arrow_left"
             android:tint="#FFFFFFFF"
-            android:background="@drawable/bg_clipboard_action_circle"
+            android:background="@drawable/bg_clipboard_back_button"
             android:contentDescription="Back" />
 
         <TextView
