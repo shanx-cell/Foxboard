@@ -32,7 +32,6 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -193,6 +192,7 @@ class KeyboardView(
     private lateinit var binding: KeyboardLayoutBinding
     private lateinit var emojiAdapter: EmojiAdapter
     private var clipboardAdapter: ClipboardAdapter? = null
+    private var selectedClipboardItem: ClipboardItem? = null
     private var flashboardCollapsed = false
     private var flashboardVisibilitySnapshot: List<Pair<View, Int>>? = null
     private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
@@ -926,22 +926,36 @@ class KeyboardView(
                 onItemClick = { item ->
                     clickListener.clipboardItemClick(item)
                 },
-                onPinClick = { item ->
-                    ClipboardHistoryManager.togglePin(context, item.id)
-                    refreshClipboardList()
-                },
-                onDeleteClick = { item ->
-                    ClipboardHistoryManager.deleteItem(context, item.id)
-                    refreshClipboardList()
+                onItemLongClick = { item ->
+                    selectedClipboardItem = item
+                    binding.clipboardView.clipboardActionRail.visibility = VISIBLE
                 }
             )
             clipboardAdapter = localClipboardAdapter
 
-            binding.clipboardView.clipboardRecycler.layoutManager = LinearLayoutManager(context)
+            binding.clipboardView.clipboardRecycler.layoutManager = GridLayoutManager(context, 2)
             binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
             binding.clipboardView.btnCloseClipboard.setOnClickListener { toggleClipboardView(false) }
+            binding.clipboardView.btnClipboardPin.setOnClickListener {
+                selectedClipboardItem?.let {
+                    ClipboardHistoryManager.togglePin(context, it.id)
+                    selectedClipboardItem = null
+                    binding.clipboardView.clipboardActionRail.visibility = GONE
+                    clipboardAdapter?.clearSelection()
+                    refreshClipboardList()
+                }
+            }
+            binding.clipboardView.btnClipboardDelete.setOnClickListener {
+                selectedClipboardItem?.let {
+                    ClipboardHistoryManager.deleteItem(context, it.id)
+                    selectedClipboardItem = null
+                    binding.clipboardView.clipboardActionRail.visibility = GONE
+                    clipboardAdapter?.clearSelection()
+                    refreshClipboardList()
+                }
+            }
 
             binding.clipboardView.switchClipboardToggle.setOnCheckedChangeListener { _, isChecked ->
                 ClipboardHistoryManager.setEnabled(context, isChecked)
@@ -1740,6 +1754,9 @@ class KeyboardView(
 
     fun refreshClipboardList() {
         if (!::binding.isInitialized) return
+        selectedClipboardItem = null
+        binding.clipboardView.clipboardActionRail.visibility = GONE
+        clipboardAdapter?.clearSelection()
         val isEnabled = ClipboardHistoryManager.isEnabled(context)
         binding.clipboardView.switchClipboardToggle.isChecked = isEnabled
         val items = ClipboardHistoryManager.getItems(context)
@@ -2165,6 +2182,9 @@ class KeyboardView(
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
+            selectedClipboardItem = null
+            binding.clipboardView.clipboardActionRail.visibility = GONE
+            clipboardAdapter?.clearSelection()
             binding.clipboardView.root.visibility = GONE
             binding.clipboardView.root.alpha = 1f
             binding.clipboardView.root.translationX = 0f

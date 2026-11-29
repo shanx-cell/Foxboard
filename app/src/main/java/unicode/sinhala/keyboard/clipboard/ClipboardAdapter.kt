@@ -3,7 +3,6 @@ package unicode.sinhala.keyboard.clipboard
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -11,11 +10,11 @@ import unicode.sinhala.com.R
 
 class ClipboardAdapter(
     private val onItemClick: (ClipboardItem) -> Unit,
-    private val onPinClick: (ClipboardItem) -> Unit,
-    private val onDeleteClick: (ClipboardItem) -> Unit
+    private val onItemLongClick: (ClipboardItem) -> Unit
 ) : RecyclerView.Adapter<ClipboardAdapter.ViewHolder>() {
 
     private val items = mutableListOf<ClipboardItem>()
+    private var selectedId: String? = null
 
     fun submitList(newList: List<ClipboardItem>) {
         val oldItems = items.toList()
@@ -29,7 +28,14 @@ class ClipboardAdapter(
         })
         items.clear()
         items.addAll(newList)
+        if (selectedId !in items.map { it.id }) selectedId = null
         diff.dispatchUpdatesTo(this)
+    }
+
+    fun clearSelection() {
+        if (selectedId == null) return
+        selectedId = null
+        notifyDataSetChanged()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -47,21 +53,17 @@ class ClipboardAdapter(
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvText: TextView = itemView.findViewById(R.id.tv_clip_text)
-        private val btnPin: ImageView = itemView.findViewById(R.id.btn_pin)
-        private val btnDelete: ImageView = itemView.findViewById(R.id.btn_delete)
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
-
-            if (item.isPinned) {
-                btnPin.setImageResource(R.drawable.ic_pin_filled)
-            } else {
-                btnPin.setImageResource(R.drawable.ic_pin)
-            }
-
+            itemView.isSelected = selectedId == item.id
             itemView.setOnClickListener { onItemClick(item) }
-            btnPin.setOnClickListener { onPinClick(item) }
-            btnDelete.setOnClickListener { onDeleteClick(item) }
+            itemView.setOnLongClickListener {
+                selectedId = item.id
+                notifyDataSetChanged()
+                onItemLongClick(item)
+                true
+            }
         }
     }
 }
