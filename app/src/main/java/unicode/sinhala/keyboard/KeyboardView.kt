@@ -1249,10 +1249,10 @@ class KeyboardView(
         decorationsPanel.animate().cancel()
         decorationsPanel.visibility = VISIBLE
         decorationsPanel.alpha = 0f
-        decorationsPanel.translationY = 12f * resources.displayMetrics.density
+        decorationsPanel.translationX = width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat())
         decorationsPanel.animate()
             .alpha(1f)
-            .translationY(0f)
+            .translationX(0f)
             .setDuration(190L)
             .setInterpolator(DecelerateInterpolator())
             .start()
@@ -1265,14 +1265,14 @@ class KeyboardView(
         panel.animate().cancel()
         panel.animate()
             .alpha(0f)
-            .translationY(8f * resources.displayMetrics.density)
+            .translationX(-width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat()) * 0.18f)
             .setDuration(140L)
             .setInterpolator(DecelerateInterpolator())
             .withEndAction {
                 if (animationToken == stylishPanelAnimationToken) {
                     panel.visibility = GONE
                     panel.alpha = 1f
-                    panel.translationY = 0f
+                    panel.translationX = 0f
                     binding.topBar.visibility = VISIBLE
                     setKeyboardRowsVisible(true)
                     setEmojiQuickAccessVisible(true)
@@ -1284,8 +1284,23 @@ class KeyboardView(
     private fun hideTextStylePanel() {
         binding.textStylePanel.visibility = GONE
         binding.topBar.visibility = VISIBLE
+        binding.textStylePanel.alpha = 1f
+        binding.textStylePanel.translationX = 0f
         setEmojiQuickAccessVisible(true)
         setKeyboardRowsVisible(true)
+    }
+
+    private fun animatePanelInFromRight(panel: View) {
+        panel.animate().cancel()
+        panel.visibility = VISIBLE
+        panel.alpha = 0f
+        panel.translationX = width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat())
+        panel.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(190L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
     }
 
     private fun toggleTextStylePanel() {
@@ -1301,7 +1316,13 @@ class KeyboardView(
         if (show) clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!show)
         setKeyboardRowsVisible(!show)
-        binding.textStylePanel.visibility = if (show) VISIBLE else GONE
+        if (show) {
+            animatePanelInFromRight(binding.textStylePanel)
+        } else {
+            binding.textStylePanel.visibility = GONE
+            binding.textStylePanel.alpha = 1f
+            binding.textStylePanel.translationX = 0f
+        }
     }
 
     private fun toggleFeaturePanel() {

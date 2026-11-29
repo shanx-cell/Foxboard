@@ -187,7 +187,7 @@
                 android:src="@drawable/ic_keyboard_arrow_left"
                 app:tint="?attr/foreground" />
         </LinearLayout>
-        <ScrollView
+        <unicode.sinhala.keyboard.ElasticVerticalScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -201,7 +201,7 @@
                 android:rowCount="11"
                 android:useDefaultMargins="true"
                 android:paddingTop="6dp" />
-        </ScrollView>
+        </unicode.sinhala.keyboard.ElasticVerticalScrollView>
     </LinearLayout>
     <include
         android:id="@+id/edit_toolbar"
