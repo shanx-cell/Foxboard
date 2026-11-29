@@ -294,7 +294,11 @@ class KeyboardView(
         )
     }
 
-    private data class FeatureShortcut(val title: String, val icon: String)
+    private data class FeatureShortcut(
+        val title: String,
+        val icon: String,
+        val label: String = title
+    )
 
     val viewBlank1: View get() = binding.blank1
     val viewBlank2: View get() = binding.blank2
@@ -1097,7 +1101,7 @@ class KeyboardView(
             FeatureShortcut("Contact Us", "●"),
             FeatureShortcut("Media Explorer", "▧"),
             FeatureShortcut("Dictionary", "▤"),
-            FeatureShortcut("Name Generator", "T"),
+            FeatureShortcut("Name Generator", "T", "Stylish Name Generator"),
             FeatureShortcut("AI (Beta)", "✦"),
             FeatureShortcut("Incognito Mode", "◉"),
             FeatureShortcut("Sticker", "◒"),
@@ -1107,7 +1111,7 @@ class KeyboardView(
             FeatureShortcut("Emoji", "☺"),
             FeatureShortcut("Unicode Converter", "文"),
             FeatureShortcut("Stylish Fonts", "Aa"),
-            FeatureShortcut("Stylish Decorations", "✧"),
+            FeatureShortcut("Stylish Decorations", "✧", "Stylish Decorator"),
             FeatureShortcut("Voice Typing", "●"),
             FeatureShortcut("Unicode Converter", "文"),
             FeatureShortcut("Signature", "✎"),
@@ -1132,7 +1136,7 @@ class KeyboardView(
                 gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
-                contentDescription = shortcut.title
+                contentDescription = shortcut.label
                 setPadding((3 * density).toInt(), 0, (3 * density).toInt(), 0)
                 setOnClickListener {
                     val primaryFeature = shortcut.title in setOf(
@@ -1184,7 +1188,7 @@ class KeyboardView(
                 }
             }
             val label = TextView(context).apply {
-                text = shortcut.title
+                text = shortcut.label
                 textSize = 11f
                 gravity = Gravity.CENTER
                 maxLines = 2
