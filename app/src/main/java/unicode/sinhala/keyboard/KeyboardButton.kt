@@ -324,8 +324,8 @@ class KeyboardButton : AppCompatTextView {
         restingScaleY = scaleY
         restingTranslationY = translationY
         restingTranslationZ = translationZ
-        // Use the regular sans face so key lettering stays consistent across layouts.
-        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        // Use Flashboard's regular Google Sans Text face for key lettering.
+        typeface = KeyboardTypography.regular(context)
 
         if (attrs != null) {
             context.withStyledAttributes(attrs, R.styleable.KeyboardButton, defStyleAttr, 0) {
@@ -480,7 +480,7 @@ class KeyboardButton : AppCompatTextView {
         secondaryLabelPaint.color = ContextCompat.getColor(context, R.color.keyboard_number_label)
         secondaryLabelPaint.alpha = 255
         secondaryLabelPaint.textAlign = Paint.Align.RIGHT
-        secondaryLabelPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        secondaryLabelPaint.typeface = KeyboardTypography.regular(context)
         secondaryLabelPaint.textSize = textSize * 0.38f
     }
 
@@ -560,7 +560,7 @@ class KeyboardButton : AppCompatTextView {
                 ContextCompat.getColor(context, R.color.keyboard_number_label)
             )
             secondaryLabelPaint.alpha = 255
-            secondaryLabelPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            secondaryLabelPaint.typeface = KeyboardTypography.regular(context)
             secondaryLabelPaint.textSize = textSize * secondaryLabelSizeScale
             
             canvas.drawText(
@@ -592,7 +592,7 @@ class KeyboardButton : AppCompatTextView {
             gravity = CENTER
             includeFontPadding = false
             textSize = 34f
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            typeface = KeyboardTypography.regular(context)
             setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
         }.also { previewView = it }
         if (preview.parent !== container) {
@@ -609,7 +609,7 @@ class KeyboardButton : AppCompatTextView {
             val numberView = previewNumberView ?: AppCompatTextView(context).apply {
                 gravity = CENTER
                 includeFontPadding = false
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                typeface = KeyboardTypography.regular(context)
                 setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
             }.also { previewNumberView = it }
             numberView.text = previewNumber
@@ -642,7 +642,7 @@ class KeyboardButton : AppCompatTextView {
                 includeFontPadding = false
                 maxLines = 2
                 setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                typeface = KeyboardTypography.regular(context)
             }.also { previewAdditionalView = it }
             additionalView.text = previewAdditionalValues
                 .chunked(4)
@@ -888,7 +888,7 @@ class KeyboardButton : AppCompatTextView {
                     gravity = CENTER
                     setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
                     textSize = 23f
-                    typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                    typeface = KeyboardTypography.regular(context)
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(Color.TRANSPARENT)
@@ -910,7 +910,7 @@ class KeyboardButton : AppCompatTextView {
                 gravity = CENTER
                 setTextColor(resolveThemeColor(R.attr.foreground, Color.WHITE))
                 textSize = if (secondary.codePointCount(0, secondary.length) > 1) 16f else 20f
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                typeface = KeyboardTypography.regular(context)
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(Color.TRANSPARENT)

@@ -967,7 +967,7 @@ class KeyboardView(
                     R.drawable.key_background_emphasis
                 )
                 // Keep every label in the 123 keypad at the same regular weight as the alphabet keys.
-                btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                btn.typeface = KeyboardTypography.regular(context)
             }
 
             val numericSymbolButtons = listOf(
@@ -982,16 +982,16 @@ class KeyboardView(
                     contextThemeWrapper,
                     R.drawable.key_background_emphasis
                 )
-                btn.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                btn.typeface = KeyboardTypography.regular(context)
             }
             binding.numpadView.numSymbolToggle.typeface =
-                Typeface.create("sans-serif", Typeface.NORMAL)
+                KeyboardTypography.regular(context)
             binding.numpadView.numSymbolToggle.background = AppCompatResources.getDrawable(
                 contextThemeWrapper,
                 R.drawable.key_background_emphasis
             )
             binding.numpadView.numAbc.typeface =
-                Typeface.create("sans-serif", Typeface.NORMAL)
+                KeyboardTypography.regular(context)
             binding.numpadView.numAbc.textSize = (textSize * 0.72f).coerceIn(16f, 20f)
             binding.numpadView.numAbc.clickListener = {
                 clickListener.functionClick(Function.ABC)
@@ -1563,7 +1563,7 @@ class KeyboardView(
         binding.shiftIcon.visibility = if (active) GONE else VISIBLE
         binding.shiftSymbolsLabel.visibility = if (active) VISIBLE else GONE
         // Keep the symbol-page switch label at the same regular weight as the other key labels.
-        binding.shiftSymbolsLabel.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        binding.shiftSymbolsLabel.typeface = KeyboardTypography.regular(context)
         if (active) binding.shiftSymbolsLabel.text = if (secondPage) "?123" else "=/<"
     }
 
