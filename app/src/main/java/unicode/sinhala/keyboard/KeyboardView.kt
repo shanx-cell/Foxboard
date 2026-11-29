@@ -1203,14 +1203,8 @@ class KeyboardView(
                     cornerRadius = dp(12).toFloat()
                     setColor(if (darkTheme) Color.rgb(30, 30, 30) else Color.WHITE)
                 }
-                contentDescription = if (preset.locked) "${preset.label}, locked" else preset.label
-                setOnClickListener {
-                    if (preset.locked) {
-                        Toast.makeText(context, "Premium decoration", Toast.LENGTH_SHORT).show()
-                    } else {
-                        clickListener.decorationClick(index)
-                    }
-                }
+                contentDescription = preset.label
+                setOnClickListener { clickListener.decorationClick(index) }
             }
             tile.addView(TextView(context).apply {
                 text = preset.preview
@@ -1220,14 +1214,6 @@ class KeyboardView(
                 maxLines = 2
                 setPadding(dp(5), 0, dp(5), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-            if (preset.locked) {
-                tile.addView(TextView(context).apply {
-                    text = "🔒"
-                    gravity = Gravity.CENTER
-                    textSize = 12f
-                    setTextColor(primaryTextColor)
-                }, FrameLayout.LayoutParams(dp(24), dp(24), Gravity.END or Gravity.BOTTOM))
-            }
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(index / 3, 1f),
                 GridLayout.spec(index % 3, 1f)

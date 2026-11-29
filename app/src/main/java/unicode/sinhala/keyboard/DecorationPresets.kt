@@ -6,23 +6,22 @@ object DecorationPresets {
         val label: String,
         val preview: String,
         val prefix: String,
-        val suffix: String,
-        val locked: Boolean = false
+        val suffix: String
     )
 
     val all = listOf(
         Preset("Sparkles", "✦ Abc ✦", "✦ ", " ✦"),
         Preset("Stars", "★ Abc ★", "★ ", " ★"),
-        Preset("Waves", "~ Abc ~", "~ ", " ~", locked = true),
-        Preset("Hearts", "♡ Abc ♡", "♡ ", " ♡", locked = true),
-        Preset("Flowers", "❀ Abc ❀", "❀ ", " ❀", locked = true),
-        Preset("Cute", "(｡･ω･｡)ﾉ♡ Abc", "(｡･ω･｡)ﾉ♡ ", "", locked = true),
-        Preset("Bows", "୨୧ Abc ୨୧", "୨୧ ", " ୨୧", locked = true),
-        Preset("Clouds", "☁ Abc ☁", "☁ ", " ☁", locked = true),
-        Preset("Music", "♫ Abc ♫", "♫ ", " ♫", locked = true),
-        Preset("Crowns", "♛ Abc ♛", "♛ ", " ♛", locked = true),
-        Preset("Brackets", "『Abc』", "『", "』", locked = true),
-        Preset("Sparkle Heart", "⋆｡°✩ Abc", "⋆｡°✩ ", "", locked = true)
+        Preset("Waves", "~ Abc ~", "~ ", " ~"),
+        Preset("Hearts", "♡ Abc ♡", "♡ ", " ♡"),
+        Preset("Flowers", "❀ Abc ❀", "❀ ", " ❀"),
+        Preset("Cute", "(｡･ω･｡)ﾉ♡ Abc", "(｡･ω･｡)ﾉ♡ ", ""),
+        Preset("Bows", "୨୧ Abc ୨୧", "୨୧ ", " ୨୧"),
+        Preset("Clouds", "☁ Abc ☁", "☁ ", " ☁"),
+        Preset("Music", "♫ Abc ♫", "♫ ", " ♫"),
+        Preset("Crowns", "♛ Abc ♛", "♛ ", " ♛"),
+        Preset("Brackets", "『Abc』", "『", "』"),
+        Preset("Sparkle Heart", "⋆｡°✩ Abc", "⋆｡°✩ ", "")
     )
 
     fun transform(text: String, index: Int): String {
