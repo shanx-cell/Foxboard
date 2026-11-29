@@ -103,17 +103,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1">
-            <TextView
+            <ImageView
                 android:id="@+id/toolbar_font"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_toolbar_circle"
-                android:gravity="center"
-                android:text="@string/keyboard_text_aa_2c419ec"
-                android:textColor="?attr/foreground"
-                android:textSize="15sp"
-                android:textStyle="bold"
+                android:src="@drawable/ic_stylish_font"
+                android:padding="9dp"
                 android:contentDescription="@string/keyboard_a11y_stylish_fonts_adb3da8" />
         </FrameLayout>
 
