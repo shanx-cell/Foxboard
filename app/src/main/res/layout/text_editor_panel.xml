@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Nested weights intentionally keep text-editing controls evenly sized within the resizable keyboard panel. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/text_editor_panel_root"
@@ -12,7 +11,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="50dp"
         android:background="?attr/editorBlackSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -49,56 +48,74 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.73"
-            android:background="?attr/editorBlackSurface"
             android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/editor_cursor_up"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/a11y_move_cursor_up_1b92ff"
-                android:gravity="center"
-                android:text="@string/ui_up_arrowhead_2cde99"
-                android:textColor="?attr/foreground"
-                android:textSize="30sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:gravity="center_vertical"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/editor_cursor_left"
-                    android:layout_width="0dp"
+                    android:layout_width="48dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="1"
                     android:contentDescription="@string/a11y_move_cursor_left_687736"
                     android:gravity="center"
                     android:text="@string/ui_single_left_pointing_angle_quotation_m_a20ff7"
                     android:textColor="?attr/foreground"
                     android:textSize="34sp" />
 
-                <TextView
-                    android:id="@+id/editor_select"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/a11y_toggle_text_selection_a9b5e4"
-                    android:fontFamily="sans-serif-medium"
-                    android:gravity="center"
-                    android:minWidth="112dp"
-                    android:text="@string/ui_select_4489b4"
-                    android:textColor="?attr/foreground"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/editor_cursor_right"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/editor_cursor_up"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/a11y_move_cursor_up_1b92ff"
+                        android:gravity="center"
+                        android:text="@string/ui_up_arrowhead_2cde99"
+                        android:textColor="?attr/foreground"
+                        android:textSize="30sp" />
+
+                    <TextView
+                        android:id="@+id/editor_select"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/a11y_toggle_text_selection_a9b5e4"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:minWidth="112dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/ui_select_4489b4"
+                        android:textColor="?attr/foreground"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/editor_cursor_down"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/a11y_move_cursor_down_946913"
+                        android:gravity="center"
+                        android:text="@string/ui_down_arrowhead_7b0be7"
+                        android:textColor="?attr/foreground"
+                        android:textSize="30sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/editor_cursor_right"
+                    android:layout_width="48dp"
+                    android:layout_height="match_parent"
                     android:contentDescription="@string/a11y_move_cursor_right_129b5b"
                     android:gravity="center"
                     android:text="@string/ui_single_right_pointing_angle_quotation_6ac943"
@@ -106,16 +123,36 @@
                     android:textSize="34sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/editor_cursor_down"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/a11y_move_cursor_down_946913"
-                android:gravity="center"
-                android:text="@string/ui_down_arrowhead_7b0be7"
-                android:textColor="?attr/foreground"
-                android:textSize="30sp" />
+                android:layout_height="50dp"
+                android:background="?attr/editorControlSurface"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/editor_line_start"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/a11y_move_to_start_of_line_c90b0e"
+                    android:gravity="center"
+                    android:text="@string/ui_black_left_pointing_small_triangle_ver_6ddb24"
+                    android:textColor="?attr/foreground"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/editor_line_end"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/a11y_move_to_end_of_line_59f94d"
+                    android:gravity="center"
+                    android:text="@string/ui_vertical_line_black_right_pointing_sma_6e2bee"
+                    android:textColor="?attr/foreground"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -172,53 +209,21 @@
                 android:contentDescription="@string/a11y_select_all_text_48b454"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
+                android:paddingHorizontal="4dp"
                 android:text="@string/ui_select_all_162fdd"
                 android:textColor="?attr/foreground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/editor_delete"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/a11y_delete_before_cursor_25a803"
+                android:padding="16dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_backspace" />
         </LinearLayout>
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="?attr/editorControlSurface"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/editor_line_start"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:contentDescription="@string/a11y_move_to_start_of_line_c90b0e"
-            android:gravity="center"
-            android:text="@string/ui_black_left_pointing_small_triangle_ver_6ddb24"
-            android:textColor="?attr/foreground"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/editor_line_end"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:contentDescription="@string/a11y_move_to_end_of_line_59f94d"
-            android:gravity="center"
-            android:text="@string/ui_vertical_line_black_right_pointing_sma_6e2bee"
-            android:textColor="?attr/foreground"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/editor_delete"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:contentDescription="@string/a11y_delete_before_cursor_25a803"
-            android:gravity="center"
-            android:text="@string/ui_erase_to_the_left_6f961e"
-            android:textColor="?attr/foreground"
-            android:textSize="28sp"
-            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
