@@ -51,47 +51,55 @@
         </LinearLayout>
     </LinearLayout>
 
-    <unicode.sinhala.keyboard.ElasticHorizontalScrollView
-        android:id="@+id/emoji_categories_scroll"
+    <LinearLayout
+        android:id="@+id/emoji_category_bar"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:scrollbars="none"
-        android:overScrollMode="never"
+        android:layout_height="45dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:background="?attr/emojiSurface">
 
-        <LinearLayout
-            android:id="@+id/emoji_categories"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="6dp">
+        <ImageView
+            android:id="@+id/btn_abc"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:background="@drawable/bg_emoji_return"
+            android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_keyboard_arrow_left"
+            app:tint="@android:color/white" />
 
-            <ImageView
-                android:id="@+id/btn_abc"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginHorizontal="2dp"
-                android:background="@drawable/bg_emoji_return"
-                android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
-                android:padding="8dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_keyboard_arrow_left"
-                app:tint="@android:color/white" />
+        <unicode.sinhala.keyboard.EmojiEdgeStretchScrollView
+            android:id="@+id/emoji_categories_scroll"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:overScrollMode="never"
+            android:background="?attr/emojiSurface">
 
-            <ImageView
-                android:id="@+id/btn_emoji_category_search"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginHorizontal="2dp"
-                android:contentDescription="@string/hint_search_emoji_338eae"
-                android:importantForAccessibility="no"
-                android:padding="9dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_search"
-                app:tint="?attr/foreground" />
-        </LinearLayout>
-    </unicode.sinhala.keyboard.ElasticHorizontalScrollView>
+            <LinearLayout
+                android:id="@+id/emoji_categories"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="6dp">
+
+                <ImageView
+                    android:id="@+id/btn_emoji_category_search"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="@string/hint_search_emoji_338eae"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ref_category_search"
+                    app:tint="?attr/foreground" />
+            </LinearLayout>
+        </unicode.sinhala.keyboard.EmojiEdgeStretchScrollView>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/emoji_section_title"
@@ -111,7 +119,7 @@
         android:paddingHorizontal="4dp"
         android:paddingBottom="2dp"
         android:scrollbars="none"
-        android:overScrollMode="always"
+        android:overScrollMode="ifContentScrolls"
         android:clipToPadding="false" />
 
     <TextView

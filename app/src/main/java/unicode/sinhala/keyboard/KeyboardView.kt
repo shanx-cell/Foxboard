@@ -877,21 +877,21 @@ class KeyboardView(
             }
 
             val categoryIcons = mapOf(
-                "Recent" to R.drawable.ic_emoji_recent,
-                "Favorites" to R.drawable.ic_emoji_favorite,
-                "Smileys" to R.drawable.ic_emoji_smile,
-                "People" to R.drawable.ic_emoji_people,
-                "Animals" to R.drawable.ic_emoji_animals,
-                "Food" to R.drawable.ic_emoji_food,
-                "Travel" to R.drawable.ic_emoji_travel,
-                "Activities" to R.drawable.ic_emoji_activities,
-                "Objects" to R.drawable.ic_emoji_objects,
-                "Symbols" to R.drawable.ic_emoji_symbols,
-                "Flags" to R.drawable.ic_emoji_flags,
-                "Weather" to R.drawable.ic_emoji_weather,
-                "Arrows" to R.drawable.ic_emoji_arrows,
-                "Shapes" to R.drawable.ic_emoji_shapes,
-                "Misc" to R.drawable.ic_emoji_misc
+                "Recent" to R.drawable.ref_category_recent,
+                "Favorites" to R.drawable.ref_category_favorites,
+                "Smileys" to R.drawable.ref_category_smileys,
+                "People" to R.drawable.ref_category_people,
+                "Animals" to R.drawable.ref_category_animals,
+                "Food" to R.drawable.ref_category_food,
+                "Travel" to R.drawable.ref_category_travel,
+                "Activities" to R.drawable.ref_category_activities,
+                "Objects" to R.drawable.ref_category_objects,
+                "Symbols" to R.drawable.ref_category_symbols,
+                "Flags" to R.drawable.ref_category_flags,
+                "Weather" to R.drawable.ref_category_weather,
+                "Arrows" to R.drawable.ref_category_arrows,
+                "Shapes" to R.drawable.ref_category_shapes,
+                "Misc" to R.drawable.ref_category_misc
             )
             val categoryDensity = resources.displayMetrics.density
             for (category in EmojiData.categories) {
@@ -899,7 +899,7 @@ class KeyboardView(
                     setImageResource(categoryIcons[category] ?: R.drawable.ic_emoji_smile)
                     imageTintList = ColorStateList.valueOf(primaryTextColor)
                     scaleType = ImageView.ScaleType.CENTER_INSIDE
-                    setPadding((8 * categoryDensity).toInt(), (8 * categoryDensity).toInt(), (8 * categoryDensity).toInt(), (8 * categoryDensity).toInt())
+                    setPadding((9 * categoryDensity).toInt(), (9 * categoryDensity).toInt(), (9 * categoryDensity).toInt(), (9 * categoryDensity).toInt())
                     contentDescription = category
                     isFocusable = true
                     isClickable = true
@@ -908,13 +908,11 @@ class KeyboardView(
                 }
                 val categorySize = (36f * categoryDensity).toInt()
                 val lp = LayoutParams(categorySize, categorySize)
-                val gap = (2f * categoryDensity).toInt()
-                lp.setMargins(gap, gap, gap, gap)
                 categoryView.layoutParams = lp
                 emojiCategories.addView(categoryView)
             }
 
-            // Load Recent by default after the fixed back and search controls.
+            // Load Recent by default after the fixed back control and search tab.
             emojiCategories.children.firstOrNull { it.tag == "Recent" }?.performClick()
             refreshQuickEmojiRow()
 
