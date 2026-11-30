@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import unicode.sinhala.com.R
@@ -53,9 +54,33 @@ class ClipboardAdapter(
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvText: TextView = itemView.findViewById(R.id.tv_clip_text)
+        private val tvType: TextView = itemView.findViewById(R.id.tv_clip_type)
+        private val actions: LinearLayout = itemView.findViewById(R.id.clip_actions)
+        private val actionOne: TextView = itemView.findViewById(R.id.tv_clip_action_one)
+        private val actionTwo: TextView = itemView.findViewById(R.id.tv_clip_action_two)
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
+            val isUrl = item.text.trim().startsWith("http://") || item.text.trim().startsWith("https://")
+            val isPhone = item.text.trim().matches(Regex("[+0-9][0-9 ()-]{6,}"))
+            val density = itemView.resources.displayMetrics.density
+            fun dp(value: Int) = (value * density).toInt()
+            tvType.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
+            tvType.text = when {
+                isUrl -> "↗"
+                isPhone -> "☎"
+                else -> ""
+            }
+            actions.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
+            tvText.setPadding(
+                dp(if (isUrl || isPhone) 42 else 12),
+                dp(9),
+                dp(if (isUrl || isPhone) 54 else 12),
+                dp(9)
+            )
+            actionOne.text = if (isUrl) "↗" else "☎"
+            actionTwo.visibility = if (isPhone) View.VISIBLE else View.GONE
+            actionTwo.text = "✉"
             itemView.isSelected = selectedId == item.id
             itemView.setOnClickListener { onItemClick(item) }
             itemView.setOnLongClickListener {
