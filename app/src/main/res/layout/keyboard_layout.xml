@@ -219,14 +219,14 @@
         layout="@layout/text_editor_panel"
         android:visibility="gone" />
 
-    <HorizontalScrollView
+    <unicode.sinhala.keyboard.EmojiEdgeStretchScrollView
         android:id="@+id/emoji_quick_access"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:background="?attr/fox_background"
         android:fillViewport="true"
         android:scrollbars="none"
-        android:overScrollMode="ifContentScrolls">
+        android:overScrollMode="never">
         <LinearLayout
             android:id="@+id/emoji_quick_row"
             android:layout_width="wrap_content"
@@ -234,7 +234,7 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingHorizontal="4dp" />
-    </HorizontalScrollView>
+    </unicode.sinhala.keyboard.EmojiEdgeStretchScrollView>
 
     <FrameLayout
         android:layout_width="match_parent"
