@@ -1218,6 +1218,8 @@ class KeyboardView(
             shape = GradientDrawable.OVAL
             setColor(Color.rgb(126, 87, 194))
         }
+        back.setTextColor(Color.WHITE)
+        back.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
         back.setOnClickListener { closeStylishDecorationsPanel() }
 
         grid.removeAllViews()
@@ -1229,8 +1231,8 @@ class KeyboardView(
             val tile = FrameLayout(context).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(12).toFloat()
-                    setColor(if (darkTheme) Color.rgb(30, 30, 30) else Color.WHITE)
+                    cornerRadius = dp(22).toFloat()
+                    setColor(if (isDisable) Color.rgb(245, 245, 245) else Color.rgb(45, 45, 45))
                 }
                 contentDescription = if (isDisable) "Disable stylish decorations" else preset?.label
                 setOnClickListener {
@@ -1240,19 +1242,33 @@ class KeyboardView(
             tile.addView(TextView(context).apply {
                 text = if (isDisable) "Disable" else preset?.preview.orEmpty()
                 gravity = Gravity.CENTER
-                setTextColor(primaryTextColor)
-                textSize = if (isDisable) 14f else 15f
+                setTextColor(if (isDisable) Color.rgb(75, 75, 75) else Color.WHITE)
+                textSize = if (isDisable) 12f else 11f
                 if (isDisable) setTypeface(typeface, Typeface.BOLD)
                 maxLines = 2
-                setPadding(dp(5), 0, dp(5), 0)
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(4), 0, dp(4), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            if (!isDisable) {
+                val lock = FrameLayout(context).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.BLACK)
+                    }
+                    setImageResource(R.drawable.ic_lock_white)
+                    scaleType = ImageView.ScaleType.CENTER
+                    contentDescription = "Locked decoration"
+                    isClickable = false
+                }
+                tile.addView(lock, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+            }
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(gridIndex / 3, 1f),
                 GridLayout.spec(gridIndex % 3, 1f)
             ).apply {
                 width = 0
-                height = dp(58)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
+                height = dp(42)
+                setMargins(dp(3), dp(4), dp(3), dp(4))
             }
             grid.addView(tile, params)
         }

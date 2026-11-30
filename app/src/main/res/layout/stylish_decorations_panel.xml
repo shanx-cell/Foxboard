@@ -4,38 +4,38 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/decorationSurface"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
+    android:background="#000000"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
     android:visibility="gone">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp">
+        android:layout_height="68dp">
 
         <TextView
             android:id="@+id/stylish_decorations_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
             android:layout_gravity="start|center_vertical"
             android:background="@drawable/bg_stylish_decorations_back"
             android:gravity="center"
-            android:text="‹"
-            android:textColor="?attr/foreground"
-            android:textSize="32sp"
+            android:text="←"
+            android:textColor="#FFFFFF"
+            android:textSize="30sp"
             android:contentDescription="Back" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="48dp"
+            android:layout_marginStart="76dp"
             android:gravity="center"
             android:text="Stylish Decorations"
-            android:textColor="?attr/foreground"
-            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
             android:textStyle="bold" />
     </FrameLayout>
 
@@ -44,6 +44,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
         android:scrollbars="none">
         <GridLayout
             android:id="@+id/stylish_decorations_grid"
