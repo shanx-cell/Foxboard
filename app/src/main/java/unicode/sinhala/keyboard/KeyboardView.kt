@@ -205,6 +205,7 @@ class KeyboardView(
     private var calculatorExpression = ""
     private var featureMenuOpen = false
     private var stylishPanelAnimationToken = 0
+    private var clipboardPanelAnimationToken = 0
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -972,7 +973,18 @@ class KeyboardView(
                 },
                 onItemLongClick = { item ->
                     selectedClipboardItem = item
-                    binding.clipboardView.clipboardActionRail.visibility = VISIBLE
+                    val rail = binding.clipboardView.clipboardActionRail
+                    rail.animate().cancel()
+                    rail.visibility = VISIBLE
+                    rail.alpha = 0f
+                    rail.translationX = 18f * resources.displayMetrics.density
+                    rail.bringToFront()
+                    rail.animate()
+                        .alpha(1f)
+                        .translationX(0f)
+                        .setDuration(100L)
+                        .setInterpolator(DecelerateInterpolator())
+                        .start()
                 }
             )
             clipboardAdapter = localClipboardAdapter
@@ -2270,40 +2282,66 @@ class KeyboardView(
         if (!::binding.isInitialized) return
         val panelHeight = if (visible) keyboardReplacementHeight() else 0
         binding.featurePanel.root.visibility = GONE
-        binding.topBar.visibility = if (visible) GONE else VISIBLE
-        setEmojiQuickAccessVisible(!visible && !isNumpadMode)
+        if (visible) {
+            binding.topBar.visibility = GONE
+            setEmojiQuickAccessVisible(false)
+        }
         if (visible) {
             clickListener.menuStateChanged(false)
             setPanelHeight(binding.clipboardView.root, panelHeight)
             setKeyboardRowsVisible(false)
             binding.numpadView.root.visibility = GONE
             binding.emojiView.root.visibility = GONE
-            animatePanelInFromRight(binding.clipboardView.root)
+            animateClipboardPanelIn(binding.clipboardView.root)
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
             val panel = binding.clipboardView.root
+            val animationToken = ++clipboardPanelAnimationToken
             panel.animate().cancel()
             panel.animate()
-                .alpha(0f)
-                .translationX(-width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat()) * 0.18f)
-                .setDuration(140L)
+                .translationY(panel.height.toFloat().coerceAtLeast(keyboardReplacementHeight().toFloat()))
+                .setDuration(334L)
                 .setInterpolator(DecelerateInterpolator())
                 .withEndAction {
-                    panel.visibility = GONE
-                    panel.alpha = 1f
-                    panel.translationX = 0f
-                    binding.topBar.visibility = VISIBLE
-                    setKeyboardRowsVisible(true)
-                    setEmojiQuickAccessVisible(true)
+                    if (animationToken == clipboardPanelAnimationToken) {
+                        panel.visibility = GONE
+                        panel.alpha = 1f
+                        panel.translationX = 0f
+                        panel.translationY = 0f
+                        binding.topBar.visibility = VISIBLE
+                        if (isNumpadMode) {
+                            binding.numpadView.root.visibility = VISIBLE
+                            setKeyboardRowsVisible(false)
+                            setEmojiQuickAccessVisible(false)
+                        } else {
+                            binding.numpadView.root.visibility = GONE
+                            setKeyboardRowsVisible(true)
+                            setEmojiQuickAccessVisible(true)
+                        }
+                    }
                 }
                 .start()
             selectedClipboardItem = null
             binding.clipboardView.clipboardActionRail.visibility = GONE
             clipboardAdapter?.clearSelection()
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
-            binding.numpadView.root.visibility = if (isNumpadMode) VISIBLE else GONE
+            binding.numpadView.root.visibility = GONE
         }
+    }
+
+    private fun animateClipboardPanelIn(panel: View) {
+        ++clipboardPanelAnimationToken
+        panel.animate().cancel()
+        panel.visibility = VISIBLE
+        panel.alpha = 1f
+        panel.translationX = 0f
+        panel.translationY = panel.height.toFloat().coerceAtLeast(keyboardReplacementHeight().toFloat())
+        panel.animate()
+            .translationY(0f)
+            .setDuration(267L)
+            .setInterpolator(DecelerateInterpolator(1.5f))
+            .start()
     }
 
     // Expose top bar and suggestion views for IME to control
