@@ -193,6 +193,7 @@ class KeyboardView(
     private lateinit var emojiAdapter: EmojiAdapter
     private var clipboardAdapter: ClipboardAdapter? = null
     private var selectedClipboardItem: ClipboardItem? = null
+    private var showPinnedClipboardOnly = false
     private var flashboardCollapsed = false
     private var flashboardVisibilitySnapshot: List<Pair<View, Int>>? = null
     private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
@@ -981,6 +982,17 @@ class KeyboardView(
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
             binding.clipboardView.btnCloseClipboard.setOnClickListener { toggleClipboardView(false) }
+            binding.clipboardView.btnClipboardFilter.setOnClickListener {
+                showPinnedClipboardOnly = !showPinnedClipboardOnly
+                binding.clipboardView.btnClipboardFilter.isSelected = showPinnedClipboardOnly
+                refreshClipboardList()
+            }
+            binding.clipboardView.btnClipboardShot.setOnClickListener {
+                refreshClipboardList()
+            }
+            binding.clipboardView.btnClipboardSettings.setOnClickListener {
+                clickListener.featureClick("Settings")
+            }
             binding.clipboardView.btnClipboardPin.setOnClickListener {
                 selectedClipboardItem?.let {
                     ClipboardHistoryManager.togglePin(context, it.id)
@@ -1829,13 +1841,20 @@ class KeyboardView(
         clipboardAdapter?.clearSelection()
         val isEnabled = ClipboardHistoryManager.isEnabled(context)
         binding.clipboardView.switchClipboardToggle.isChecked = isEnabled
-        val items = ClipboardHistoryManager.getItems(context)
+        val allItems = ClipboardHistoryManager.getItems(context)
+        val items = if (showPinnedClipboardOnly) {
+            allItems.filter { it.isPinned }
+        } else {
+            allItems
+        }
 
         if (items.isEmpty() || !isEnabled) {
             clipboardAdapter?.submitList(emptyList())
             binding.clipboardView.tvEmptyClipboard.visibility = VISIBLE
             binding.clipboardView.tvEmptyClipboard.text = if (!isEnabled) {
                 "Clipboard history is paused."
+            } else if (showPinnedClipboardOnly) {
+                "No pinned clips"
             } else {
                 "Copied text will show up here"
             }
@@ -2263,20 +2282,27 @@ class KeyboardView(
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
+            val panel = binding.clipboardView.root
+            panel.animate().cancel()
+            panel.animate()
+                .alpha(0f)
+                .translationX(-width.toFloat().coerceAtLeast(resources.displayMetrics.widthPixels.toFloat()) * 0.18f)
+                .setDuration(140L)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    panel.visibility = GONE
+                    panel.alpha = 1f
+                    panel.translationX = 0f
+                    binding.topBar.visibility = VISIBLE
+                    setKeyboardRowsVisible(true)
+                    setEmojiQuickAccessVisible(true)
+                }
+                .start()
             selectedClipboardItem = null
             binding.clipboardView.clipboardActionRail.visibility = GONE
             clipboardAdapter?.clearSelection()
-            binding.clipboardView.root.visibility = GONE
-            binding.clipboardView.root.alpha = 1f
-            binding.clipboardView.root.translationX = 0f
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
-            if (isNumpadMode) {
-                binding.numpadView.root.visibility = VISIBLE
-                setKeyboardRowsVisible(false)
-            } else {
-                setKeyboardRowsVisible(true)
-                binding.numpadView.root.visibility = GONE
-            }
+            binding.numpadView.root.visibility = if (isNumpadMode) VISIBLE else GONE
         }
     }
 
