@@ -10,20 +10,20 @@ object DecorationPresets {
     )
 
     val all = listOf(
-        Preset("Sparkles", "✦ Abc ✦", "✦ ", " ✦"),
-        Preset("Stars", "★ Abc ★", "★ ", " ★"),
-        Preset("Waves", "~ Abc ~", "~ ", " ~"),
-        Preset("Hearts", "♡ Abc ♡", "♡ ", " ♡"),
-        Preset("Flowers", "❀ Abc ❀", "❀ ", " ❀"),
-        Preset("Cute", "(｡･ω･｡)ﾉ♡ Abc", "(｡･ω･｡)ﾉ♡ ", ""),
-        Preset("Bows", "୨୧ Abc ୨୧", "୨୧ ", " ୨୧"),
-        Preset("Clouds", "☁ Abc ☁", "☁ ", " ☁"),
-        Preset("Music", "♫ Abc ♫", "♫ ", " ♫"),
-        Preset("Crowns", "♛ Abc ♛", "♛ ", " ♛"),
-        Preset("Brackets", "『Abc』", "『", "』"),
-        Preset("Sparkle Heart", "⋆｡°✩ Abc", "⋆｡°✩ ", ""),
-        Preset("Moonlight", "☾ Abc ✨", "☾ ", " ✨"),
-        Preset("Petals", "✿ Abc ❀", "✿ ", " ❀")
+        Preset("Moon and stars", "Abc─⃞🌙⃘̬ٜٜٜ͠✨⃘̬͞⃝⭐》", "", "─⃞🌙⃘̬ٜٜٜ͠✨⃘̬͞⃝⭐》"),
+        Preset("Flowers and butterfly", "Abc─⃞🌸⃘̬ٜٜٜ͠🍃⃘̬͞⃝🦋》", "", "─⃞🌸⃘̬ٜٜٜ͠🍃⃘̬͞⃝🦋》"),
+        Preset("Butterfly sparkle", "⋆｡°✩ 🦋 Abc °˖ 🦋 ✩°｡⋆", "⋆｡°✩ 🦋 ˖°", "°˖ 🦋 ✩°｡⋆"),
+        Preset("Honey and dove", "Abc─⃞🍯⃘̬ٜٜٜ͠🍬⃘̬͞⃝🕊️》", "", "─⃞🍯⃘̬ٜٜٜ͠🍬⃘̬͞⃝🕊️》"),
+        Preset("Flower sparkle", "⋅⋆Abc•°❀", "⋅⋆", "•°❀"),
+        Preset("Glitch", "҉ Abc ҉", "҉ ", " ҉"),
+        Preset("Diamond stars", "Abc╾⃞◈⃘̬͞˚˚˚͠✦⃘̬͞⃝❖╼", "", "╾⃞◈⃘̬͞˚˚˚͠✦⃘̬͞⃝❖╼"),
+        Preset("Sparkle frame", "✧･ﾟ: Abc :･ﾟ✧", "✧･ﾟ: ", " :･ﾟ✧"),
+        Preset("Galaxy", "Abc╰⃝🌌⃘̬͠☾⃘̬͞⃝⭐✧", "", "╰⃝🌌⃘̬͠☾⃘̬͞⃝⭐✧"),
+        Preset("Meteor", "Abc┊⃞🌠⃘̬͞☄⃘̬͠⃝✨❯", "", "┊⃞🌠⃘̬͞☄⃘̬͠⃝✨❯"),
+        Preset("Moon crown", "〔☾ Abc ✦〕", "〔☾ ", " ✦〕"),
+        Preset("Ornament", "༺Abc༻", "༺", "༻"),
+        Preset("Flowers", "✿ Abc ❀", "✿ ", " ❀"),
+        Preset("Random nature", "Abc─⃞🌙⃘̬ٜٜٜ͠✨⃘̬͞⃝🌌》", "", "─⃞🌙⃘̬ٜٜٜ͠✨⃘̬͞⃝🌌》")
     )
 
     fun transform(text: String, index: Int): String {

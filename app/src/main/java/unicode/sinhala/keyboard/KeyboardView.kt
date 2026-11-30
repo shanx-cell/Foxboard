@@ -1216,7 +1216,7 @@ class KeyboardView(
 
         back.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(Color.rgb(126, 87, 194))
+            setColor(Color.rgb(118, 80, 196))
         }
         back.setTextColor(Color.WHITE)
         back.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
@@ -1253,21 +1253,21 @@ class KeyboardView(
                 val lock = FrameLayout(context).apply {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                        setColor(Color.BLACK)
-                    }
+                    setColor(Color.BLACK)
+                }
                     setImageResource(R.drawable.ic_lock_white)
                     scaleType = ImageView.ScaleType.CENTER
                     contentDescription = "Locked decoration"
                     isClickable = false
                 }
-                tile.addView(lock, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+                tile.addView(lock, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
             }
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(gridIndex / 3, 1f),
                 GridLayout.spec(gridIndex % 3, 1f)
             ).apply {
                 width = 0
-                height = dp(42)
+                height = dp(36)
                 setMargins(dp(3), dp(4), dp(3), dp(4))
             }
             grid.addView(tile, params)
