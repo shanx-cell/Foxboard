@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.os.Parcelable
 import android.util.Log
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -198,9 +197,6 @@ class KeyboardView(
     private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
     private var emojiQuickAccessRequestedVisible = true
     private var selectedEmojiCategory = "Recent"
-    private var emojiScrollDirection = 0
-    private var emojiCategorySwitchPending = false
-    private val emojiCategoryScrollStates = mutableMapOf<String, Parcelable>()
     private var calculatorExpression = ""
     private var stylishPanelAnimationToken = 0
     private var clipboardPanelAnimationToken = 0
@@ -715,19 +711,22 @@ class KeyboardView(
             val emojiGrid = binding.emojiView.emojiGrid
 
             EmojiData.ensureLoaded(context)
+            val initialEmojiSections = buildEmojiSections()
             val localEmojiAdapter = EmojiAdapter(
                 contextThemeWrapper,
                 clickListener,
                 darkTheme,
-                EmojiData.emojis["Recent"] ?: emptyList(),
+                initialEmojiSections,
                 Prefs.getEmojiPanelSize(context),
+                secondaryTextColor,
                 onFavoritesChanged = {
-                    if (::emojiAdapter.isInitialized && selectedEmojiCategory == "Favorites" &&
-                        binding.emojiView.emojiSearch.text.isNullOrBlank()
-                    ) {
+                    if (::emojiAdapter.isInitialized) {
                         val favorites = EmojiData.entriesForCategory(context, "Favorites").map { it.emoji }
-                        emojiAdapter.updateEmojis(favorites)
-                        renderEmojiEmptyState(favorites.isEmpty())
+                        emojiAdapter.updateSection(
+                            "Favorites",
+                            favorites,
+                            if (favorites.isEmpty()) "No emoji available" else null
+                        )
                     }
                 }
             )
@@ -735,136 +734,84 @@ class KeyboardView(
             val emojiSize = Prefs.getEmojiPanelSize(context)
             val emojiColumns = (resources.displayMetrics.widthPixels /
                 (emojiSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(6, 10)
-            emojiGrid.layoutManager = GridLayoutManager(context, emojiColumns)
+            val emojiLayoutManager = GridLayoutManager(context, emojiColumns)
+            emojiLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int =
+                    if (localEmojiAdapter.isFullSpanPosition(position)) emojiLayoutManager.spanCount else 1
+            }
+            emojiLayoutManager.spanSizeLookup.isSpanIndexCacheEnabled = true
+            emojiLayoutManager.spanSizeLookup.isSpanGroupIndexCacheEnabled = true
+            emojiGrid.layoutManager = emojiLayoutManager
             emojiGrid.adapter = localEmojiAdapter
+            renderEmojiEmptyState(false)
+
+            var activeEmojiCategoryForUi: String? = null
+            fun updateActiveEmojiCategory(category: String) {
+                if (category !in EmojiData.categories || activeEmojiCategoryForUi == category) return
+
+                val previousView = emojiCategories.children.firstOrNull {
+                    it.tag == activeEmojiCategoryForUi
+                } as? ImageView
+                previousView?.apply {
+                    background = null
+                    isSelected = false
+                    animate().cancel()
+                    animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                    imageTintList = ColorStateList.valueOf(primaryTextColor)
+                }
+
+                val selectedView = emojiCategories.children.firstOrNull { it.tag == category } as? ImageView
+                activeEmojiCategoryForUi = category
+                selectedEmojiCategory = category
+                binding.emojiView.emojiSectionTitle.text =
+                    if (category == "Recent") "RECENT & FREQUENT" else category.uppercase()
+                if (selectedView != null) {
+                    selectedView.background = AppCompatResources.getDrawable(
+                        contextThemeWrapper,
+                        R.drawable.bg_emoji_category_selected
+                    )
+                    selectedView.isSelected = true
+                    selectedView.scaleX = 0.88f
+                    selectedView.scaleY = 0.88f
+                    selectedView.animate().cancel()
+                    selectedView.animate()
+                        .scaleX(1.08f)
+                        .scaleY(1.08f)
+                        .setDuration(150L)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
+                        .withEndAction {
+                            selectedView.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                        }
+                        .start()
+                    selectedView.imageTintList = ColorStateList.valueOf(Color.WHITE)
+                    emojiCategories.post { centerEmojiCategoryInRail(selectedView) }
+                }
+            }
+
+            fun syncCategoryToVisibleContent() {
+                if (binding.emojiView.emojiSearch.text.isNotBlank()) return
+                val layoutManager = emojiGrid.layoutManager as? GridLayoutManager ?: return
+                val firstVisible = layoutManager.findFirstVisibleItemPosition()
+                localEmojiAdapter.categoryAtPosition(firstVisible)?.let { updateActiveEmojiCategory(it) }
+            }
 
             val categoryClickListener = OnClickListener { v ->
                 val category = v.tag as String
-                val automaticSwitch = emojiCategorySwitchPending
-                val switchDirection = emojiScrollDirection
-                val categoryChanged = category != selectedEmojiCategory
-                if (categoryChanged && binding.emojiView.emojiSearch.text.isBlank()) {
-                    emojiGrid.layoutManager?.onSaveInstanceState()?.let {
-                        emojiCategoryScrollStates[selectedEmojiCategory] = it
-                    }
+                if (binding.emojiView.emojiSearch.text.isNotBlank()) {
+                    binding.emojiView.emojiSearch.setText("")
                 }
-                selectedEmojiCategory = category
-                if (!automaticSwitch) emojiScrollDirection = 0
-                binding.emojiView.emojiSearch.setText("")
-                val entries = EmojiData.entriesForCategory(context, category).map { it.emoji }
-                localEmojiAdapter.updateEmojis(entries)
-                val savedLayoutState = if (categoryChanged) emojiCategoryScrollStates.remove(category) else null
-                val initialPosition = if (automaticSwitch && switchDirection < 0) {
-                    entries.lastIndex.coerceAtLeast(0)
-                } else {
-                    0
-                }
-                emojiGrid.post {
-                    if ((categoryChanged || automaticSwitch) && selectedEmojiCategory == category &&
-                        binding.emojiView.emojiSearch.text.isBlank()
-                    ) {
-                        val layoutManager = emojiGrid.layoutManager
-                        if (savedLayoutState != null) {
-                            layoutManager?.onRestoreInstanceState(savedLayoutState)
-                        } else if (entries.isNotEmpty()) {
-                            (layoutManager as? GridLayoutManager)?.scrollToPosition(
-                                initialPosition.coerceIn(0, entries.lastIndex)
-                            )
-                        }
-                    }
-                    if (automaticSwitch && selectedEmojiCategory == category) {
-                        emojiScrollDirection = 0
-                        emojiCategorySwitchPending = false
-                    }
-                }
-                for (child in emojiCategories.children) {
-                    if (child.tag is String) {
-                        child.background = null
-                        child.isSelected = false
-                        child.animate().cancel()
-                        child.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .setDuration(140L)
-                            .start()
-                        (child as? ImageView)?.imageTintList = ColorStateList.valueOf(primaryTextColor)
-                    }
-                }
-                v.background = AppCompatResources.getDrawable(contextThemeWrapper, R.drawable.bg_emoji_category_selected)
-                v.isSelected = true
-                v.scaleX = 0.88f
-                v.scaleY = 0.88f
-                v.animate().cancel()
-                v.animate()
-                    .scaleX(1.08f)
-                    .scaleY(1.08f)
-                    .setDuration(150L)
-                    .setInterpolator(android.view.animation.OvershootInterpolator(1.1f))
-                    .withEndAction {
-                        v.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
-                    }
-                    .start()
-                (v as ImageView).imageTintList = ColorStateList.valueOf(Color.WHITE)
-                binding.emojiView.emojiSectionTitle.text =
-                    if (category == "Recent") "RECENT & FREQUENT" else category.uppercase()
-                renderEmojiEmptyState(entries.isEmpty())
+                val targetPosition = localEmojiAdapter.positionForCategory(category)
+                if (targetPosition >= 0) emojiGrid.smoothScrollToPosition(targetPosition)
                 emojiCategories.post { centerEmojiCategoryInRail(v) }
             }
 
             emojiGrid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (dy > 1) {
-                        emojiScrollDirection = 1
-                    } else if (dy < -1) {
-                        emojiScrollDirection = -1
-                    }
+                    syncCategoryToVisibleContent()
                 }
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    if (newState != RecyclerView.SCROLL_STATE_IDLE || emojiScrollDirection == 0 ||
-                        emojiCategorySwitchPending || binding.emojiView.emojiSearch.text.isNotBlank()
-                    ) return
-
-                    val atBoundary = if (emojiScrollDirection > 0) {
-                        !recyclerView.canScrollVertically(1)
-                    } else {
-                        !recyclerView.canScrollVertically(-1)
-                    }
-                    if (!atBoundary) return
-
-                    val categoryIndex = EmojiData.categories.indexOf(selectedEmojiCategory)
-                    val nextIndex = categoryIndex + emojiScrollDirection
-                    val nextCategory = EmojiData.categories.getOrNull(nextIndex) ?: run {
-                        emojiScrollDirection = 0
-                        return
-                    }
-                    val nextCategoryView = emojiCategories.children.firstOrNull { it.tag == nextCategory }
-                    if (nextCategoryView == null) {
-                        emojiScrollDirection = 0
-                        return
-                    }
-
-                    val switchDirection = emojiScrollDirection
-                    emojiCategorySwitchPending = true
-                    val travel = (recyclerView.width * 0.24f).coerceAtLeast(48f)
-                    recyclerView.animate().cancel()
-                    recyclerView.animate()
-                        .translationX(-switchDirection * travel)
-                        .alpha(0f)
-                        .setDuration(150L)
-                        .setInterpolator(DecelerateInterpolator())
-                        .withEndAction {
-                            nextCategoryView.performClick()
-                            recyclerView.translationX = switchDirection * travel
-                            recyclerView.alpha = 0f
-                            recyclerView.animate()
-                                .translationX(0f)
-                                .alpha(1f)
-                                .setDuration(220L)
-                                .setInterpolator(DecelerateInterpolator())
-                                .start()
-                        }
-                        .start()
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) syncCategoryToVisibleContent()
                 }
             })
 
@@ -873,14 +820,14 @@ class KeyboardView(
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     val query = s?.toString().orEmpty()
                     if (query.isBlank()) {
-                        val entries = EmojiData.entriesForCategory(context, selectedEmojiCategory).map { it.emoji }
-                        localEmojiAdapter.updateEmojis(entries)
+                        localEmojiAdapter.updateSections(buildEmojiSections())
                         binding.emojiView.emojiSectionTitle.text =
                             if (selectedEmojiCategory == "Recent") "RECENT & FREQUENT" else selectedEmojiCategory.uppercase()
-                        renderEmojiEmptyState(entries.isEmpty())
+                        renderEmojiEmptyState(false)
+                        emojiGrid.post { syncCategoryToVisibleContent() }
                     } else {
                         val entries = EmojiData.search(context, query).map { it.emoji }
-                        localEmojiAdapter.updateEmojis(entries)
+                        localEmojiAdapter.showSearchResults(entries)
                         binding.emojiView.emojiSectionTitle.text = "SEARCH RESULTS"
                         renderEmojiEmptyState(entries.isEmpty(), searching = true)
                     }
@@ -932,8 +879,8 @@ class KeyboardView(
                 emojiCategories.addView(categoryView)
             }
 
-            // Load Recent by default after the fixed back control and search tab.
-            emojiCategories.children.firstOrNull { it.tag == "Recent" }?.performClick()
+            // The first visible section and active category are Recent by default.
+            updateActiveEmojiCategory("Recent")
             refreshQuickEmojiRow()
 
             binding.btnEmoji.setOnClickListener {
@@ -1323,6 +1270,19 @@ class KeyboardView(
         if (binding.textStylePanel.visibility != VISIBLE) toggleTextStylePanel()
     }
 
+    private fun buildEmojiSections(): List<EmojiCategorySection> = EmojiData.categories.map { category ->
+        val emojis = EmojiData.entriesForCategory(context, category).map { it.emoji }
+        EmojiCategorySection(
+            category = category,
+            emojis = emojis,
+            emptyMessage = if (emojis.isEmpty()) {
+                if (category == "Recent") "No recent emoji yet" else "No emoji available"
+            } else {
+                null
+            }
+        )
+    }
+
     /** Rebuilds the compact emoji strip from persisted recent emojis plus the emoji catalogue. */
     fun refreshQuickEmojiRow() {
         if (!::binding.isInitialized) return
@@ -1355,12 +1315,13 @@ class KeyboardView(
             row.addView(item, params)
         }
         applyEmojiQuickRowVisibility()
-        if (::emojiAdapter.isInitialized && binding.emojiView.root.isVisible &&
-            selectedEmojiCategory == "Recent" && binding.emojiView.emojiSearch.text.isNullOrBlank()
-        ) {
+        if (::emojiAdapter.isInitialized) {
             val entries = EmojiData.entriesForCategory(context, "Recent").map { it.emoji }
-            emojiAdapter.updateEmojis(entries)
-            renderEmojiEmptyState(entries.isEmpty())
+            emojiAdapter.updateSection(
+                "Recent",
+                entries,
+                if (entries.isEmpty()) "No recent emoji yet" else null
+            )
         }
     }
 
@@ -1460,9 +1421,6 @@ class KeyboardView(
         if (!::binding.isInitialized) return
         emojiAdapter.refreshStyle()
         refreshQuickEmojiRow()
-        val entries = EmojiData.entriesForCategory(context, selectedEmojiCategory).map { it.emoji }
-        emojiAdapter.updateEmojis(entries)
-        renderEmojiEmptyState(entries.isEmpty())
     }
 
     fun refreshEmojiSize() {
@@ -1471,7 +1429,7 @@ class KeyboardView(
         emojiAdapter.setEmojiSize(emojiSize)
         val emojiColumns = (resources.displayMetrics.widthPixels /
             (emojiSize * resources.displayMetrics.density * 1.2f)).toInt().coerceIn(6, 10)
-        binding.emojiView.emojiGrid.layoutManager = GridLayoutManager(context, emojiColumns)
+        (binding.emojiView.emojiGrid.layoutManager as? GridLayoutManager)?.spanCount = emojiColumns
     }
 
     fun setLetterKeys(keySet: Map<String, String>) {
