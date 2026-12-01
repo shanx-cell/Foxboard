@@ -1140,11 +1140,11 @@ class KeyboardView(
                 setPadding(dp(4), 0, dp(4), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             if (!isDisable) {
-                val lock = FrameLayout(context).apply {
+                val lock = ImageView(context).apply {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
-                    setColor(Color.BLACK)
-                }
+                        setColor(Color.BLACK)
+                    }
                     setImageResource(R.drawable.ic_lock_white)
                     scaleType = ImageView.ScaleType.CENTER
                     contentDescription = "Locked decoration"

@@ -1,11 +1,17 @@
-name: Build APK
+name: Build Optimized APK
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -14,15 +20,35 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Install required Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;35.0.0"
-      - name: Build debug APK
-        run: ./gradlew :app:assembleUnicodeDebug --no-daemon
-      - name: Upload APK
+      - name: Build optimized release APK
+        run: ./gradlew :app:assembleUnicodeRelease --no-daemon
+      - name: Sign release APK for installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          unsigned="app/build/outputs/apk/unicode/release/app-unicode-release-unsigned.apk"
+          signed="app/build/outputs/apk/unicode/release/foxboard-release.apk"
+          password="$(openssl rand -hex 16)"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/foxboard-ci.jks" \
+            -alias foxboard-ci -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass "$password" -keypass "$password" \
+            -dname "CN=Foxboard CI,O=Foxboard,C=LK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/foxboard-ci.jks" --ks-key-alias foxboard-ci \
+            --ks-pass "pass:$password" --key-pass "pass:$password" \
+            --out "$signed" "$unsigned"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$signed"
+          stat -c 'Optimized APK size: %s bytes' "$signed"
+      - name: Upload optimized APK
         uses: actions/upload-artifact@v4
         with:
-          name: FoxKeyboard-debug-apk
-          path: app/build/outputs/apk/unicode/debug/app-unicode-debug.apk
+          name: foxboard-optimized-release-apk
+          path: app/build/outputs/apk/unicode/release/foxboard-release.apk
           if-no-files-found: error
+          retention-days: 14
