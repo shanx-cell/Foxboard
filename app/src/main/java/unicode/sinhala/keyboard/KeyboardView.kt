@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Parcelable
 import android.util.Log
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -199,6 +200,7 @@ class KeyboardView(
     private var selectedEmojiCategory = "Recent"
     private var emojiScrollDirection = 0
     private var emojiCategorySwitchPending = false
+    private val emojiCategoryScrollStates = mutableMapOf<String, Parcelable>()
     private var calculatorExpression = ""
     private var stylishPanelAnimationToken = 0
     private var clipboardPanelAnimationToken = 0
@@ -738,11 +740,43 @@ class KeyboardView(
 
             val categoryClickListener = OnClickListener { v ->
                 val category = v.tag as String
+                val automaticSwitch = emojiCategorySwitchPending
+                val switchDirection = emojiScrollDirection
+                val categoryChanged = category != selectedEmojiCategory
+                if (categoryChanged && binding.emojiView.emojiSearch.text.isBlank()) {
+                    emojiGrid.layoutManager?.onSaveInstanceState()?.let {
+                        emojiCategoryScrollStates[selectedEmojiCategory] = it
+                    }
+                }
                 selectedEmojiCategory = category
-                if (!emojiCategorySwitchPending) emojiScrollDirection = 0
+                if (!automaticSwitch) emojiScrollDirection = 0
                 binding.emojiView.emojiSearch.setText("")
                 val entries = EmojiData.entriesForCategory(context, category).map { it.emoji }
                 localEmojiAdapter.updateEmojis(entries)
+                val savedLayoutState = if (categoryChanged) emojiCategoryScrollStates.remove(category) else null
+                val initialPosition = if (automaticSwitch && switchDirection < 0) {
+                    entries.lastIndex.coerceAtLeast(0)
+                } else {
+                    0
+                }
+                emojiGrid.post {
+                    if ((categoryChanged || automaticSwitch) && selectedEmojiCategory == category &&
+                        binding.emojiView.emojiSearch.text.isBlank()
+                    ) {
+                        val layoutManager = emojiGrid.layoutManager
+                        if (savedLayoutState != null) {
+                            layoutManager?.onRestoreInstanceState(savedLayoutState)
+                        } else if (entries.isNotEmpty()) {
+                            (layoutManager as? GridLayoutManager)?.scrollToPosition(
+                                initialPosition.coerceIn(0, entries.lastIndex)
+                            )
+                        }
+                    }
+                    if (automaticSwitch && selectedEmojiCategory == category) {
+                        emojiScrollDirection = 0
+                        emojiCategorySwitchPending = false
+                    }
+                }
                 for (child in emojiCategories.children) {
                     if (child.tag is String) {
                         child.background = null
@@ -831,15 +865,6 @@ class KeyboardView(
                                 .start()
                         }
                         .start()
-                    val nextEntries = EmojiData.entriesForCategory(context, nextCategory)
-                    recyclerView.post {
-                        if (binding.emojiView.emojiSearch.text.isBlank()) {
-                            val targetPosition = if (switchDirection > 0) 0 else nextEntries.lastIndex
-                            recyclerView.scrollToPosition(targetPosition.coerceAtLeast(0))
-                        }
-                        emojiScrollDirection = 0
-                        emojiCategorySwitchPending = false
-                    }
                 }
             })
 
