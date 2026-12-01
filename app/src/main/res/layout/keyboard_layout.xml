@@ -631,7 +631,7 @@
                     android:background="@android:color/transparent"
                     android:padding="10dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ic_backspace" />
+                    android:src="@drawable/ic_keyboard_backspace" />
 
             </LinearLayout>
 

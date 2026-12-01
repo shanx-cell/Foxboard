@@ -1290,7 +1290,7 @@ class KeyboardView(
         row.removeAllViews()
         val recent = EmojiData.recentEmojis(context) + EmojiData.frequentEntries(context).map { it.emoji }
         val fallback = EmojiData.emojis["Smileys"].orEmpty()
-        val items = (recent + fallback).distinct().take(12)
+        val items = (recent + fallback).distinct().take(20)
         val emojiSizeDp = Prefs.getEmojiQuickRowSize(context)
         val density = resources.displayMetrics.density
         val itemSizePx = (emojiSizeDp * density).toInt()

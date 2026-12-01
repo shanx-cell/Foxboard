@@ -20,7 +20,7 @@ object ClipboardHistoryManager {
     private const val KEY_ENABLED = "clipboard_history_enabled"
     private const val KEY_EXPIRATION_HOURS = "clipboard_expiration_hours"
     private const val MAX_UNPINNED_ITEMS = 30
-    // Clipboard entries remain until the user pastes, deletes, or clears them.
+    // Clipboard entries remain until the user explicitly deletes or clears them.
     private const val DEFAULT_EXPIRATION_HOURS = 0
     private const val TAG = "ClipboardHistory"
 

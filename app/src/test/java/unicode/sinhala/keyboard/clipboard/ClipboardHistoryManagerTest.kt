@@ -11,35 +11,29 @@ import org.junit.Test
 class ClipboardHistoryManagerTest {
 
     @Test
-    fun successfulPasteDeletesOnlyTheSelectedId() {
+    fun successfulPasteKeepsTheSelectedClipboardItem() {
         val selected = ClipboardItem(id = "selected-id", text = "සිංහල\nEnglish 42!")
         val committed = mutableListOf<String>()
-        val deletedIds = mutableListOf<String>()
 
-        val pasted = commitClipboardItemAndDeleteOnSuccess(
+        val pasted = commitClipboardItem(
             item = selected,
-            commitText = { text -> committed += text; true },
-            deleteItem = { id -> deletedIds.add(id) }
+            commitText = { text -> committed += text; true }
         )
 
         assertTrue(pasted)
         assertEquals(listOf(selected.text), committed)
-        assertEquals(listOf(selected.id), deletedIds)
     }
 
     @Test
-    fun failedPasteDoesNotDeleteAnything() {
+    fun failedPasteReturnsFalse() {
         val selected = ClipboardItem(id = "selected-id", text = "clipboard value")
-        val deletedIds = mutableListOf<String>()
 
-        val pasted = commitClipboardItemAndDeleteOnSuccess(
+        val pasted = commitClipboardItem(
             item = selected,
-            commitText = { false },
-            deleteItem = { id -> deletedIds.add(id) }
+            commitText = { false }
         )
 
         assertFalse(pasted)
-        assertTrue(deletedIds.isEmpty())
     }
 
     @Test

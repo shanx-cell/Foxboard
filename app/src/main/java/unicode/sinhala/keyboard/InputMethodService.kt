@@ -68,7 +68,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import unicode.sinhala.keyboard.clipboard.ClipboardItem
 import unicode.sinhala.keyboard.clipboard.ClipboardHistoryManager
-import unicode.sinhala.keyboard.clipboard.commitClipboardItemAndDeleteOnSuccess
+import unicode.sinhala.keyboard.clipboard.commitClipboardItem
 import androidx.core.content.edit
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -326,7 +326,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         val connection = currentInputConnection ?: return false
         clipboardPasteInProgress = true
         try {
-            val pasted = commitClipboardItemAndDeleteOnSuccess(
+            val pasted = commitClipboardItem(
                 item = item,
                 commitText = { text ->
                     try {
@@ -342,10 +342,6 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                         Log.e("IME", "Clipboard paste failed", error)
                         false
                     }
-                },
-                deleteItem = { id -> ClipboardHistoryManager.deleteItem(this, id) },
-                onDeleteFailure = { error ->
-                    Log.e("IME", "Could not remove pasted Clipboard item ${item.id}", error)
                 }
             )
             if (!pasted) return false
