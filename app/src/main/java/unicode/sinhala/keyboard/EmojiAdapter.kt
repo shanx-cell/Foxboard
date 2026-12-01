@@ -62,18 +62,22 @@ class EmojiAdapter(
         holder.textView.text = emoji
         holder.textView.contentDescription = "Insert ${emoji}"
         holder.textView.setOnClickListener {
-            // The reference APK gives each emoji a short tactile scale/bounce on tap.
+            // A short downward press makes the selected emoji feel like it drops and springs back.
+            val dropDistance = 8f * context.resources.displayMetrics.density
             holder.textView.animate().cancel()
             holder.textView.scaleX = 1f
             holder.textView.scaleY = 1f
+            holder.textView.translationY = 0f
             holder.textView.animate()
                 .scaleX(0.82f)
                 .scaleY(0.82f)
+                .translationY(dropDistance)
                 .setDuration(95L)
                 .withEndAction {
                     holder.textView.animate()
                         .scaleX(1f)
                         .scaleY(1f)
+                        .translationY(0f)
                         .setDuration(238L)
                         .setInterpolator(android.view.animation.OvershootInterpolator(1.25f))
                         .start()

@@ -1254,6 +1254,25 @@ class KeyboardView(
             .start()
     }
 
+    private fun animateEmojiPanelInFromBottom(panel: View) {
+        panel.animate().cancel()
+        val layoutHeight = panel.layoutParams?.height ?: 0
+        val startOffset = when {
+            panel.height > 0 -> panel.height
+            layoutHeight > 0 -> layoutHeight
+            else -> keyboardReplacementHeight()
+        }.toFloat()
+        panel.visibility = VISIBLE
+        panel.alpha = 1f
+        panel.translationX = 0f
+        panel.translationY = startOffset
+        panel.animate()
+            .translationY(0f)
+            .setDuration(260L)
+            .setInterpolator(DecelerateInterpolator(1.5f))
+            .start()
+    }
+
     private fun toggleTextStylePanel() {
         val show = binding.textStylePanel.visibility != VISIBLE
         if (show) setPanelHeight(binding.textStylePanel, keyboardReplacementHeight())
@@ -2072,7 +2091,7 @@ class KeyboardView(
             binding.numpadView.root.visibility = GONE
             setKeyboardRowsVisible(false)
             setEmojiQuickAccessVisible(false)
-            animatePanelInFromRight(emojiPanel)
+            animateEmojiPanelInFromBottom(emojiPanel)
         } else {
             val searchField = binding.emojiView.emojiSearch
             (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)

@@ -187,7 +187,6 @@
             android:id="@+id/btn_emoji_delete"
             android:layout_width="44dp"
             android:layout_height="40dp"
-            android:background="@drawable/key_background_function"
             android:contentDescription="@string/a11y_delete_emoji_or_character_619830"
             android:padding="10dp"
             android:scaleType="centerInside"
