@@ -938,6 +938,11 @@ class KeyboardView(
                 },
                 onItemLongClick = { item ->
                     selectedClipboardItem = item
+                    binding.clipboardView.btnClipboardPin.setImageResource(
+                        if (item.isPinned) R.drawable.ic_pin_filled else R.drawable.ic_pin_tilted
+                    )
+                    binding.clipboardView.btnClipboardPin.contentDescription =
+                        if (item.isPinned) "Unpin clip" else "Pin clip"
                     val rail = binding.clipboardView.clipboardActionRail
                     rail.animate().cancel()
                     rail.visibility = VISIBLE
@@ -954,7 +959,13 @@ class KeyboardView(
             )
             clipboardAdapter = localClipboardAdapter
 
-            binding.clipboardView.clipboardRecycler.layoutManager = GridLayoutManager(context, 2)
+            binding.clipboardView.clipboardRecycler.layoutManager =
+                (GridLayoutManager(context, 2).apply {
+                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                        override fun getSpanSize(position: Int): Int =
+                            if (clipboardAdapter?.getItemViewType(position) == ClipboardAdapter.TYPE_HEADER) 2 else 1
+                    }
+                })
             binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
@@ -1835,7 +1846,7 @@ class KeyboardView(
         } else {
             binding.clipboardView.tvEmptyClipboard.visibility = GONE
             binding.clipboardView.clipboardRecycler.visibility = VISIBLE
-            clipboardAdapter?.submitList(items)
+            clipboardAdapter?.submitList(items, sectionPinnedItems = !showPinnedClipboardOnly)
         }
     }
 

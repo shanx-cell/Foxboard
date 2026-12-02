@@ -1,10 +1,13 @@
 package unicode.sinhala.keyboard.clipboard
 
+import android.graphics.Color
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
-import android.widget.LinearLayout
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import unicode.sinhala.com.R
@@ -12,52 +15,126 @@ import unicode.sinhala.com.R
 class ClipboardAdapter(
     private val onItemClick: (ClipboardItem) -> Unit,
     private val onItemLongClick: (ClipboardItem) -> Unit
-) : RecyclerView.Adapter<ClipboardAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    private data class Row(val item: ClipboardItem? = null, val header: String? = null) {
+        val key: String get() = item?.let { "item:${it.id}" } ?: "header:$header"
+    }
 
     private val items = mutableListOf<ClipboardItem>()
+    private var rows: List<Row> = emptyList()
     private var selectedId: String? = null
+    private var showSections = false
 
-    fun submitList(newList: List<ClipboardItem>) {
-        val oldItems = items.toList()
-        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
-            override fun getOldListSize() = oldItems.size
-            override fun getNewListSize() = newList.size
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                oldItems[oldItemPosition].id == newList[newItemPosition].id
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                oldItems[oldItemPosition] == newList[newItemPosition]
-        })
+    init {
+        setHasStableIds(true)
+    }
+
+    fun submitList(newList: List<ClipboardItem>, sectionPinnedItems: Boolean = false) {
+        val oldRows = rows
         items.clear()
         items.addAll(newList)
-        if (selectedId !in items.map { it.id }) selectedId = null
+        showSections = sectionPinnedItems
+        rows = buildRows()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = oldRows.size
+            override fun getNewListSize() = rows.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldRows[oldItemPosition].key == rows[newItemPosition].key
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldRows[oldItemPosition] == rows[newItemPosition]
+        })
         diff.dispatchUpdatesTo(this)
+    }
+
+    private fun buildRows(): List<Row> {
+        selectedId?.let { id -> items.firstOrNull { it.id == id }?.let { return listOf(Row(item = it)) } }
+        if (!showSections || items.none { it.isPinned }) return items.map { Row(item = it) }
+        val pinned = items.filter { it.isPinned }
+        val others = items.filterNot { it.isPinned }
+        return buildList {
+            if (pinned.isNotEmpty()) {
+                add(Row(header = "Pinned"))
+                pinned.forEach { add(Row(item = it)) }
+            }
+            if (others.isNotEmpty()) {
+                add(Row(header = if (pinned.isNotEmpty()) "Others" else ""))
+                others.forEach { add(Row(item = it)) }
+            }
+        }
     }
 
     fun clearSelection() {
         if (selectedId == null) return
+        val oldRows = rows
         selectedId = null
-        notifyDataSetChanged()
+        rows = buildRows()
+        dispatchDiff(oldRows, rows)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    private fun selectItem(item: ClipboardItem) {
+        if (selectedId == item.id) return
+        val oldRows = rows
+        selectedId = item.id
+        rows = buildRows()
+        dispatchDiff(oldRows, rows)
+    }
+
+    private fun dispatchDiff(oldRows: List<Row>, newRows: List<Row>) {
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = oldRows.size
+            override fun getNewListSize() = newRows.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldRows[oldItemPosition].key == newRows[newItemPosition].key
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                oldRows[oldItemPosition] == newRows[newItemPosition]
+        })
+        diff.dispatchUpdatesTo(this)
+    }
+
+    override fun getItemId(position: Int): Long = rows[position].key.hashCode().toLong()
+    override fun getItemViewType(position: Int): Int = if (rows[position].item == null) TYPE_HEADER else TYPE_ITEM
+    override fun getItemCount(): Int = rows.size
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        if (viewType == TYPE_HEADER) {
+            val header = TextView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(parent, 34))
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(parent, 8), 0, dp(parent, 8), 0)
+                setTextColor(Color.WHITE)
+                textSize = 12f
+            }
+            return HeaderHolder(header)
+        }
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_clipboard_entry, parent, false)
-        return ViewHolder(view)
+        return ItemHolder(view)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = items[position]
-        holder.bind(item)
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val row = rows[position]
+        if (holder is HeaderHolder) holder.bind(row.header.orEmpty())
+        else if (holder is ItemHolder) row.item?.let(holder::bind)
     }
 
-    override fun getItemCount(): Int = items.size
+    private fun dp(parent: ViewGroup, value: Int) =
+        (value * parent.resources.displayMetrics.density).toInt()
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    private inner class HeaderHolder(private val text: TextView) : RecyclerView.ViewHolder(text) {
+        fun bind(label: String) {
+            text.text = label
+            text.visibility = if (label.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
+    private inner class ItemHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvText: TextView = itemView.findViewById(R.id.tv_clip_text)
         private val tvType: TextView = itemView.findViewById(R.id.tv_clip_type)
-        private val actions: LinearLayout = itemView.findViewById(R.id.clip_actions)
+        private val actions: View = itemView.findViewById(R.id.clip_actions)
         private val actionOne: TextView = itemView.findViewById(R.id.tv_clip_action_one)
         private val actionTwo: TextView = itemView.findViewById(R.id.tv_clip_action_two)
+        private val pinnedIndicator: ImageView = itemView.findViewById(R.id.iv_clip_pinned)
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
@@ -73,22 +150,25 @@ class ClipboardAdapter(
             }
             actions.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
             tvText.setPadding(
-                dp(if (isUrl || isPhone) 42 else 12),
-                dp(9),
-                dp(if (isUrl || isPhone) 54 else 12),
-                dp(9)
+                dp(if (isUrl || isPhone) 42 else 12), dp(9),
+                dp(if (isUrl || isPhone) 54 else 12), dp(9)
             )
             actionOne.text = if (isUrl) "↗" else "☎"
             actionTwo.visibility = if (isPhone) View.VISIBLE else View.GONE
             actionTwo.text = "✉"
+            pinnedIndicator.visibility = if (item.isPinned) View.VISIBLE else View.GONE
             itemView.isSelected = selectedId == item.id
             itemView.setOnClickListener { onItemClick(item) }
             itemView.setOnLongClickListener {
-                selectedId = item.id
-                notifyDataSetChanged()
+                selectItem(item)
                 onItemLongClick(item)
                 true
             }
         }
+    }
+
+    companion object {
+        const val TYPE_HEADER = 0
+        const val TYPE_ITEM = 1
     }
 }
