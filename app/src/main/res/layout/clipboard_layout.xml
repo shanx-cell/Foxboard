@@ -118,20 +118,20 @@
 
             <ImageView
                 android:id="@+id/btn_clipboard_pin"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:padding="12dp"
-                android:src="@drawable/ic_pin"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="10dp"
+                android:src="@drawable/ic_pin_tilted"
                 android:tint="#FFFFFFFF"
                 android:background="@drawable/bg_clipboard_selection_action"
                 android:contentDescription="Pin clip" />
 
             <ImageView
                 android:id="@+id/btn_clipboard_delete"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="8dp"
-                android:padding="12dp"
+                android:padding="10dp"
                 android:src="@drawable/ic_delete"
                 android:tint="#FFFFFFFF"
                 android:background="@drawable/bg_clipboard_selection_action"
