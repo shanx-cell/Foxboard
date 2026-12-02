@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -134,7 +133,6 @@ class ClipboardAdapter(
         private val actions: View = itemView.findViewById(R.id.clip_actions)
         private val actionOne: TextView = itemView.findViewById(R.id.tv_clip_action_one)
         private val actionTwo: TextView = itemView.findViewById(R.id.tv_clip_action_two)
-        private val pinnedIndicator: ImageView = itemView.findViewById(R.id.iv_clip_pinned)
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
@@ -156,7 +154,6 @@ class ClipboardAdapter(
             actionOne.text = if (isUrl) "↗" else "☎"
             actionTwo.visibility = if (isPhone) View.VISIBLE else View.GONE
             actionTwo.text = "✉"
-            pinnedIndicator.visibility = if (item.isPinned) View.VISIBLE else View.GONE
             itemView.isSelected = selectedId == item.id
             itemView.setOnClickListener { onItemClick(item) }
             itemView.setOnLongClickListener {

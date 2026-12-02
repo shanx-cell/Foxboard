@@ -19,17 +19,6 @@
         android:textSize="19sp"
         android:visibility="gone" />
 
-    <ImageView
-        android:id="@+id/iv_clip_pinned"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:layout_gravity="top|end"
-        android:layout_margin="7dp"
-        android:src="@drawable/ic_pin_filled"
-        android:tint="#FFFFFFFF"
-        android:contentDescription="Pinned clip"
-        android:visibility="gone" />
-
     <TextView
         android:id="@+id/tv_clip_text"
         android:layout_width="match_parent"
