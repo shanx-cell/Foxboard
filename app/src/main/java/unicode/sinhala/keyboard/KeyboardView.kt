@@ -966,6 +966,12 @@ class KeyboardView(
                             if (clipboardAdapter?.getItemViewType(position) == ClipboardAdapter.TYPE_HEADER) 2 else 1
                     }
                 })
+            binding.clipboardView.clipboardRecycler.itemAnimator?.apply {
+                moveDuration = 240L
+                addDuration = 180L
+                removeDuration = 160L
+                changeDuration = 120L
+            }
             binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
@@ -986,7 +992,6 @@ class KeyboardView(
                     ClipboardHistoryManager.togglePin(context, it.id)
                     selectedClipboardItem = null
                     binding.clipboardView.clipboardActionRail.visibility = GONE
-                    clipboardAdapter?.clearSelection()
                     refreshClipboardList()
                 }
             }
@@ -995,7 +1000,6 @@ class KeyboardView(
                     ClipboardHistoryManager.deleteItem(context, it.id)
                     selectedClipboardItem = null
                     binding.clipboardView.clipboardActionRail.visibility = GONE
-                    clipboardAdapter?.clearSelection()
                     refreshClipboardList()
                 }
             }
@@ -1822,7 +1826,6 @@ class KeyboardView(
         if (!::binding.isInitialized) return
         selectedClipboardItem = null
         binding.clipboardView.clipboardActionRail.visibility = GONE
-        clipboardAdapter?.clearSelection()
         val isEnabled = ClipboardHistoryManager.isEnabled(context)
         binding.clipboardView.switchClipboardToggle.isChecked = isEnabled
         val allItems = ClipboardHistoryManager.getItems(context)
@@ -1833,7 +1836,7 @@ class KeyboardView(
         }
 
         if (items.isEmpty() || !isEnabled) {
-            clipboardAdapter?.submitList(emptyList())
+            clipboardAdapter?.submitList(emptyList(), clearSelection = true)
             binding.clipboardView.tvEmptyClipboard.visibility = VISIBLE
             binding.clipboardView.tvEmptyClipboard.text = if (!isEnabled) {
                 "Clipboard history is paused."
@@ -1846,7 +1849,11 @@ class KeyboardView(
         } else {
             binding.clipboardView.tvEmptyClipboard.visibility = GONE
             binding.clipboardView.clipboardRecycler.visibility = VISIBLE
-            clipboardAdapter?.submitList(items, sectionPinnedItems = !showPinnedClipboardOnly)
+            clipboardAdapter?.submitList(
+                items,
+                sectionPinnedItems = !showPinnedClipboardOnly,
+                clearSelection = true
+            )
         }
     }
 

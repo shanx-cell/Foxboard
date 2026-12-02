@@ -29,11 +29,16 @@ class ClipboardAdapter(
         setHasStableIds(true)
     }
 
-    fun submitList(newList: List<ClipboardItem>, sectionPinnedItems: Boolean = false) {
+    fun submitList(
+        newList: List<ClipboardItem>,
+        sectionPinnedItems: Boolean = false,
+        clearSelection: Boolean = false
+    ) {
         val oldRows = rows
         items.clear()
         items.addAll(newList)
         showSections = sectionPinnedItems
+        if (clearSelection) selectedId = null
         rows = buildRows()
         val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
             override fun getOldListSize() = oldRows.size
