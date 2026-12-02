@@ -413,7 +413,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             topBarController = TopBarController(
                 keyboardView.suggestionContainerView,
                 keyboardView.toolbarButtonViews,
-                Prefs.getDarkTheme(this)
+                Prefs.getDarkTheme(this),
+                keyboardView.toolbarExpandView
             )
             suggestionTextViews = keyboardView.getSuggestionTextViews()
 
@@ -479,7 +480,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             topBarController = TopBarController(
                 keyboardView.suggestionContainerView,
                 keyboardView.toolbarButtonViews,
-                dark
+                dark,
+                keyboardView.toolbarExpandView
             )
             suggestionTextViews = keyboardView.getSuggestionTextViews()
             setInputView(keyboardView)

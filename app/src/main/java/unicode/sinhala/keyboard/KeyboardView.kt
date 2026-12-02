@@ -198,6 +198,7 @@ class KeyboardView(
     private var emojiQuickAccessRequestedVisible = true
     private var selectedEmojiCategory = "Recent"
     private var calculatorExpression = ""
+    private var featureMenuOpen = false
     private var stylishPanelAnimationToken = 0
     private var clipboardPanelAnimationToken = 0
     private val glidePath = StringBuilder()
@@ -276,6 +277,25 @@ class KeyboardView(
         glideLastKey = label
         if (!glidePath.endsWith(label, ignoreCase = true)) glidePath.append(label.lowercase())
     }
+
+    /** The seven fixed toolbar controls shown above the emoji strip. */
+    private val toolbarButtons by lazy {
+        listOf<View>(
+            binding.toolbarLanguage,
+            binding.btnEmoji,
+            binding.toolbarTextTools,
+            binding.btnClipboard,
+            binding.toolbarFont,
+            binding.toolbarEdit,
+            binding.toolbarExpand
+        )
+    }
+
+    private data class FeatureShortcut(
+        val title: String,
+        val icon: String,
+        val label: String = title
+    )
 
     val viewBlank1: View get() = binding.blank1
     val viewBlank2: View get() = binding.blank2
@@ -574,12 +594,19 @@ class KeyboardView(
             binding.toolbarTextTools.setOnClickListener { openStylishDecorationsPanel() }
             binding.btnCloseTextStyles.setOnClickListener { hideTextStylePanel() }
             buildTextStyleOptions()
+            buildFeatureShortcuts()
             setupStylishDecorationsPanel()
             binding.toolbarFont.setOnClickListener { toggleTextStylePanel() }
             binding.toolbarEdit.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
+            binding.toolbarExpand.setOnClickListener { toggleFeaturePanel() }
+            binding.toolbarExpand.setOnLongClickListener {
+                toggleFeaturePanel()
+                true
+            }
             binding.flashboardPill.setOnClickListener { restoreFromFlashboard() }
             binding.textEditorPanel.root.layoutParams.height = rowHeight * 6
             binding.textEditorPanel.editorBack.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
+            binding.featurePanel.btnFeatureBack.setOnClickListener { toggleFeaturePanel() }
             binding.textEditorPanel.editorCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
             binding.textEditorPanel.editorCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
             binding.textEditorPanel.editorCursorUp.setOnClickListener { clickListener.functionClick(Function.CURSOR_UP) }
@@ -1097,6 +1124,78 @@ class KeyboardView(
         }
     }
 
+    private fun buildFeatureShortcuts() {
+        val shortcuts = listOf(
+            FeatureShortcut("Language", "En"),
+            FeatureShortcut("Emoji", "☺"),
+            FeatureShortcut("Stylish Decorations", "✧"),
+            FeatureShortcut("Clipboard", "▢"),
+            FeatureShortcut("Stylish Fonts", "Aa"),
+            FeatureShortcut("Text Editor", "✎"),
+            FeatureShortcut("Menu", "▦")
+        )
+        val grid = binding.featurePanel.featureItems
+        grid.removeAllViews()
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        shortcuts.forEach { shortcut ->
+            val tile = FrameLayout(context).apply {
+                background = AppCompatResources.getDrawable(context, R.drawable.bg_feature_circle)
+                isClickable = true
+                isFocusable = true
+                contentDescription = shortcut.label
+                setOnLongClickListener {
+                    val data = android.content.ClipData.newPlainText("toolbar", shortcut.title)
+                    startDragAndDrop(data, DragShadowBuilder(this), this, 0)
+                    true
+                }
+                setOnClickListener {
+                    when (shortcut.title) {
+                        "Language" -> clickListener.functionClick(Function.LANG)
+                        "Emoji" -> toggleEmojiView(true)
+                        "Clipboard" -> clickListener.featureClick("Clipboard")
+                        "Stylish Fonts" -> openTextStylePanel()
+                        "Stylish Decorations" -> openStylishDecorationsPanel()
+                        "Text Editor" -> clickListener.functionClick(Function.EDIT_TOOLBAR)
+                        "Menu" -> toggleFeaturePanel()
+                    }
+                }
+            }
+            val iconResource = when (shortcut.title) {
+                "Emoji" -> R.drawable.ic_emoji_smile
+                "Stylish Decorations" -> R.drawable.ic_photo_style
+                "Clipboard" -> R.drawable.ic_clipboard
+                "Stylish Fonts" -> R.drawable.ic_stylish_font
+                "Text Editor" -> R.drawable.ic_text_editor
+                else -> 0
+            }
+            if (iconResource != 0) {
+                tile.addView(ImageView(context).apply {
+                    setImageResource(iconResource)
+                    imageTintList = ColorStateList.valueOf(Color.WHITE)
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setPadding(dp(15), dp(15), dp(15), dp(15))
+                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
+            } else {
+                tile.addView(TextView(context).apply {
+                    text = shortcut.icon
+                    textSize = if (shortcut.icon == "Aa") 23f else 20f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
+            }
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(0, 1f),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply {
+                width = 0
+                height = dp(72)
+                setMargins(dp(2), dp(6), dp(2), dp(6))
+            }
+            grid.addView(tile, params)
+        }
+    }
+
     private fun setupStylishDecorationsPanel() {
         val panel = binding.root.findViewById<LinearLayout>(R.id.stylish_decorations_panel)
         val grid = binding.root.findViewById<GridLayout>(R.id.stylish_decorations_grid)
@@ -1171,6 +1270,7 @@ class KeyboardView(
         binding.topBar.visibility = GONE
         clickListener.menuStateChanged(false)
         binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
@@ -1252,6 +1352,7 @@ class KeyboardView(
         binding.clipboardView.root.visibility = GONE
         binding.numpadView.root.visibility = GONE
         binding.editToolbar.root.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = if (show) GONE else VISIBLE
         if (show) clickListener.menuStateChanged(false)
@@ -1265,6 +1366,49 @@ class KeyboardView(
             binding.textStylePanel.translationX = 0f
         }
     }
+
+    private fun toggleFeaturePanel() {
+        val show = binding.featurePanel.root.visibility != VISIBLE
+        if (show) {
+            val toolbarHeight = binding.topBar.height.takeIf { it > 0 }
+                ?: (46 * resources.displayMetrics.density).toInt()
+            // Rebuild on open so the menu cannot retain an empty/stale GridLayout after
+            // another panel has been shown, and keep enough height for the shortcut tiles.
+            buildFeatureShortcuts()
+            binding.featurePanel.featureItems.visibility = VISIBLE
+            val availableHeight = (keyboardReplacementHeight() - toolbarHeight)
+                .coerceAtLeast((rowHeight * 4).coerceAtLeast(220))
+            setPanelHeight(binding.featurePanel.root, availableHeight)
+        }
+        binding.textStylePanel.visibility = GONE
+        binding.editToolbar.root.visibility = GONE
+        binding.textEditorPanel.root.visibility = GONE
+        binding.emojiView.root.visibility = GONE
+        binding.clipboardView.root.visibility = GONE
+        binding.numpadView.root.visibility = GONE
+        binding.topBar.visibility = VISIBLE
+        binding.featurePanel.root.visibility = if (show) VISIBLE else GONE
+        if (show) binding.featurePanel.root.bringToFront()
+        featureMenuOpen = show
+        applyFeatureMenuState(show)
+        clickListener.menuStateChanged(false)
+        setEmojiQuickAccessVisible(!show)
+        setKeyboardRowsVisible(!show)
+        if (show) {
+            animatePanelInFromRight(binding.featurePanel.root)
+        } else {
+            binding.featurePanel.root.alpha = 1f
+            binding.featurePanel.root.translationX = 0f
+        }
+    }
+
+    private fun applyFeatureMenuState(open: Boolean) {
+        toolbarButtonViews.forEach { it.visibility = VISIBLE }
+        binding.toolbarExpand.visibility = VISIBLE
+        if (open) binding.suggestionContainer.root.visibility = GONE
+    }
+
+    val isFeatureMenuOpen: Boolean get() = featureMenuOpen
 
     fun openTextStylePanel() {
         if (binding.textStylePanel.visibility != VISIBLE) toggleTextStylePanel()
@@ -1860,6 +2004,7 @@ class KeyboardView(
             return
         }
         binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
@@ -1877,6 +2022,7 @@ class KeyboardView(
         if (!::binding.isInitialized) return
         val panelHeight = if (visible) keyboardReplacementHeight() else 0
         binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.calculatorView.root.visibility = GONE
         binding.topBar.visibility = if (visible) GONE else VISIBLE
         setEmojiQuickAccessVisible(!visible)
@@ -1908,6 +2054,7 @@ class KeyboardView(
         }
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.topBar.visibility = if (visible) GONE else VISIBLE
         if (visible) clickListener.menuStateChanged(false)
         setEmojiQuickAccessVisible(!visible)
@@ -1937,6 +2084,7 @@ class KeyboardView(
 
         val managedViews = listOf(
             binding.topBar,
+            binding.featurePanel.root,
             binding.textStylePanel,
             binding.editToolbar.root,
             binding.emojiQuickAccess,
@@ -2052,10 +2200,15 @@ class KeyboardView(
         emojiPanel.animate().cancel()
         binding.calculatorView.root.animate().cancel()
         binding.textStylePanel.visibility = GONE
+        binding.featurePanel.root.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
         binding.textEditorPanel.root.visibility = GONE
         binding.topBar.visibility = if (visible) GONE else VISIBLE
+        if (featureMenuOpen) {
+            featureMenuOpen = false
+            applyFeatureMenuState(false)
+        }
         if (visible) {
             clickListener.menuStateChanged(false)
             binding.emojiView.emojiCategoriesScroll.visibility = VISIBLE
@@ -2100,6 +2253,7 @@ class KeyboardView(
     fun toggleClipboardView(visible: Boolean) {
         if (!::binding.isInitialized) return
         val panelHeight = if (visible) keyboardReplacementHeight() else 0
+        binding.featurePanel.root.visibility = GONE
         if (visible) {
             binding.topBar.visibility = GONE
             setEmojiQuickAccessVisible(false)
@@ -2164,6 +2318,7 @@ class KeyboardView(
 
     // Expose top bar and suggestion views for IME to control
     val topBarView: LinearLayout get() = binding.topBar
+    val toolbarExpandView: View get() = binding.toolbarExpand
     val emojiButtonView: ImageView get() = binding.btnEmoji
     val clipboardButtonView: ImageView get() = binding.btnClipboard
     val toolbarButtonViews: List<View> get() = listOf(
