@@ -238,7 +238,7 @@
         layout="@layout/text_editor_panel"
         android:visibility="gone" />
 
-    <unicode.sinhala.keyboard.EmojiEdgeStretchScrollView
+    <unicode.sinhala.keyboard.ElasticHorizontalScrollView
         android:id="@+id/emoji_quick_access"
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -253,7 +253,7 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingHorizontal="4dp" />
-    </unicode.sinhala.keyboard.EmojiEdgeStretchScrollView>
+    </unicode.sinhala.keyboard.ElasticHorizontalScrollView>
 
     <FrameLayout
         android:layout_width="match_parent"
