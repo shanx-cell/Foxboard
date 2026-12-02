@@ -2,7 +2,7 @@
 <resources>
     <color name="keyboard_background">#000000</color>
     <color name="keyboard_light_background">#E8EAED</color>
-    <color name="keyboard_key">#2B2B2D</color>
+    <color name="keyboard_key">#262626</color>
     <color name="keyboard_key_emphasis">#252527</color>
     <color name="keyboard_key_emphasis_pressed">#1B1B1D</color>
     <color name="keyboard_light_key">#FFFFFF</color>
