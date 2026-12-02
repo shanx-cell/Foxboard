@@ -32,10 +32,10 @@
 
         <ImageView
             android:id="@+id/btn_close_clipboard"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:padding="11dp"
-            android:src="@drawable/ic_keyboard_arrow_left"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:padding="13dp"
+            android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="#FFFFFFFF"
             android:background="@drawable/bg_clipboard_back_button"
             android:contentDescription="Back" />
@@ -47,7 +47,7 @@
             android:layout_marginStart="8dp"
             android:text="Clips"
             android:textColor="#FFFFFFFF"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
 
         <ImageView
             android:id="@+id/btn_clipboard_filter"
@@ -65,9 +65,10 @@
             android:layout_height="44dp"
             android:layout_marginStart="3dp"
             android:padding="10dp"
-            android:src="@drawable/ic_clipboard_shot"
+            android:src="@drawable/ic_clipboard"
+            android:tint="#FFFFFFFF"
             android:background="@drawable/bg_clipboard_action_circle"
-            android:contentDescription="Clip image" />
+            android:contentDescription="Clipboard" />
 
         <ImageView
             android:id="@+id/btn_clipboard_settings"

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -134,10 +135,10 @@ class ClipboardAdapter(
 
     private inner class ItemHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tvText: TextView = itemView.findViewById(R.id.tv_clip_text)
-        private val tvType: TextView = itemView.findViewById(R.id.tv_clip_type)
+        private val tvType: ImageView = itemView.findViewById(R.id.tv_clip_type)
         private val actions: View = itemView.findViewById(R.id.clip_actions)
-        private val actionOne: TextView = itemView.findViewById(R.id.tv_clip_action_one)
-        private val actionTwo: TextView = itemView.findViewById(R.id.tv_clip_action_two)
+        private val actionOne: ImageView = itemView.findViewById(R.id.tv_clip_action_one)
+        private val actionTwo: ImageView = itemView.findViewById(R.id.tv_clip_action_two)
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
@@ -146,19 +147,28 @@ class ClipboardAdapter(
             val density = itemView.resources.displayMetrics.density
             fun dp(value: Int) = (value * density).toInt()
             tvType.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
-            tvType.text = when {
-                isUrl -> "↗"
-                isPhone -> "☎"
-                else -> ""
+            if (isUrl || isPhone) {
+                tvType.setImageResource(
+                    if (isUrl) R.drawable.ic_clipboard_link else R.drawable.ic_clipboard_phone
+                )
             }
             actions.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
+            val textLayout = tvText.layoutParams as FrameLayout.LayoutParams
+            textLayout.gravity = if (isUrl || isPhone) {
+                Gravity.TOP or Gravity.START
+            } else {
+                Gravity.CENTER_VERTICAL
+            }
+            tvText.layoutParams = textLayout
             tvText.setPadding(
                 dp(if (isUrl || isPhone) 42 else 12), dp(9),
-                dp(if (isUrl || isPhone) 54 else 12), dp(9)
+                dp(12), dp(if (isUrl || isPhone) 42 else 9)
             )
-            actionOne.text = if (isUrl) "↗" else "☎"
+            actionOne.setImageResource(
+                if (isUrl) R.drawable.ic_clipboard_open else R.drawable.ic_clipboard_phone
+            )
             actionTwo.visibility = if (isPhone) View.VISIBLE else View.GONE
-            actionTwo.text = "✉"
+            actionTwo.setImageResource(R.drawable.ic_clipboard_message)
             itemView.isSelected = selectedId == item.id
             itemView.setOnClickListener { onItemClick(item) }
             itemView.setOnLongClickListener {
