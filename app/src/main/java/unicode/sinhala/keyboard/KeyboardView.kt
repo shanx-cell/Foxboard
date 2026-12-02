@@ -1238,19 +1238,6 @@ class KeyboardView(
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(4), 0, dp(4), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-            if (!isDisable) {
-                val lock = ImageView(context).apply {
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(Color.BLACK)
-                    }
-                    setImageResource(R.drawable.ic_lock_white)
-                    scaleType = ImageView.ScaleType.CENTER
-                    contentDescription = "Locked decoration"
-                    isClickable = false
-                }
-                tile.addView(lock, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER))
-            }
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(gridIndex / 3, 1f),
                 GridLayout.spec(gridIndex % 3, 1f)
