@@ -31,6 +31,7 @@ import androidx.core.view.isVisible
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -207,7 +208,6 @@ class KeyboardView(
     private var calculatorExpression = ""
     private var featureMenuOpen = false
     private var stylishPanelAnimationToken = 0
-    private var clipboardPanelAnimationToken = 0
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -965,19 +965,9 @@ class KeyboardView(
             )
             clipboardAdapter = localClipboardAdapter
 
+            binding.clipboardView.clipboardRecycler.setHasFixedSize(true)
             binding.clipboardView.clipboardRecycler.layoutManager =
-                (GridLayoutManager(context, 2).apply {
-                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                        override fun getSpanSize(position: Int): Int =
-                            if (clipboardAdapter?.getItemViewType(position) == ClipboardAdapter.TYPE_HEADER) 2 else 1
-                    }
-                })
-            binding.clipboardView.clipboardRecycler.itemAnimator?.apply {
-                moveDuration = 240L
-                addDuration = 180L
-                removeDuration = 160L
-                changeDuration = 120L
-            }
+                StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
             binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
@@ -2328,48 +2318,29 @@ class KeyboardView(
             setKeyboardRowsVisible(false)
             binding.numpadView.root.visibility = GONE
             binding.emojiView.root.visibility = GONE
-            animateClipboardPanelIn(binding.clipboardView.root)
+            val panel = binding.clipboardView.root
+            panel.animate().cancel()
+            panel.alpha = 1f
+            panel.translationX = 0f
+            panel.translationY = 0f
+            panel.visibility = VISIBLE
             binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
             refreshClipboardList()
         } else {
             val panel = binding.clipboardView.root
-            val animationToken = ++clipboardPanelAnimationToken
             panel.animate().cancel()
-            panel.animate()
-                .translationY(panel.height.toFloat().coerceAtLeast(keyboardReplacementHeight().toFloat()))
-                .setDuration(334L)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    if (animationToken == clipboardPanelAnimationToken) {
-                        panel.visibility = GONE
-                        panel.alpha = 1f
-                        panel.translationX = 0f
-                        panel.translationY = 0f
-                        binding.topBar.visibility = VISIBLE
-                        restoreMainKeyboard()
-                    }
-                }
-                .start()
+            panel.visibility = GONE
+            panel.alpha = 1f
+            panel.translationX = 0f
+            panel.translationY = 0f
+            binding.topBar.visibility = VISIBLE
+            restoreMainKeyboard()
             selectedClipboardItem = null
             binding.clipboardView.clipboardActionRail.visibility = GONE
             clipboardAdapter?.clearSelection()
             binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
             binding.numpadView.root.visibility = GONE
         }
-    }
-
-    private fun animateClipboardPanelIn(panel: View) {
-        ++clipboardPanelAnimationToken
-        panel.animate().cancel()
-        panel.visibility = VISIBLE
-        panel.alpha = 1f
-        panel.translationX = 0f
-        panel.translationY = panel.height.toFloat().coerceAtLeast(keyboardReplacementHeight().toFloat())
-        panel.animate()
-            .translationY(0f)
-            .setDuration(267L)
-            .setInterpolator(DecelerateInterpolator(1.5f))
-            .start()
     }
 
     // Expose top bar and suggestion views for IME to control

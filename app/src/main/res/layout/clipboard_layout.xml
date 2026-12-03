@@ -9,7 +9,7 @@
     <LinearLayout
         android:id="@+id/clipboard_header"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="45dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="4dp">
@@ -32,8 +32,8 @@
 
         <ImageView
             android:id="@+id/btn_close_clipboard"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
             android:padding="8dp"
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="#FFFFFFFF"
@@ -44,15 +44,15 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="5dp"
             android:text="Clips"
             android:textColor="#FFFFFFFF"
             android:textSize="20sp" />
 
         <ImageView
             android:id="@+id/btn_clipboard_filter"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="3dp"
             android:padding="8dp"
             android:src="@drawable/ic_clipboard_filter"
@@ -61,8 +61,8 @@
 
         <ImageView
             android:id="@+id/btn_clipboard_shot"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="3dp"
             android:padding="8dp"
             android:src="@drawable/ic_clipboard"
@@ -72,8 +72,8 @@
 
         <ImageView
             android:id="@+id/btn_clipboard_settings"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="3dp"
             android:padding="8dp"
             android:src="@drawable/ic_clipboard_settings"
@@ -104,7 +104,8 @@
             android:id="@+id/clipboard_recycler"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="2dp" />
+            android:padding="2.5dp"
+            android:clipToPadding="false" />
 
         <LinearLayout
             android:id="@+id/clipboard_action_rail"

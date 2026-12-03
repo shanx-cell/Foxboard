@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import unicode.sinhala.com.R
 
 class ClipboardAdapter(
@@ -121,6 +122,8 @@ class ClipboardAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val row = rows[position]
+        (holder.itemView.layoutParams as? StaggeredGridLayoutManager.LayoutParams)?.isFullSpan =
+            holder is HeaderHolder
         if (holder is HeaderHolder) holder.bind(row.header.orEmpty())
         else if (holder is ItemHolder) row.item?.let(holder::bind)
     }
@@ -146,8 +149,9 @@ class ClipboardAdapter(
         private val actionTwo: ImageView = itemView.findViewById(R.id.tv_clip_action_two)
 
         fun bind(item: ClipboardItem) {
-            tvText.text = item.text
-            val clipText = item.text.trim()
+            val displayText = item.text
+            tvText.text = if (displayText.length > 100) displayText.take(100) + "..." else displayText
+            val clipText = displayText.trim()
             val isUrl = Patterns.WEB_URL.matcher(clipText).matches()
             val isPhone = !isUrl && clipText.matches(Regex("[+0-9][0-9 ().-]{6,}"))
             val density = itemView.resources.displayMetrics.density
@@ -167,8 +171,8 @@ class ClipboardAdapter(
             }
             tvText.layoutParams = textLayout
             tvText.setPadding(
-                dp(if (isUrl || isPhone) 32 else 6), dp(9),
-                dp(6), dp(if (isUrl || isPhone) 42 else 9)
+                dp(if (isUrl || isPhone) 32 else 10), dp(10),
+                dp(10), dp(if (isUrl || isPhone) 42 else 10)
             )
             actionOne.setImageResource(
                 if (isUrl) R.drawable.ic_clipboard_open else R.drawable.ic_clipboard_phone
