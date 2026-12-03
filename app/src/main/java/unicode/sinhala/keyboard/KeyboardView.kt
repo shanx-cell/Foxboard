@@ -590,6 +590,7 @@ class KeyboardView(
             binding.lang.setOnClickListener { clickListener.functionClick(Function.LANG) }
             binding.toolbarLanguage.setOnClickListener { clickListener.functionClick(Function.LANG) }
             binding.toolbarTextTools.setOnClickListener { openStylishDecorationsPanel() }
+            binding.btnBackTextStylesLeft.setOnClickListener { hideTextStylePanel() }
             binding.btnCloseTextStyles.setOnClickListener { hideTextStylePanel() }
             buildTextStyleOptions()
             buildFeatureShortcuts()
