@@ -1133,8 +1133,7 @@ class KeyboardView(
                 }
             }
             tile.addView(ImageView(context).apply {
-                setImageResource(R.drawable.ic_check)
-                imageTintList = ColorStateList.valueOf(Color.BLACK)
+                setImageResource(R.drawable.ic_stylish_font_check)
                 visibility = if (active) VISIBLE else GONE
             }, FrameLayout.LayoutParams(dp(25), dp(25), Gravity.CENTER_VERTICAL).apply {
                 marginStart = dp(8)
