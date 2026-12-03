@@ -1088,6 +1088,8 @@ class KeyboardView(
                 clickListener.functionClick(Function.PANEL)
             }
 
+            applyNumpadTheme()
+
             binding.numpadView.numBackspace.setOnTouchListener(backspaceTouchListener)
             binding.numpadView.numAction.setOnClickListener { clickListener.functionClick(Function.ACTION) }
             binding.numpadView.numExtraAction.setOnClickListener { clickListener.specialClick(" ") }
@@ -2025,6 +2027,60 @@ class KeyboardView(
         setEmojiQuickAccessVisible(false)
     }
 
+    private fun applyNumpadTheme() {
+        val themedContext = keyboardThemeContext ?: context
+        val foregroundValue = TypedValue()
+        val foregroundColor = if (
+            themedContext.theme.resolveAttribute(R.attr.foreground, foregroundValue, true)
+        ) foregroundValue.data else primaryTextColor
+
+        fun themedDrawable(resourceId: Int) =
+            AppCompatResources.getDrawable(themedContext, resourceId)?.mutate()
+
+        val backgroundValue = TypedValue()
+        if (themedContext.theme.resolveAttribute(R.attr.fox_background, backgroundValue, true)) {
+            binding.numpadView.root.setBackgroundColor(backgroundValue.data)
+        }
+
+        listOf(
+            binding.numpadView.num1, binding.numpadView.num2, binding.numpadView.num3,
+            binding.numpadView.num4, binding.numpadView.num5, binding.numpadView.num6,
+            binding.numpadView.num7, binding.numpadView.num8, binding.numpadView.num9,
+            binding.numpadView.num0
+        ).forEach { button ->
+            button.background = themedDrawable(R.drawable.key_background_normal)
+            button.setTextColor(foregroundColor)
+        }
+
+        listOf(
+            binding.numpadView.numPlus, binding.numpadView.numMinus,
+            binding.numpadView.numMultiply, binding.numpadView.numDivide
+        ).forEach { button ->
+            button.background = null
+            button.setTextColor(foregroundColor)
+        }
+        (binding.numpadView.numPlus.parent as? View)?.background =
+            themedDrawable(R.drawable.key_background_emphasis)
+
+        listOf(
+            binding.numpadView.numPercent, binding.numpadView.numEquals,
+            binding.numpadView.numComma, binding.numpadView.numDot,
+            binding.numpadView.numSymbolToggle
+        ).forEach { button ->
+            button.background = themedDrawable(R.drawable.key_background_emphasis)
+            button.setTextColor(foregroundColor)
+        }
+        binding.numpadView.numAbc.setTextColor(foregroundColor)
+
+        binding.numpadView.numExtraAction.background = themedDrawable(R.drawable.key_background_function)
+        binding.numpadView.numBackspace.background = themedDrawable(R.drawable.key_background_function)
+        binding.numpadView.numAction.background = themedDrawable(R.drawable.key_background_enter)
+        val iconTint = ColorStateList.valueOf(foregroundColor)
+        binding.numpadView.numExtraAction.imageTintList = iconTint
+        binding.numpadView.numBackspace.imageTintList = iconTint
+        binding.numpadView.numAction.imageTintList = iconTint
+    }
+
     fun toggleNumpadView(visible: Boolean) {
         if (!::binding.isInitialized) return
         val panelHeight = if (visible) keyboardReplacementHeight() else 0
@@ -2035,6 +2091,7 @@ class KeyboardView(
         setEmojiQuickAccessVisible(!visible)
         isNumpadMode = visible
         if (visible) {
+            applyNumpadTheme()
             setPanelHeight(binding.numpadView.root, panelHeight)
             setKeyboardRowsVisible(false)
             binding.emojiView.root.visibility = GONE
