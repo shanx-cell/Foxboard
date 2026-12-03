@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -66,6 +68,7 @@ class KeyboardView(
     private var numberRowConfiguredHeight: Int? = null
     private var numberRowConfiguredTextSize: Int? = null
     private var keyboardThemeContext: Context? = null
+    private val editorControlRepeatHandler = Handler(Looper.getMainLooper())
 
     private val primaryTextColor: Int
         get() = if (darkTheme) Color.WHITE else Color.rgb(32, 33, 36)
@@ -613,18 +616,18 @@ class KeyboardView(
             binding.textEditorPanel.root.layoutParams.height = rowHeight * 6
             binding.textEditorPanel.editorBack.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
             binding.featurePanel.btnFeatureBack.setOnClickListener { toggleFeaturePanel() }
-            binding.textEditorPanel.editorCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
-            binding.textEditorPanel.editorCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
-            binding.textEditorPanel.editorCursorUp.setOnClickListener { clickListener.functionClick(Function.CURSOR_UP) }
-            binding.textEditorPanel.editorCursorDown.setOnClickListener { clickListener.functionClick(Function.CURSOR_DOWN) }
+            setRepeatingEditorControl(binding.textEditorPanel.editorCursorLeft) { clickListener.functionClick(Function.CURSOR_LEFT) }
+            setRepeatingEditorControl(binding.textEditorPanel.editorCursorRight) { clickListener.functionClick(Function.CURSOR_RIGHT) }
+            setRepeatingEditorControl(binding.textEditorPanel.editorCursorUp) { clickListener.functionClick(Function.CURSOR_UP) }
+            setRepeatingEditorControl(binding.textEditorPanel.editorCursorDown) { clickListener.functionClick(Function.CURSOR_DOWN) }
             binding.textEditorPanel.editorSelect.setOnClickListener { clickListener.functionClick(Function.SELECT_TOGGLE) }
             binding.textEditorPanel.editorCut.setOnClickListener { clickListener.functionClick(Function.CUT) }
             binding.textEditorPanel.editorCopy.setOnClickListener { clickListener.functionClick(Function.COPY) }
             binding.textEditorPanel.editorPaste.setOnClickListener { clickListener.functionClick(Function.PASTE) }
-            binding.textEditorPanel.editorSelectAll.setOnClickListener { clickListener.functionClick(Function.SELECT_ALL) }
+            binding.textEditorPanel.editorSelectAll.setOnClickListener { clickListener.functionClick(Function.EDITOR_SELECT_ALL) }
             binding.textEditorPanel.editorLineStart.setOnClickListener { clickListener.functionClick(Function.CURSOR_LINE_START) }
             binding.textEditorPanel.editorLineEnd.setOnClickListener { clickListener.functionClick(Function.CURSOR_LINE_END) }
-            binding.textEditorPanel.editorDelete.setOnClickListener { clickListener.functionClick(Function.BACKSPACE) }
+            setRepeatingEditorControl(binding.textEditorPanel.editorDelete) { clickListener.functionClick(Function.BACKSPACE) }
             binding.editToolbar.editCursorLeft.setOnClickListener { clickListener.functionClick(Function.CURSOR_LEFT) }
             binding.editToolbar.editCursorRight.setOnClickListener { clickListener.functionClick(Function.CURSOR_RIGHT) }
             binding.editToolbar.editSelectWord.setOnClickListener { clickListener.functionClick(Function.SELECT_WORD) }
@@ -2144,10 +2147,39 @@ class KeyboardView(
     val isTextEditorVisible: Boolean
         get() = ::binding.isInitialized && binding.textEditorPanel.root.isVisible
 
+    private fun setRepeatingEditorControl(view: View, action: () -> Unit) {
+        val repeatAction = object : Runnable {
+            override fun run() {
+                if (!view.isPressed) return
+                action()
+                editorControlRepeatHandler.postDelayed(this, 50L)
+            }
+        }
+        view.setOnClickListener { action() }
+        view.setOnTouchListener { touchedView, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    editorControlRepeatHandler.removeCallbacks(repeatAction)
+                    touchedView.isPressed = true
+                    touchedView.performClick()
+                    editorControlRepeatHandler.postDelayed(repeatAction, 400L)
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    editorControlRepeatHandler.removeCallbacks(repeatAction)
+                    touchedView.isPressed = false
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
     fun setEditorSelectionMode(enabled: Boolean) {
         if (!::binding.isInitialized) return
-        binding.textEditorPanel.editorSelect.text = if (enabled) "DONE" else "SELECT"
         binding.textEditorPanel.editorSelect.isSelected = enabled
+        binding.textEditorPanel.editorSelect.setTextColor(if (enabled) Color.WHITE else primaryTextColor)
+        binding.textEditorPanel.editorSelect.setBackgroundColor(if (enabled) Color.BLUE else Color.TRANSPARENT)
     }
 
     fun toggleFlashboard() {

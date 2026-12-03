@@ -2,6 +2,7 @@ package unicode.sinhala.keyboard
 
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
+import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
@@ -116,8 +117,6 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     private var activeTextStyle: Int = -1
     private var activeDecoration: Int = -1
     private var editorSelectionMode = false
-    private var editorSelectionAnchor = -1
-    private var editorSelectionCursor = -1
 
     private val featureResultReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -1438,7 +1437,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 lastChar = null
                 resetSinglishCompositionState()
                 mComposing = ""
-                resetEditorSelectionMode()
+                if (!keyboardView.isTextEditorVisible) resetEditorSelectionMode()
                 updateCapsForInputText()
             }
             Function.EDIT_TOOLBAR -> {
@@ -1457,15 +1456,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 performEditContextAction(android.R.id.selectAll)
                 resetEditorSelectionMode()
             }
+            Function.EDITOR_SELECT_ALL -> selectAllFromTextEditor()
             Function.COPY -> copySelectionToClipboardAndShow()
-            Function.CUT -> {
-                performEditContextAction(android.R.id.cut)
-                resetEditorSelectionMode()
-            }
-            Function.PASTE -> {
-                performEditContextAction(android.R.id.paste)
-                resetEditorSelectionMode()
-            }
+            Function.CUT -> cutSelectionToClipboard()
+            Function.PASTE -> pasteFromClipboard()
             Function.UNDO -> if (Build.VERSION.SDK_INT >= 23) performEditContextAction(android.R.id.undo)
             Function.REDO -> if (Build.VERSION.SDK_INT >= 23) performEditContextAction(android.R.id.redo)
             Function.PANEL -> {
@@ -1866,84 +1860,21 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
     }
 
-    override fun moveRight() {
-        resetSinglishCompositionState()
-        val ic = currentInputConnection
-        if (ic != null) {
-            try {
-                val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
-                val text = extracted.text.toString()
-                val selectionStart = extracted.selectionStart.coerceIn(0, text.length)
-                val selectionEnd = extracted.selectionEnd.coerceIn(0, text.length)
-                if (!editorSelectionMode && selectionStart != selectionEnd) {
-                    ic.setSelection(maxOf(selectionStart, selectionEnd), maxOf(selectionStart, selectionEnd))
-                    return
-                }
-                val cursor = if (editorSelectionMode) {
-                    editorSelectionCursor.coerceIn(0, text.length)
-                } else selectionEnd
-                val next = TextEditingUtils.nextGraphemeBoundary(text, cursor)
-                if (next != cursor) setEditorCursor(ic, next, text.length)
-            } catch (t: Throwable) {
-                Log.e("IME", "moveRight failed", t)
-            }
-        } else {
-            Log.w("IME", "currentInputConnection is null in moveRight")
-        }
-    }
+    override fun moveRight() = sendEditorKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT)
 
-    override fun moveLeft() {
-        resetSinglishCompositionState()
-        val ic = currentInputConnection
-        if (ic != null) {
-            try {
-                val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
-                val text = extracted.text.toString()
-                val selectionStart = extracted.selectionStart.coerceIn(0, text.length)
-                val selectionEnd = extracted.selectionEnd.coerceIn(0, text.length)
-                if (!editorSelectionMode && selectionStart != selectionEnd) {
-                    ic.setSelection(minOf(selectionStart, selectionEnd), minOf(selectionStart, selectionEnd))
-                    return
-                }
-                val cursor = if (editorSelectionMode) {
-                    editorSelectionCursor.coerceIn(0, text.length)
-                } else selectionStart
-                val previous = TextEditingUtils.previousGraphemeBoundary(text, cursor)
-                if (previous != cursor) setEditorCursor(ic, previous, text.length)
-            } catch (t: Throwable) {
-                Log.e("IME", "moveLeft failed", t)
-            }
-        } else {
-            Log.w("IME", "currentInputConnection is null in moveLeft")
-        }
-    }
+    override fun moveLeft() = sendEditorKeyDown(KeyEvent.KEYCODE_DPAD_LEFT)
 
-    private fun setEditorCursor(ic: android.view.inputmethod.InputConnection, cursor: Int, textLength: Int) {
-        val target = cursor.coerceIn(0, textLength)
-        if (editorSelectionMode) {
-            val anchor = editorSelectionAnchor.coerceIn(0, textLength)
-            editorSelectionCursor = target
-            ic.setSelection(anchor, target)
-        } else {
-            ic.setSelection(target, target)
+    private fun sendEditorKeyDown(keyCode: Int) {
+        resetSinglishCompositionState()
+        try {
+            currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        } catch (t: Throwable) {
+            Log.e("IME", "Editor key $keyCode failed", t)
         }
     }
 
     private fun moveVertically(keyCode: Int) {
-        resetSinglishCompositionState()
-        val ic = currentInputConnection ?: return
-        try {
-            val now = android.os.SystemClock.uptimeMillis()
-            val metaState = if (editorSelectionMode) KeyEvent.META_SHIFT_ON else 0
-            ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
-            ic.sendKeyEvent(KeyEvent(now, now + 1, KeyEvent.ACTION_UP, keyCode, 0, metaState))
-            if (editorSelectionMode) {
-                val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
-                if (extracted != null) editorSelectionCursor = extracted.selectionEnd.coerceIn(0, extracted.text.length)
-            }
-        } catch (t: Throwable) {
-            Log.e("IME", "Vertical cursor movement failed", t)
-        }
+        sendEditorKeyDown(keyCode)
     }
 
     private fun moveToLineBoundary(toEnd: Boolean) {
@@ -1951,51 +1882,54 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         val ic = currentInputConnection ?: return
         try {
             val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
-            val text = extracted.text.toString()
-            val start = extracted.selectionStart.coerceIn(0, text.length)
-            val end = extracted.selectionEnd.coerceIn(0, text.length)
-            val cursor = if (editorSelectionMode) editorSelectionCursor.coerceIn(0, text.length) else end
-            val target = if (toEnd) {
-                val newline = text.indexOf('\n', cursor)
-                if (newline < 0) text.length else newline
-            } else {
-                text.lastIndexOf('\n', cursor - 1) + 1
-            }
-            if (editorSelectionMode || start == end) setEditorCursor(ic, target, text.length)
-            else setEditorCursor(ic, if (toEnd) maxOf(start, end) else minOf(start, end), text.length)
+            val boundary = if (toEnd) extracted.text.length else 0
+            ic.setSelection(boundary, boundary)
         } catch (t: Throwable) {
-            Log.e("IME", "Line-boundary cursor movement failed", t)
+            Log.e("IME", "Document-boundary cursor movement failed", t)
         }
     }
 
     private fun toggleEditorSelectionMode() {
         val ic = currentInputConnection ?: return
-        if (editorSelectionMode) {
-            editorSelectionMode = false
-            editorSelectionAnchor = -1
-            editorSelectionCursor = -1
-        } else {
-            try {
-                val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
-                val textLength = extracted.text.length
-                val start = extracted.selectionStart.coerceIn(0, textLength)
-                val end = extracted.selectionEnd.coerceIn(0, textLength)
-                editorSelectionAnchor = start
-                editorSelectionCursor = end
-                editorSelectionMode = true
-            } catch (t: Throwable) {
-                Log.e("IME", "Unable to start selection mode", t)
-                return
+        val action = if (editorSelectionMode) KeyEvent.ACTION_UP else KeyEvent.ACTION_DOWN
+        try {
+            ic.sendKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_SHIFT_LEFT))
+            editorSelectionMode = !editorSelectionMode
+            keyboardView.setEditorSelectionMode(editorSelectionMode)
+            if (!editorSelectionMode) {
+                val extracted = ic.getExtractedText(ExtractedTextRequest(), 0)
+                if (extracted != null) {
+                    ic.setSelection(extracted.selectionStart, extracted.selectionEnd)
+                }
             }
+        } catch (t: Throwable) {
+            Log.e("IME", "Unable to toggle editor selection mode", t)
         }
-        keyboardView.setEditorSelectionMode(editorSelectionMode)
     }
 
     private fun resetEditorSelectionMode() {
+        if (editorSelectionMode) {
+            try {
+                currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT))
+            } catch (t: Throwable) {
+                Log.e("IME", "Unable to release editor selection mode", t)
+            }
+        }
         editorSelectionMode = false
-        editorSelectionAnchor = -1
-        editorSelectionCursor = -1
         if (::keyboardView.isInitialized) keyboardView.setEditorSelectionMode(false)
+    }
+
+    private fun selectAllFromTextEditor() {
+        val ic = currentInputConnection ?: return
+        toggleEditorSelectionMode()
+        try {
+            val extracted = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
+            val end = extracted.text.length
+            val start = if (editorSelectionMode) 0 else end
+            ic.setSelection(start, end)
+        } catch (t: Throwable) {
+            Log.e("IME", "Unable to select all text from editor panel", t)
+        }
     }
 
     private fun performEditContextAction(actionId: Int) {
@@ -2007,15 +1941,43 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     private fun copySelectionToClipboardAndShow() {
+        val ic = currentInputConnection ?: return
         val selectedText = try {
-            currentInputConnection?.getSelectedText(0)?.toString().orEmpty()
+            ic.getSelectedText(0)
         } catch (t: Throwable) {
             Log.e("IME", "Unable to read selected text before copy", t)
-            ""
+            null
         }
-        performEditContextAction(android.R.id.copy)
-        if (selectedText.isNotBlank()) {
-            showClipboardChip(ClipboardItem(text = selectedText))
+        if (selectedText != null) {
+            val text = selectedText.toString()
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
+            if (text.isNotBlank()) showClipboardChip(ClipboardItem(text = text))
+        }
+    }
+
+    private fun cutSelectionToClipboard() {
+        val ic = currentInputConnection ?: return
+        try {
+            val selectedText = ic.getSelectedText(0) ?: return
+            val text = selectedText.toString()
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
+            ic.commitText("", 1)
+        } catch (t: Throwable) {
+            Log.e("IME", "Unable to cut selected text", t)
+        }
+    }
+
+    private fun pasteFromClipboard() {
+        val ic = currentInputConnection ?: return
+        try {
+            val clip = (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip ?: return
+            if (clip.itemCount == 0) return
+            val text = clip.getItemAt(0).text?.toString() ?: return
+            ic.commitText(text, 1)
+        } catch (t: Throwable) {
+            Log.e("IME", "Unable to paste clipboard text", t)
         }
     }
 

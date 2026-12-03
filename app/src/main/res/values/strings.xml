@@ -33,6 +33,8 @@
     <string name="a11y_move_cursor_up_1b92ff">Move cursor up</string>
     <string name="a11y_move_to_end_of_line_59f94d">Move to end of line</string>
     <string name="a11y_move_to_start_of_line_c90b0e">Move to start of line</string>
+    <string name="a11y_move_to_end_of_text">Move to end of text</string>
+    <string name="a11y_move_to_start_of_text">Move to start of text</string>
     <string name="a11y_paste_0af9eb">Paste</string>
     <string name="a11y_paste_text_9493dd">Paste text</string>
     <string name="a11y_pin_clip_b88376">Pin clip</string>
