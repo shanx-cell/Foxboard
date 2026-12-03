@@ -150,7 +150,7 @@ class ClipboardAdapter(
 
         fun bind(item: ClipboardItem) {
             val displayText = item.text
-            tvText.text = if (displayText.length > 100) displayText.take(100) + "..." else displayText
+            tvText.text = displayText
             val clipText = displayText.trim()
             val isUrl = Patterns.WEB_URL.matcher(clipText).matches()
             val isPhone = !isUrl && clipText.matches(Regex("[+0-9][0-9 ().-]{6,}"))

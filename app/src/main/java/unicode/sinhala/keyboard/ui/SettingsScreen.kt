@@ -406,6 +406,53 @@ fun SettingsScreen() {
             }
         )
 
+        var showRecycleBin by remember { mutableStateOf(false) }
+        var recycleBinItems by remember { mutableStateOf(ClipboardHistoryManager.getRecycleBin(context)) }
+        PreferenceItem(
+            title = "Clips Recycle Bin",
+            summary = if (recycleBinItems.isEmpty()) "Empty" else "${recycleBinItems.size} deleted clip(s) available to restore",
+            onClick = {
+                recycleBinItems = ClipboardHistoryManager.getRecycleBin(context)
+                showRecycleBin = true
+            }
+        )
+        if (showRecycleBin) {
+            AlertDialog(
+                onDismissRequest = { showRecycleBin = false },
+                title = { Text("Clips Recycle Bin") },
+                text = {
+                    if (recycleBinItems.isEmpty()) {
+                        Text("Deleted clips will appear here until permanently removed.")
+                    } else {
+                        LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                            items(recycleBinItems, key = { it.id }) { item ->
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = item.text,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 3
+                                    )
+                                    TextButton(onClick = {
+                                        ClipboardHistoryManager.restoreFromRecycleBin(context, item.id)
+                                        recycleBinItems = ClipboardHistoryManager.getRecycleBin(context)
+                                        Toast.makeText(context, "Clip restored", Toast.LENGTH_SHORT).show()
+                                    }) { Text("Restore") }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        ClipboardHistoryManager.clearRecycleBin(context)
+                        recycleBinItems = emptyList()
+                        Toast.makeText(context, "Recycle Bin emptied", Toast.LENGTH_SHORT).show()
+                    }) { Text("Empty Bin") }
+                },
+                dismissButton = { TextButton(onClick = { showRecycleBin = false }) { Text("Close") } }
+            )
+        }
+
         var expirationHours by remember {
             mutableIntStateOf(ClipboardHistoryManager.getExpirationHours(context))
         }

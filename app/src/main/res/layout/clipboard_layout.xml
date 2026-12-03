@@ -123,16 +123,22 @@
                 android:layout_weight="1"
                 android:padding="10dp">
 
-                <TextView
-                    android:id="@+id/tv_clipboard_selected_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_clipboard_card"
-                    android:padding="10dp"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="12sp"
-                    android:lineSpacingExtra="1dp" />
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fillViewport="true"
+                    android:fadeScrollbars="false">
+
+                    <TextView
+                        android:id="@+id/tv_clipboard_selected_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_clipboard_card"
+                        android:padding="10dp"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="1dp" />
+                </ScrollView>
             </FrameLayout>
 
             <ScrollView

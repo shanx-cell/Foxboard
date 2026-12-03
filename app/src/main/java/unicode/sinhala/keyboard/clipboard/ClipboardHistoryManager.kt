@@ -17,6 +17,7 @@ object ClipboardHistoryManager {
 
     private const val PREF_NAME = "fox_clipboard_prefs"
     private const val KEY_ITEMS = "clipboard_items_json"
+    private const val KEY_RECYCLE_BIN = "clipboard_recycle_bin_json"
     private const val KEY_ENABLED = "clipboard_history_enabled"
     private const val KEY_EXPIRATION_HOURS = "clipboard_expiration_hours"
     private const val MAX_UNPINNED_ITEMS = 30
@@ -91,10 +92,10 @@ object ClipboardHistoryManager {
     @Synchronized
     fun deleteItem(context: Context, id: String) {
         val currentItems = getItems(context)
-        val updatedItems = deleteClipboardItemById(currentItems, id)
-        if (updatedItems !== currentItems) {
-            saveItemsInternal(context, updatedItems)
-        }
+        val deleted = currentItems.firstOrNull { it.id == id } ?: return
+        saveItemsInternal(context, deleteClipboardItemById(currentItems, id))
+        val recycleBin = getRecycleBin(context).filterNot { it.text == deleted.text } + deleted.copy(isPinned = false)
+        saveRecycleBinInternal(context, recycleBin)
     }
 
     @Synchronized
@@ -104,7 +105,39 @@ object ClipboardHistoryManager {
 
     @Synchronized
     fun clearAll(context: Context) {
+        val currentItems = getItems(context)
+        if (currentItems.isEmpty()) return
         saveItemsInternal(context, emptyList())
+        val recycleBin = getRecycleBin(context) + currentItems.map { it.copy(isPinned = false) }
+        saveRecycleBinInternal(context, recycleBin.distinctBy { it.text })
+    }
+
+    /** Deleted clips remain recoverable until the user empties the recycle bin. */
+    @Synchronized
+    fun getRecycleBin(context: Context): List<ClipboardItem> {
+        val json = getPrefs(context).getString(KEY_RECYCLE_BIN, null) ?: return emptyList()
+        val parsed = parseClipboardHistory(json, System.currentTimeMillis(), 0)
+        if (parsed.corruptDocument) {
+            getPrefs(context).edit { remove(KEY_RECYCLE_BIN) }
+            return emptyList()
+        }
+        if (parsed.needsSave) saveRecycleBinInternal(context, parsed.items)
+        return parsed.items
+    }
+
+    @Synchronized
+    fun restoreFromRecycleBin(context: Context, id: String): Boolean {
+        val bin = getRecycleBin(context)
+        val item = bin.firstOrNull { it.id == id } ?: return false
+        val restored = addClipboardItem(getItems(context), item.text, System.currentTimeMillis(), MAX_UNPINNED_ITEMS)
+        saveItemsInternal(context, restored.items)
+        saveRecycleBinInternal(context, deleteClipboardItemById(bin, id))
+        return true
+    }
+
+    @Synchronized
+    fun clearRecycleBin(context: Context) {
+        saveRecycleBinInternal(context, emptyList())
     }
 
     fun getLatestClipIfRecent(context: Context, maxAgeMs: Long = 60_000L): ClipboardItem? {
@@ -118,5 +151,9 @@ object ClipboardHistoryManager {
 
     private fun saveItemsInternal(context: Context, items: List<ClipboardItem>) {
         getPrefs(context).edit { putString(KEY_ITEMS, serializeClipboardHistory(items)) }
+    }
+
+    private fun saveRecycleBinInternal(context: Context, items: List<ClipboardItem>) {
+        getPrefs(context).edit { putString(KEY_RECYCLE_BIN, serializeClipboardHistory(items)) }
     }
 }
