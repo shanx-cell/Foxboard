@@ -598,7 +598,7 @@ class KeyboardView(
             binding.toolbarLanguage.setOnClickListener { clickListener.functionClick(Function.LANG) }
             binding.toolbarTextTools.setOnClickListener { openStylishDecorationsPanel() }
             binding.btnBackTextStylesLeft.setOnClickListener { hideTextStylePanel() }
-            binding.btnCloseTextStyles.setOnClickListener { hideTextStylePanel() }
+            binding.btnCloseTextStyles.setOnClickListener { openStylishDecorationsPanel() }
             buildTextStyleOptions()
             buildFeatureShortcuts()
             setupStylishDecorationsPanel()
@@ -1100,34 +1100,58 @@ class KeyboardView(
         val grid = binding.textStyleGrid
         grid.removeAllViews()
         val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val activeStyle = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getInt("active_text_style", -1)
         TextStylePresets.all.forEachIndexed { index, preset ->
-            val tile = TextView(context).apply {
-                text = preset.preview
-                textSize = if (index == 0) 18f else 20f
-                gravity = Gravity.CENTER
-                setTextColor(if (index == 0) secondaryTextColor else primaryTextColor)
+            val tile = FrameLayout(context).apply {
                 contentDescription = if (index == 0) "Default text style" else "${preset.label} text style"
                 isClickable = true
                 isFocusable = true
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 36f * density
-                    setColor(
-                        if (index == 0) Color.WHITE
-                        else if (darkTheme) Color.rgb(52, 52, 52) else Color.rgb(238, 238, 238)
-                    )
+                    cornerRadius = 100f * density
+                    setColor(Color.argb(51, 255, 255, 255))
+                }
+                val selectable = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
+                foreground = selectable.getDrawable(0)
+                selectable.recycle()
+                setOnTouchListener { view, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> view.animate().cancel().also {
+                            view.animate().scaleX(0.96f).scaleY(0.96f).setDuration(70L).start()
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> view.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(120L).start()
+                    }
+                    false
                 }
                 setOnClickListener {
                     clickListener.textStyleClick(if (index == 0) null else index)
                     hideTextStylePanel()
                 }
             }
+            val active = if (index == 0) activeStyle < 0 else activeStyle == index
+            tile.addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_check)
+                imageTintList = ColorStateList.valueOf(Color.BLACK)
+                visibility = if (active) VISIBLE else GONE
+            }, FrameLayout.LayoutParams(dp(25), dp(25), Gravity.CENTER_VERTICAL).apply {
+                marginStart = dp(8)
+            })
+            tile.addView(TextView(context).apply {
+                text = preset.preview
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setPadding(dp(8), 0, dp(8), 0)
+            }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f)
             ).apply {
                 width = 0
-                height = (54 * density).toInt()
+                height = (38 * density).toInt()
                 setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
             }
             grid.addView(tile, params)
@@ -1349,6 +1373,7 @@ class KeyboardView(
         setEmojiQuickAccessVisible(!show)
         setKeyboardRowsVisible(!show)
         if (show) {
+            buildTextStyleOptions()
             animatePanelInFromRight(binding.textStylePanel)
         } else {
             binding.textStylePanel.visibility = GONE
