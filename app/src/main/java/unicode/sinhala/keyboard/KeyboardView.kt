@@ -1214,16 +1214,10 @@ class KeyboardView(
     private fun setupStylishDecorationsPanel() {
         val panel = binding.root.findViewById<LinearLayout>(R.id.stylish_decorations_panel)
         val grid = binding.root.findViewById<GridLayout>(R.id.stylish_decorations_grid)
-        val back = binding.root.findViewById<TextView>(R.id.stylish_decorations_back)
+        val back = binding.root.findViewById<ImageView>(R.id.stylish_decorations_back)
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
 
-        back.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Color.rgb(118, 80, 196))
-        }
-        back.setTextColor(Color.WHITE)
-        back.setTypeface(Typeface.DEFAULT, Typeface.NORMAL)
         back.setOnClickListener { closeStylishDecorationsPanel() }
 
         grid.removeAllViews()
