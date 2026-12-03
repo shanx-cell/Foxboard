@@ -61,14 +61,15 @@
 
         <ImageView
             android:id="@+id/btn_abc"
-            android:layout_width="45dp"
-            android:layout_height="45dp"
-            android:background="@drawable/bg_emoji_return"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_clipboard_back_button"
             android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
-            android:padding="10dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_keyboard_arrow_left"
-            app:tint="@android:color/white" />
+            android:src="@drawable/ic_clipboard_back_arrow"
+            android:tint="#FFFFFFFF" />
 
         <unicode.sinhala.keyboard.EmojiEdgeStretchScrollView
             android:id="@+id/emoji_categories_scroll"

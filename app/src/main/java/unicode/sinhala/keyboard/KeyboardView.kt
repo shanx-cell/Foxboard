@@ -460,11 +460,10 @@ class KeyboardView(
             binding.panel.textSize = min(textSize.toFloat(), 16f)
             binding.panel.isSingleLine = true
 
-            // Calculate padding to ensure icon size scales with text size
+            // Calculate padding to keep the delete icon sized with the text.
             val density = resources.displayMetrics.density
-            // Use fitCenter to allow icons to scale UP if padding is small
+            // Use fitCenter to allow the delete icon to scale UP if padding is small.
             binding.emojiView.btnEmojiDelete.scaleType = ImageView.ScaleType.FIT_CENTER
-            binding.emojiView.btnAbc.scaleType = ImageView.ScaleType.FIT_CENTER
 
             // Target icon size based on text size (roughly matching text height)
             val targetIconSize = textSize * density
@@ -472,7 +471,6 @@ class KeyboardView(
             val padding = max(0, ((rowHeight - targetIconSize) / 2).toInt())
 
             binding.emojiView.btnEmojiDelete.setPadding(padding, padding, padding, padding)
-            binding.emojiView.btnAbc.setPadding(padding, padding, padding, padding)
 
 
             listOf(
@@ -1781,7 +1779,6 @@ class KeyboardView(
         val targetIconSize = newTextSize * density
         val padding = max(0, ((newRowHeight - targetIconSize) / 2).toInt())
         binding.emojiView.btnEmojiDelete.setPadding(padding, padding, padding, padding)
-        binding.emojiView.btnAbc.setPadding(padding, padding, padding, padding)
 
         setPanelHeight(binding.emojiView.root, keyboardReplacementHeight())
         binding.emojiView.emojiSearch.textSize = (newTextSize * 0.42f).coerceIn(13f, 18f)
