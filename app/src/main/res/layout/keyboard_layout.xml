@@ -178,14 +178,14 @@
                 android:textStyle="bold" />
             <ImageView
                 android:id="@+id/btn_close_text_styles"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:selectableItemBackgroundBorderless"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:background="@drawable/bg_clipboard_back_button"
                 android:contentDescription="@string/a11y_back_to_keyboard"
-                android:padding="12dp"
+                android:padding="8dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_keyboard_arrow_left"
-                app:tint="?attr/foreground" />
+                android:src="@drawable/ic_clipboard_back_arrow"
+                android:tint="#FFFFFFFF" />
         </LinearLayout>
         <unicode.sinhala.keyboard.ElasticVerticalScrollView
             android:layout_width="match_parent"
