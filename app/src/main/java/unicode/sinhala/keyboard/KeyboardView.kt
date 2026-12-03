@@ -1104,6 +1104,7 @@ class KeyboardView(
         val activeStyle = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getInt("active_text_style", -1)
         TextStylePresets.all.forEachIndexed { index, preset ->
+            val active = if (index == 0) activeStyle < 0 else activeStyle == index
             val tile = FrameLayout(context).apply {
                 contentDescription = if (index == 0) "Default text style" else "${preset.label} text style"
                 isClickable = true
@@ -1111,7 +1112,7 @@ class KeyboardView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 100f * density
-                    setColor(Color.argb(51, 255, 255, 255))
+                    setColor(if (active) Color.WHITE else Color.argb(51, 255, 255, 255))
                 }
                 val selectable = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
                 foreground = selectable.getDrawable(0)
@@ -1128,10 +1129,9 @@ class KeyboardView(
                 }
                 setOnClickListener {
                     clickListener.textStyleClick(if (index == 0) null else index)
-                    hideTextStylePanel()
+                    buildTextStyleOptions()
                 }
             }
-            val active = if (index == 0) activeStyle < 0 else activeStyle == index
             tile.addView(ImageView(context).apply {
                 setImageResource(R.drawable.ic_check)
                 imageTintList = ColorStateList.valueOf(Color.BLACK)
@@ -1143,7 +1143,7 @@ class KeyboardView(
                 text = preset.preview
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(if (active) Color.rgb(117, 117, 117) else Color.WHITE)
                 setPadding(dp(8), 0, dp(8), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val params = GridLayout.LayoutParams(
