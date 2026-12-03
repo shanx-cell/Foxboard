@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:minHeight="82dp"
     android:layout_margin="4dp"
@@ -11,17 +11,17 @@
 
     <ImageView
         android:id="@+id/tv_clip_type"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:layout_gravity="start|top"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
         android:scaleType="centerInside"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tv_clip_text"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:maxLines="5"
@@ -29,9 +29,9 @@
         android:textColor="#FFFFFFFF"
         android:textSize="13sp"
         android:lineSpacingExtra="1dp"
-        android:paddingStart="12dp"
+        android:paddingStart="6dp"
         android:paddingTop="9dp"
-        android:paddingEnd="12dp"
+        android:paddingEnd="6dp"
         android:paddingBottom="9dp" />
 
     <LinearLayout

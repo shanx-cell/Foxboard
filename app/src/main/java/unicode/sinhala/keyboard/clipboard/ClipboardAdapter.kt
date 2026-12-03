@@ -2,6 +2,7 @@ package unicode.sinhala.keyboard.clipboard
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.util.Patterns
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -146,8 +147,9 @@ class ClipboardAdapter(
 
         fun bind(item: ClipboardItem) {
             tvText.text = item.text
-            val isUrl = item.text.trim().startsWith("http://") || item.text.trim().startsWith("https://")
-            val isPhone = item.text.trim().matches(Regex("[+0-9][0-9 ()-]{6,}"))
+            val clipText = item.text.trim()
+            val isUrl = Patterns.WEB_URL.matcher(clipText).matches()
+            val isPhone = !isUrl && clipText.matches(Regex("[+0-9][0-9 ().-]{6,}"))
             val density = itemView.resources.displayMetrics.density
             fun dp(value: Int) = (value * density).toInt()
             tvType.visibility = if (isUrl || isPhone) View.VISIBLE else View.GONE
@@ -165,8 +167,8 @@ class ClipboardAdapter(
             }
             tvText.layoutParams = textLayout
             tvText.setPadding(
-                dp(if (isUrl || isPhone) 42 else 12), dp(9),
-                dp(12), dp(if (isUrl || isPhone) 42 else 9)
+                dp(if (isUrl || isPhone) 32 else 6), dp(9),
+                dp(6), dp(if (isUrl || isPhone) 42 else 9)
             )
             actionOne.setImageResource(
                 if (isUrl) R.drawable.ic_clipboard_open else R.drawable.ic_clipboard_phone
