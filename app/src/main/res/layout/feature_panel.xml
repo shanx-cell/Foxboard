@@ -38,15 +38,19 @@
 
         <ImageView
             android:id="@+id/btn_feature_back"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:background="@drawable/bg_clipboard_back_button"
             android:contentDescription="@string/a11y_back_to_keyboard"
-            android:src="@drawable/ic_keyboard_arrow_left" />
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_clipboard_back_arrow"
+            android:tint="#FFFFFFFF" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:gravity="center"
             android:text="@string/ui_hold_and_drag_to_customize_top_bar_f338eb"
             android:textColor="#BDBDBD"

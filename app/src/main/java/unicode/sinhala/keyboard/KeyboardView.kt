@@ -144,6 +144,13 @@ class KeyboardView(
         numberRowView?.visibility = if (visible && numberRowConfiguredEnabled == true) VISIBLE else GONE
     }
 
+    private fun restoreMainKeyboard() {
+        isNumpadMode = false
+        binding.numpadView.root.visibility = GONE
+        setKeyboardRowsVisible(true)
+        setEmojiQuickAccessVisible(true)
+    }
+
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK &&
             event.action == KeyEvent.ACTION_UP &&
@@ -1292,8 +1299,7 @@ class KeyboardView(
                     panel.alpha = 1f
                     panel.translationX = 0f
                     binding.topBar.visibility = VISIBLE
-                    setKeyboardRowsVisible(true)
-                    setEmojiQuickAccessVisible(true)
+                    restoreMainKeyboard()
                 }
             }
             .start()
@@ -1387,8 +1393,12 @@ class KeyboardView(
         featureMenuOpen = show
         applyFeatureMenuState(show)
         clickListener.menuStateChanged(false)
-        setEmojiQuickAccessVisible(!show)
-        setKeyboardRowsVisible(!show)
+        if (show) {
+            setEmojiQuickAccessVisible(false)
+            setKeyboardRowsVisible(false)
+        } else {
+            restoreMainKeyboard()
+        }
         if (show) {
             animatePanelInFromRight(binding.featurePanel.root)
         } else {
@@ -2279,15 +2289,7 @@ class KeyboardView(
                         panel.translationX = 0f
                         panel.translationY = 0f
                         binding.topBar.visibility = VISIBLE
-                        if (isNumpadMode) {
-                            binding.numpadView.root.visibility = VISIBLE
-                            setKeyboardRowsVisible(false)
-                            setEmojiQuickAccessVisible(false)
-                        } else {
-                            binding.numpadView.root.visibility = GONE
-                            setKeyboardRowsVisible(true)
-                            setEmojiQuickAccessVisible(true)
-                        }
+                        restoreMainKeyboard()
                     }
                 }
                 .start()
