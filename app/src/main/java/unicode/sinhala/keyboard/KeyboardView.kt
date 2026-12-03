@@ -944,23 +944,20 @@ class KeyboardView(
                 },
                 onItemLongClick = { item ->
                     selectedClipboardItem = item
-                    binding.clipboardView.btnClipboardPin.setImageResource(
-                        if (item.isPinned) R.drawable.ic_pin_filled else R.drawable.ic_pin_tilted
+                    binding.clipboardView.tvClipboardSelectedText.text = item.text
+                    binding.clipboardView.clipboardRecycler.visibility = GONE
+                    binding.clipboardView.tvEmptyClipboard.visibility = GONE
+                    binding.clipboardView.btnClipboardPin.setIconResource(
+                        if (item.isPinned) R.drawable.ic_clip_push_unpin else R.drawable.ic_clip_push_pin
                     )
                     binding.clipboardView.btnClipboardPin.contentDescription =
                         if (item.isPinned) "Unpin clip" else "Pin clip"
                     val rail = binding.clipboardView.clipboardActionRail
                     rail.animate().cancel()
+                    rail.alpha = 1f
+                    rail.translationX = 0f
                     rail.visibility = VISIBLE
-                    rail.alpha = 0f
-                    rail.translationX = 18f * resources.displayMetrics.density
                     rail.bringToFront()
-                    rail.animate()
-                        .alpha(1f)
-                        .translationX(0f)
-                        .setDuration(100L)
-                        .setInterpolator(DecelerateInterpolator())
-                        .start()
                 }
             )
             clipboardAdapter = localClipboardAdapter
