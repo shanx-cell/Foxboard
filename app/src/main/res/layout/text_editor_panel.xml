@@ -5,25 +5,25 @@
     android:id="@+id/text_editor_panel_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/editorBlackSurface"
     android:orientation="vertical"
     android:visibility="gone"
     tools:ignore="NestedWeights">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="40dp"
         android:background="?attr/editorBlackSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/editor_back"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_marginEnd="13dp"
-            android:background="@drawable/bg_clipboard_back_button"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
             android:contentDescription="@string/a11y_back_to_keyboard"
-            android:padding="8dp"
+            android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="#FFFFFFFF" />
@@ -33,9 +33,10 @@
             android:layout_height="match_parent"
             android:fontFamily="sans-serif-medium"
             android:gravity="center_vertical"
+            android:paddingStart="10dp"
             android:text="@string/ui_text_editor_4d9abd"
-            android:textColor="?attr/foreground"
-            android:textSize="18sp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -63,6 +64,7 @@
                     android:id="@+id/editor_cursor_left"
                     android:layout_width="48dp"
                     android:layout_height="match_parent"
+                    android:background="@drawable/editor_button_style"
                     android:contentDescription="@string/a11y_move_cursor_left_687736"
                     android:gravity="center"
                     android:text="@string/ui_single_left_pointing_angle_quotation_m_a20ff7"
@@ -81,6 +83,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1"
+                        android:background="@drawable/editor_button_style"
                         android:contentDescription="@string/a11y_move_cursor_up_1b92ff"
                         android:gravity="center"
                         android:text="@string/ui_up_arrowhead_2cde99"
@@ -91,6 +94,7 @@
                         android:id="@+id/editor_select"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/editor_button_style"
                         android:contentDescription="@string/a11y_toggle_text_selection_a9b5e4"
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
@@ -107,6 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1"
+                        android:background="@drawable/editor_button_style"
                         android:contentDescription="@string/a11y_move_cursor_down_946913"
                         android:gravity="center"
                         android:text="@string/ui_down_arrowhead_7b0be7"
@@ -118,6 +123,7 @@
                     android:id="@+id/editor_cursor_right"
                     android:layout_width="48dp"
                     android:layout_height="match_parent"
+                    android:background="@drawable/editor_button_style"
                     android:contentDescription="@string/a11y_move_cursor_right_129b5b"
                     android:gravity="center"
                     android:text="@string/ui_single_right_pointing_angle_quotation_6ac943"
@@ -128,7 +134,6 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:background="?attr/editorControlSurface"
                 android:orientation="horizontal">
 
                 <TextView
@@ -136,6 +141,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:background="@drawable/editor_button_style_2"
                     android:contentDescription="@string/a11y_move_to_start_of_line_c90b0e"
                     android:gravity="center"
                     android:text="@string/ui_black_left_pointing_small_triangle_ver_6ddb24"
@@ -148,6 +154,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:background="@drawable/editor_button_style_2"
                     android:contentDescription="@string/a11y_move_to_end_of_line_59f94d"
                     android:gravity="center"
                     android:text="@string/ui_vertical_line_black_right_pointing_sma_6e2bee"
@@ -161,7 +168,6 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.27"
-            android:background="?attr/editorControlSurface"
             android:orientation="vertical">
 
             <TextView
@@ -169,6 +175,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@drawable/editor_button_style_2"
                 android:contentDescription="@string/a11y_cut_selected_text_e4b062"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
@@ -182,6 +189,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@drawable/editor_button_style_2"
                 android:contentDescription="@string/a11y_copy_selected_text_63972d"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
@@ -195,6 +203,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@drawable/editor_button_style_2"
                 android:contentDescription="@string/a11y_paste_text_9493dd"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
@@ -208,6 +217,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@drawable/editor_button_style_2"
                 android:contentDescription="@string/a11y_select_all_text_48b454"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
@@ -222,6 +232,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:background="@drawable/editor_button_style_2"
                 android:contentDescription="@string/a11y_delete_before_cursor_25a803"
                 android:padding="16dp"
                 android:scaleType="centerInside"
