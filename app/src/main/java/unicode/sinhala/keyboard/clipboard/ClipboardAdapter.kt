@@ -1,6 +1,7 @@
 package unicode.sinhala.keyboard.clipboard
 
 import android.graphics.Color
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -129,6 +130,9 @@ class ClipboardAdapter(
     private inner class HeaderHolder(private val text: TextView) : RecyclerView.ViewHolder(text) {
         fun bind(label: String) {
             text.text = label
+            if (label.isNotEmpty()) {
+                text.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            }
             text.visibility = if (label.isEmpty()) View.GONE else View.VISIBLE
         }
     }
