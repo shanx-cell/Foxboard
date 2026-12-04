@@ -1321,12 +1321,15 @@ class KeyboardView(
                     cornerRadius = dp(22).toFloat()
                     setColor(if (isDisable) Color.rgb(245, 245, 245) else Color.rgb(45, 45, 45))
                 }
+                tag = if (isDisable) -1 else presetIndex
                 contentDescription = if (isDisable) "Disable stylish decorations" else preset?.label
                 setOnClickListener {
                     clickListener.decorationClick(if (isDisable) null else presetIndex)
+                    refreshStylishDecorationSelection(grid)
                 }
             }
             tile.addView(TextView(context).apply {
+                tag = "decoration_preview"
                 text = if (isDisable) "Disable" else preset?.preview.orEmpty()
                 gravity = Gravity.CENTER
                 setTextColor(if (isDisable) Color.rgb(75, 75, 75) else Color.WHITE)
@@ -1336,6 +1339,15 @@ class KeyboardView(
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(4), 0, dp(4), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            tile.addView(ImageView(context).apply {
+                tag = "decoration_selection_check"
+                setImageResource(R.drawable.ic_stylish_font_check)
+                visibility = GONE
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }, FrameLayout.LayoutParams(dp(18), dp(18), Gravity.TOP or Gravity.END).apply {
+                topMargin = dp(2)
+                marginEnd = dp(2)
+            })
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(gridIndex / 3, 1f),
                 GridLayout.spec(gridIndex % 3, 1f)
@@ -1345,6 +1357,34 @@ class KeyboardView(
                 setMargins(dp(3), dp(4), dp(3), dp(4))
             }
             grid.addView(tile, params)
+        }
+        refreshStylishDecorationSelection(grid)
+    }
+
+    private fun refreshStylishDecorationSelection(grid: GridLayout) {
+        val activeDecoration = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getInt("active_decoration", -1)
+        for (childIndex in 0 until grid.childCount) {
+            val tile = grid.getChildAt(childIndex) as? FrameLayout ?: continue
+            val decorationIndex = tile.tag as? Int ?: continue
+            val active = decorationIndex == activeDecoration
+            val backgroundColor = when {
+                active -> Color.WHITE
+                decorationIndex < 0 -> Color.rgb(245, 245, 245)
+                else -> Color.rgb(45, 45, 45)
+            }
+            (tile.background as? GradientDrawable)?.setColor(backgroundColor)
+            tile.isSelected = active
+            tile.findViewWithTag<TextView>("decoration_preview")?.apply {
+                setTextColor(when {
+                    active -> Color.rgb(117, 117, 117)
+                    decorationIndex < 0 -> Color.rgb(75, 75, 75)
+                    else -> Color.WHITE
+                })
+                setPadding(dp(4), 0, dp(if (active) 20 else 4), 0)
+            }
+            tile.findViewWithTag<ImageView>("decoration_selection_check")?.visibility =
+                if (active) VISIBLE else GONE
         }
     }
 
