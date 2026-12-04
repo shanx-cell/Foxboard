@@ -2202,14 +2202,14 @@ class KeyboardView(
             button.setTextColor(foregroundColor)
         }
         (binding.numpadView.numPlus.parent as? View)?.background =
-            themedDrawable(R.drawable.key_background_emphasis)
+            themedDrawable(R.drawable.key_background_function)
 
         listOf(
             binding.numpadView.numPercent, binding.numpadView.numEquals,
             binding.numpadView.numComma, binding.numpadView.numDot,
             binding.numpadView.numSymbolToggle
         ).forEach { button ->
-            button.background = themedDrawable(R.drawable.key_background_emphasis)
+            button.background = themedDrawable(R.drawable.key_background_function)
             button.setTextColor(foregroundColor)
         }
         binding.numpadView.numAbc.setTextColor(foregroundColor)
