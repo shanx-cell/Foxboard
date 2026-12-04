@@ -216,6 +216,7 @@ class KeyboardView(
     private var stylishPanelAnimationToken = 0
     private var emojiPanelAnimationToken = 0
     private var emojiBottomBarAnimationToken = 0
+    private var emojiBottomBarRequestedVisible = true
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -845,6 +846,12 @@ class KeyboardView(
             emojiGrid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     syncCategoryToVisibleContent()
+                    if (!emojiSearchModeActive && binding.emojiView.root.isVisible) {
+                        when {
+                            dy > 0 -> animateEmojiBottomBarVisibility(false)
+                            dy < 0 -> animateEmojiBottomBarVisibility(true)
+                        }
+                    }
                 }
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -2339,7 +2346,10 @@ class KeyboardView(
 
     private fun animateEmojiBottomBarVisibility(visible: Boolean) {
         if (!::binding.isInitialized) return
+        if (visible == emojiBottomBarRequestedVisible) return
+        emojiBottomBarRequestedVisible = visible
         val bar = binding.emojiView.emojiBottomBar
+        if (!visible && bar.visibility != VISIBLE) return
         val animationToken = ++emojiBottomBarAnimationToken
         bar.animate().cancel()
         if (visible) {
@@ -2393,6 +2403,7 @@ class KeyboardView(
             binding.emojiView.emojiCategoriesScroll.visibility = VISIBLE
             binding.emojiView.emojiCategoryBar.visibility = VISIBLE
             binding.emojiView.emojiBottomBar.visibility = VISIBLE
+            animateEmojiBottomBarVisibility(true)
             binding.emojiView.emojiTopBar.visibility = GONE
             binding.emojiView.emojiSearchControl.visibility = GONE
             val initialCategory = preferredInitialEmojiCategory()
