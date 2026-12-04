@@ -39,11 +39,54 @@ object EmojiData {
     )
     val emojis = mutableMapOf<String, List<String>>()
 
-    private val customCategoryTerms = mapOf(
-        "Weather" to listOf("sun", "moon", "cloud", "rain", "snow", "lightning", "wind", "umbrella", "rainbow", "tornado", "fog", "hot", "cold"),
-        "Arrows" to listOf("arrow", "up", "down", "left", "right", "return", "curve", "counterclockwise", "clockwise"),
-        "Shapes" to listOf("circle", "square", "triangle", "diamond", "star", "heart", "plus", "minus", "cross", "cube", "box"),
-        "Misc" to listOf("warning", "check", "flag", "sign", "symbol", "radioactive", "biohazard", "recycle", "pin", "dot")
+    /**
+     * The four trailing categories mirror the reference APK's SPECIAL 1–4 lists.
+     * Keep these code points in source order (including the APK's repeated glyphs).
+     */
+    private val referenceSpecialCodePoints: Map<String, List<Int>> = linkedMapOf(
+        // APK SPECIAL 1 (sun tab): Unicode symbols U+2600..U+27BF, with U+2710 omitted.
+        "Weather" to buildList {
+            addAll(9728..9999)
+            addAll(10001..10175)
+        },
+        // APK SPECIAL 2 (arrow tab).
+        "Arrows" to buildList {
+            addAll(8592..8700)
+            addAll(listOf(87001, 87002, 87003))
+            addAll(10224..10238)
+            addAll(10496..10627)
+        },
+        // APK SPECIAL 3 (box tab): geometric shapes first, then box-drawing glyphs.
+        "Shapes" to buildList {
+            addAll(9632..9727)
+            addAll(9472..9631)
+        },
+        // APK SPECIAL 4 (stylish tab). Duplicates and the irregular order are intentional.
+        "Misc" to buildList {
+            addAll(
+                listOf(
+                    43457, 43458, 1217, 3898, 3899, 9772, 3858, 4048, 6106, 3846,
+                    20065, 9117, 9117, 9120, 9120, 10999, 11000, 3572, 9876, 9874,
+                    9955, 65391, 64354, 12484, 12483, 22247, 12665, 8400, 8401,
+                    8403, 8404, 8405, 8406, 8407, 8408, 8409, 8410, 8411, 8412,
+                    8413, 8414, 8415, 8416, 8417, 8418, 8419, 8420, 8421, 8422,
+                    8423, 8424, 8425, 8426, 8427, 8428, 8429, 8430, 8431, 8432,
+                    220, 5127, 5142, 5141, 5173, 5221, 5318, 5270, 5190, 5192,
+                    5147, 5325, 5326, 5327, 5344, 5348, 5349, 5352, 5353, 8129,
+                    8173, 8174, 9057, 9058, 9059, 9060, 9061, 9064, 9065, 9286,
+                    12338, 12340, 12320, 13018, 13025, 13022, 13019, 1111
+                )
+            )
+            addAll(688..847)
+            addAll(848..855)
+            addAll(848..871)
+            addAll(872..879)
+            addAll(872..879)
+            addAll(1425..1427)
+            addAll(1428..1479)
+            addAll(1488..1514)
+            addAll(1520..1524)
+        }
     )
 
     @Synchronized
@@ -52,7 +95,7 @@ object EmojiData {
         val json = context.assets.open("emoji/emoji_data.json").bufferedReader().use { it.readText() }
         val root = JSONObject(json)
         val entries = root.getJSONArray("items")
-        allEntries = buildList(entries.length()) {
+        val catalogueEntries = buildList(entries.length()) {
             for (i in 0 until entries.length()) {
                 val item = entries.getJSONObject(i)
                 val keywords = item.optJSONArray("keywords")?.toStringList() ?: emptyList()
@@ -66,9 +109,21 @@ object EmojiData {
                 )
             }
         }
+        val referenceSpecialEntries = referenceSpecialCodePoints.flatMap { (category, codePoints) ->
+            codePoints.map { codePoint ->
+                val glyph = String(Character.toChars(codePoint))
+                EmojiEntry(
+                    emoji = glyph,
+                    category = category,
+                    name = "U+${codePoint.toString(16).uppercase()}",
+                    keywords = listOf(glyph, category.lowercase())
+                )
+            }
+        }
+        allEntries = catalogueEntries + referenceSpecialEntries
         skinToneVariants = buildSkinToneVariants(allEntries)
         categories.filter { it != "Recent" && it != "Favorites" }.forEach { category ->
-            emojis[category] = if (category in customCategoryTerms) {
+            emojis[category] = if (category in referenceSpecialCodePoints) {
                 customCategoryEntries(category).map { it.emoji }
             } else {
                 allEntries.filter { it.category == category }.map { it.emoji }
@@ -86,18 +141,21 @@ object EmojiData {
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
             "Favorites" -> favoriteEmojis(context)
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
-            in customCategoryTerms -> customCategoryEntries(category)
+            in referenceSpecialCodePoints -> customCategoryEntries(category)
             else -> allEntries.filter { it.category == category }
         }
     }
 
-    private fun customCategoryEntries(category: String): List<EmojiEntry> {
-        val terms = customCategoryTerms[category].orEmpty()
-        return allEntries.filter { entry ->
-            val haystack = (entry.name + " " + entry.keywords.joinToString(" ")).lowercase()
-            terms.any { haystack.contains(it) }
+    private fun customCategoryEntries(category: String): List<EmojiEntry> =
+        referenceSpecialCodePoints[category].orEmpty().map { codePoint ->
+            val glyph = String(Character.toChars(codePoint))
+            EmojiEntry(
+                emoji = glyph,
+                category = category,
+                name = "U+${codePoint.toString(16).uppercase()}",
+                keywords = listOf(glyph, category.lowercase())
+            )
         }
-    }
 
     fun search(context: Context, query: String): List<EmojiEntry> {
         ensureLoaded(context)
