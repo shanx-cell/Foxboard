@@ -574,6 +574,11 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         Log.d("IME", "onFinishInputView called finishingInput=$finishingInput")
 
+        // Do not restore the 123/symbol page when the keyboard is opened again.
+        keyboardSymbolsActive = false
+        keyboardSymbolsSecondPage = false
+        numpadInputSinceOpened = false
+
         if (finishingInput) {
             resetKeyboardState()
         }
