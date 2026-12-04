@@ -81,6 +81,24 @@ class KeyboardView(
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    private fun applyThemeIconTints() {
+        val themedContext = keyboardThemeContext ?: context
+        val foreground = TypedValue()
+        val foregroundColor = if (
+            themedContext.theme.resolveAttribute(R.attr.foreground, foreground, true)
+        ) foreground.data else primaryTextColor
+        val tint = ColorStateList.valueOf(foregroundColor)
+        listOf(
+            binding.backspace,
+            binding.btnEmoji,
+            binding.toolbarTextTools,
+            binding.btnClipboard,
+            binding.toolbarFont,
+            binding.toolbarEdit,
+            binding.toolbarExpand
+        ).forEach { it.imageTintList = tint }
+    }
+
     fun refreshNumberRow() = setupNumberRow()
 
     private fun setupNumberRow() {
@@ -461,6 +479,8 @@ class KeyboardView(
                 throw RuntimeException("Failed to inflate keyboard layout.", fallbackT)
             }
         }
+
+        applyThemeIconTints()
 
         try {
             keyboardBackgroundBeforeFlashboard = binding.root.background
