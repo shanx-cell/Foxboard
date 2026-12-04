@@ -215,6 +215,7 @@ class KeyboardView(
     private var featureMenuOpen = false
     private var stylishPanelAnimationToken = 0
     private var emojiPanelAnimationToken = 0
+    private var emojiBottomBarAnimationToken = 0
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -2272,7 +2273,7 @@ class KeyboardView(
         val searchField = emojiView.emojiSearch
 
         emojiView.emojiCategoryBar.visibility = GONE
-        emojiView.emojiBottomBar.visibility = GONE
+        animateEmojiBottomBarVisibility(false)
         emojiView.emojiTopBar.visibility = VISIBLE
         emojiView.emojiSearchControl.visibility = VISIBLE
         emojiView.emojiGrid.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
@@ -2325,7 +2326,7 @@ class KeyboardView(
         emojiView.emojiTopBar.visibility = GONE
         emojiView.emojiSearchControl.visibility = GONE
         emojiView.emojiCategoryBar.visibility = VISIBLE
-        emojiView.emojiBottomBar.visibility = VISIBLE
+        animateEmojiBottomBarVisibility(true)
         emojiView.emojiGrid.layoutManager = emojiGridLayoutManager
         emojiView.emojiGrid.adapter = emojiAdapter
         emojiAdapter.updateSections(buildEmojiSections())
@@ -2333,6 +2334,38 @@ class KeyboardView(
         val selectedPosition = emojiAdapter.positionForCategory(selectedEmojiCategory)
         if (selectedPosition >= 0) {
             emojiGridLayoutManager.scrollToPositionWithOffset(selectedPosition, 0)
+        }
+    }
+
+    private fun animateEmojiBottomBarVisibility(visible: Boolean) {
+        if (!::binding.isInitialized) return
+        val bar = binding.emojiView.emojiBottomBar
+        val animationToken = ++emojiBottomBarAnimationToken
+        bar.animate().cancel()
+        if (visible) {
+            bar.visibility = VISIBLE
+            bar.alpha = 0f
+            bar.translationY = dp(10).toFloat()
+            bar.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(150L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        } else if (bar.visibility == VISIBLE) {
+            bar.animate()
+                .alpha(0f)
+                .translationY(dp(10).toFloat())
+                .setDuration(120L)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    if (animationToken == emojiBottomBarAnimationToken) {
+                        bar.visibility = GONE
+                        bar.alpha = 1f
+                        bar.translationY = 0f
+                    }
+                }
+                .start()
         }
     }
 
