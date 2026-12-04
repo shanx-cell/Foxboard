@@ -1768,10 +1768,19 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                     }
                 }
 
-                if ((tag == " " || tag == ". ") &&
+                val shouldTryAutoCorrect = (tag == " " || tag == ". ") &&
                     getSharedPreferences("prefs", MODE_PRIVATE).getBoolean("smart_autocorrect_enabled", false) &&
                     suggestionsEnabled && !isInPasswordField()
-                ) {
+                val cursorHasWordContinuation = if (shouldTryAutoCorrect) {
+                    try {
+                        ic.getTextAfterCursor(1, 0)?.toString()?.firstOrNull()
+                            ?.let(::isWordCharacter) ?: true
+                    } catch (_: Throwable) {
+                        true
+                    }
+                } else true
+                // Do not autocorrect a partial left-hand fragment when editing inside a word.
+                if (shouldTryAutoCorrect && !cursorHasWordContinuation) {
                     val beforeText = ic.getTextBeforeCursor(80, 0)?.toString().orEmpty()
                     val typedWord = beforeText.takeLastWhile(::isWordCharacter)
                     val correction = suggestionEngine?.suggestCorrection(
