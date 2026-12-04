@@ -30,6 +30,7 @@ import android.os.Bundle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import unicode.sinhala.com.R
@@ -103,6 +104,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
     private val serviceJob = Job()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
+    private var capitalizationRefreshJob: Job? = null
 
 
     private var userInvokedInputMethodPicker = false
@@ -706,6 +708,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             consumeOneShotShift()
         } else {
             updateCapsForInputText()
+            scheduleCapsRefresh()
         }
     }
 
@@ -713,6 +716,17 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         if (capsLock) return
         manualShiftOverride = null
         updateCapsForInputText()
+        scheduleCapsRefresh()
+    }
+
+    /** Re-read cursor text after the editor has processed the preceding commitText call. */
+    private fun scheduleCapsRefresh() {
+        if (capsLock || !::keyboardView.isInitialized) return
+        capitalizationRefreshJob?.cancel()
+        capitalizationRefreshJob = serviceScope.launch {
+            delay(24L)
+            if (!capsLock) updateCapsForInputText()
+        }
     }
 
     private fun updateCapsForInputText() {
@@ -1837,6 +1851,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             updateKeyboard()
         }
         updateCapsForInputText()
+        scheduleCapsRefresh()
     }
 
     override fun eraseDo() {

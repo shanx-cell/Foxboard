@@ -6,6 +6,12 @@ import org.junit.Test
 
 class KeyboardCapitalizationRulesTest {
     @Test
+    fun firstLetterInFieldTurnsOffAutomaticShiftForTheNextLetter() {
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("A"))
+        assertFalse(KeyboardCapitalizationRules.shouldCapitalize("a"))
+    }
+
+    @Test
     fun numbersWithoutASpaceDoNotCapitalizeFollowingLetters() {
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123"))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("123abc"))
