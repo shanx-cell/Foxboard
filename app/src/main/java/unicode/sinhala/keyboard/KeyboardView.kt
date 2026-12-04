@@ -1411,6 +1411,12 @@ class KeyboardView(
     private fun applyFeatureMenuState(open: Boolean) {
         toolbarButtonViews.forEach { it.visibility = VISIBLE }
         binding.toolbarExpand.visibility = VISIBLE
+        binding.toolbarExpand.setImageResource(
+            if (open) R.drawable.ic_close else R.drawable.ic_menu_grid
+        )
+        binding.toolbarExpand.contentDescription = context.getString(
+            if (open) R.string.keyboard_a11y_close_menu else R.string.keyboard_a11y_menu_button
+        )
         if (open) binding.suggestionContainer.root.visibility = GONE
     }
 
