@@ -7,8 +7,10 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.util.Log
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -33,6 +35,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1199,8 +1203,13 @@ class KeyboardView(
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(10), dp(10), dp(10), dp(10))
             }
-            val tile = FrameLayout(context).apply {
-                background = AppCompatResources.getDrawable(context, R.drawable.bg_apk_menu_circle)
+            val themedContext = keyboardThemeContext ?: context
+            val tile = MaterialCardView(themedContext).apply {
+                radius = dp(24).toFloat()
+                cardElevation = 0f
+                strokeWidth = 0
+                cardBackgroundColor = ColorStateList.valueOf(Color.rgb(54, 52, 59))
+                rippleColor = ColorStateList.valueOf(Color.WHITE)
                 isClickable = true
                 isFocusable = true
                 contentDescription = shortcut.title
@@ -1226,20 +1235,35 @@ class KeyboardView(
                     }
                 }
             }
-            tile.addView(ImageView(context).apply {
+            tile.addView(ImageView(themedContext).apply {
                 setImageResource(shortcut.iconResource)
                 imageTintList = ColorStateList.valueOf(Color.WHITE)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
             }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
             item.addView(tile, LinearLayout.LayoutParams(dp(48), dp(48)))
-            item.addView(TextView(context).apply {
+            item.addView(MaterialTextView(themedContext).apply {
                 text = shortcut.title
-                textSize = 12f
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
                 setTextColor(Color.WHITE)
                 includeFontPadding = true
+                letterSpacing = 0f
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.MARQUEE
+                isSelected = true
+                val apkLineHeightPx = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    44f,
+                    resources.displayMetrics
+                ).toInt()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    setLineHeight(apkLineHeightPx)
+                } else {
+                    val naturalLineHeight = paint.fontMetricsInt.let { it.bottom - it.top }
+                    setLineSpacing((apkLineHeightPx - naturalLineHeight).coerceAtLeast(0).toFloat(), 1f)
+                }
             }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(5)
             })
