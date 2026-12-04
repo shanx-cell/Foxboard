@@ -1741,14 +1741,10 @@ class KeyboardView(
             binding.lZ, binding.lX, binding.lC, binding.lV, binding.lB,
             binding.lN, binding.lM
         )
-        val numberRowKeys = setOf(
-            binding.lQ, binding.lW, binding.lE, binding.lR, binding.lT,
-            binding.lY, binding.lU, binding.lI, binding.lO, binding.lP
-        )
         val density = resources.displayMetrics.density
         letterKeys.forEach {
-            // Number hints need a density-scaled inset so they do not hug the key edge on high-density screens.
-            val inset = if (it in numberRowKeys) 8f * density else 8f
+            // Keep every secondary glyph inside its key at the same density-scaled inset.
+            val inset = 8f * density
             it.setSecondaryLabelMetrics(rightPadding = inset, topPadding = inset, sizeScale = 0.38f)
         }
     }
