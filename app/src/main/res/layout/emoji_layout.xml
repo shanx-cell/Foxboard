@@ -208,7 +208,7 @@
             android:contentDescription="@string/emoji_stickers_tab"
             android:padding="9dp"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_emoji_panel_sticker"
+            android:src="@drawable/apk_menu_icon_sticker"
             app:tint="?attr/foreground" />
 
         <Space
