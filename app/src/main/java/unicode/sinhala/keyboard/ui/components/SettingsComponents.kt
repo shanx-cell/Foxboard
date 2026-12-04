@@ -152,6 +152,52 @@ fun PreferenceItem(
 }
 
 @Composable
+fun ChoicePreference(
+    title: String,
+    summary: String,
+    selectedValue: Int,
+    options: List<Pair<Int, String>>,
+    onSelected: (Int) -> Unit
+) {
+    var showDialog by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    PreferenceItem(title = title, summary = summary, onClick = { showDialog = true })
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text(title) },
+            text = {
+                Column {
+                    options.forEach { (value, label) ->
+                        val selectOption = {
+                            onSelected(value)
+                            showDialog = false
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { selectOption() }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = selectedValue == value,
+                                onClick = { selectOption() }
+                            )
+                            Text(label)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDialog = false }) { Text("Close") }
+            }
+        )
+    }
+}
+
+@Composable
 fun EmojiStylePreference(selected: EmojiStyle, onSelected: (EmojiStyle) -> Unit) {
     var showDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     PreferenceItem(

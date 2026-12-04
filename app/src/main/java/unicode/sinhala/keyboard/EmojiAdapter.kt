@@ -6,6 +6,8 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.Animation
+import android.view.animation.ScaleAnimation
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
@@ -36,21 +38,25 @@ class EmojiAdapter(
     private sealed class Row {
         abstract val category: String
 
-        data class Boundary(override val category: String) : Row()
+        data class Header(override val category: String) : Row()
         data class Emoji(val value: String, override val category: String) : Row()
-        data class Empty(override val category: String, val message: String) : Row()
     }
 
     private val sections = initialSections.toMutableList()
     private val rows = ArrayList<Row>().apply { addAll(flattenSections(sections)) }
     private var showingSearchResults = false
     private var skinTone = EmojiData.skinTone(context)
-    private var emojiSize = emojiSize.coerceIn(24, 48)
+    private var emojiSize = Prefs.normalizeEmojiPanelSize(emojiSize)
 
     private fun applyEmojiSizing(textView: TextView) {
         val density = context.resources.displayMetrics.density
-        val itemSize = (maxOf(48, (emojiSize * 1.18f).toInt()) * density).toInt()
-        textView.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemSize)
+        val layoutParams = RecyclerView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        layoutParams.topMargin = (3f * density).toInt()
+        layoutParams.bottomMargin = (3f * density).toInt()
+        textView.layoutParams = layoutParams
         textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, emojiSize.toFloat())
     }
 
@@ -59,56 +65,43 @@ class EmojiAdapter(
         applyEmojiSizing(this)
         gravity = Gravity.CENTER
         textAlignment = TextView.TEXT_ALIGNMENT_CENTER
-        includeFontPadding = false
         setTextColor(if (darkTheme) Color.WHITE else Color.BLACK)
         isFocusable = true
         isClickable = true
-        val pressedState = TypedValue()
-        if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, pressedState, true) &&
-            pressedState.resourceId != 0
-        ) {
-            setBackgroundResource(pressedState.resourceId)
-        }
     }
 
-    private fun createEmptyTextView(): TextView = TextView(context).apply {
+    private fun createHeaderTextView(): TextView = TextView(context).apply {
         val density = context.resources.displayMetrics.density
         layoutParams = RecyclerView.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            (48f * density).toInt()
+            ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        gravity = Gravity.CENTER
-        textAlignment = TextView.TEXT_ALIGNMENT_CENTER
-        setPadding((16f * density).toInt(), 0, (16f * density).toInt(), 0)
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding((10f * density).toInt(), (5f * density).toInt(), (10f * density).toInt(), (5f * density).toInt())
         setTextColor(secondaryTextColor)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         isFocusable = false
         isClickable = false
     }
 
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
-        is Row.Boundary -> VIEW_TYPE_BOUNDARY
+        is Row.Header -> VIEW_TYPE_HEADER
         is Row.Emoji -> VIEW_TYPE_EMOJI
-        is Row.Empty -> VIEW_TYPE_EMPTY
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = when (viewType) {
-        VIEW_TYPE_BOUNDARY -> BoundaryViewHolder(View(context).apply {
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0)
-        })
+        VIEW_TYPE_HEADER -> HeaderViewHolder(createHeaderTextView())
         VIEW_TYPE_EMOJI -> EmojiViewHolder(createEmojiTextView())
-        VIEW_TYPE_EMPTY -> EmptyViewHolder(createEmptyTextView())
         else -> error("Unknown emoji row type: $viewType")
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val row = rows[position]) {
-            is Row.Boundary -> Unit
-            is Row.Emoji -> bindEmoji(holder as EmojiViewHolder, row.value)
-            is Row.Empty -> (holder as EmptyViewHolder).textView.apply {
-                text = row.message
-                contentDescription = row.message
+            is Row.Header -> (holder as HeaderViewHolder).textView.apply {
+                text = categoryHeaderLabel(row.category)
+                contentDescription = text
             }
+            is Row.Emoji -> bindEmoji(holder as EmojiViewHolder, row.value)
         }
     }
 
@@ -118,27 +111,18 @@ class EmojiAdapter(
         holder.textView.text = emoji
         holder.textView.contentDescription = "Insert $emoji"
         holder.textView.setOnClickListener {
-            // A short downward press makes the selected emoji feel like it drops and springs back.
-            val dropDistance = 8f * context.resources.displayMetrics.density
-            holder.textView.animate().cancel()
-            holder.textView.scaleX = 1f
-            holder.textView.scaleY = 1f
-            holder.textView.translationY = 0f
-            holder.textView.animate()
-                .scaleX(0.82f)
-                .scaleY(0.82f)
-                .translationY(dropDistance)
-                .setDuration(95L)
-                .withEndAction {
-                    holder.textView.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .translationY(0f)
-                        .setDuration(238L)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(1.25f))
-                        .start()
+            holder.textView.clearAnimation()
+            holder.textView.startAnimation(
+                ScaleAnimation(
+                    1f, 0.7f, 1f, 0.7f,
+                    Animation.RELATIVE_TO_SELF, 0.5f,
+                    Animation.RELATIVE_TO_SELF, 0.5f
+                ).apply {
+                    duration = 25L
+                    repeatCount = 3
+                    repeatMode = Animation.REVERSE
                 }
-                .start()
+            )
             clickListener.emojiClick(emoji)
         }
         holder.textView.setOnLongClickListener {
@@ -209,28 +193,36 @@ class EmojiAdapter(
         replaceRows(emojis.map { Row.Emoji(it, SEARCH_CATEGORY) })
     }
 
-    fun categoryAtPosition(position: Int): String? = rows.getOrNull(position)
-        ?.takeUnless { it is Row.Boundary }
-        ?.category
+    fun categoryAtPosition(position: Int): String? = rows.getOrNull(position)?.category
 
-    fun positionForCategory(category: String): Int = rows.indexOfFirst {
-        it.category == category && it !is Row.Boundary
-    }
+    fun positionForCategory(category: String): Int = rows.indexOfFirst { it.category == category }
 
-    fun isFullSpanPosition(position: Int): Boolean = when (rows.getOrNull(position)) {
-        is Row.Boundary, is Row.Empty -> true
-        else -> false
-    }
+    fun isFullSpanPosition(position: Int): Boolean = rows.getOrNull(position) is Row.Header
 
     private fun flattenSections(values: List<EmojiCategorySection>): List<Row> = buildList {
-        values.forEachIndexed { index, section ->
-            if (index > 0) add(Row.Boundary(section.category))
-            if (section.emojis.isEmpty()) {
-                add(Row.Empty(section.category, section.emptyMessage ?: "No emoji available"))
-            } else {
-                section.emojis.forEach { add(Row.Emoji(it, section.category)) }
-            }
+        values.forEach { section ->
+            add(Row.Header(section.category))
+            section.emojis.forEach { add(Row.Emoji(it, section.category)) }
         }
+    }
+
+    private fun categoryHeaderLabel(category: String): String = when (category) {
+        "Favorites" -> "FAVOURITE EMOJI"
+        "Recent" -> "RECENTLY USAGE"
+        "Smileys" -> "SMILEYS AND EMOTION"
+        "People" -> "PEOPLE AND BODY"
+        "Animals" -> "ANIMALS AND NATURE"
+        "Food" -> "FOOD AND DRINK"
+        "Travel" -> "TRAVEL AND PLACES"
+        "Activities" -> "ACTIVITIES"
+        "Objects" -> "OBJECTS"
+        "Symbols" -> "SYMBOLS"
+        "Flags" -> "FLAGS"
+        "Weather" -> "SPECIAL 1"
+        "Arrows" -> "SPECIAL 2"
+        "Shapes" -> "SPECIAL 3"
+        "Misc" -> "SPECIAL 4"
+        else -> category.uppercase()
     }
 
     private fun replaceRows(newRows: List<Row>) {
@@ -243,10 +235,9 @@ class EmojiAdapter(
                 val old = oldRows[oldItemPosition]
                 val new = newRows[newItemPosition]
                 return when {
-                    old is Row.Boundary && new is Row.Boundary -> old.category == new.category
+                    old is Row.Header && new is Row.Header -> old.category == new.category
                     old is Row.Emoji && new is Row.Emoji ->
                         old.category == new.category && old.value == new.value
-                    old is Row.Empty && new is Row.Empty -> old.category == new.category
                     else -> false
                 }
             }
@@ -265,7 +256,7 @@ class EmojiAdapter(
     }
 
     fun setEmojiSize(size: Int) {
-        val newSize = size.coerceIn(24, 48)
+        val newSize = Prefs.normalizeEmojiPanelSize(size)
         if (newSize == emojiSize) return
         emojiSize = newSize
         notifyDataSetChanged()
@@ -275,16 +266,13 @@ class EmojiAdapter(
         val textView: TextView = itemView as TextView
     }
 
-    private class BoundaryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
-
-    private class EmptyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    private class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val textView: TextView = itemView as TextView
     }
 
     private companion object {
-        const val VIEW_TYPE_BOUNDARY = 0
+        const val VIEW_TYPE_HEADER = 0
         const val VIEW_TYPE_EMOJI = 1
-        const val VIEW_TYPE_EMPTY = 2
         const val FAVORITE_MENU_ID = 100
         const val SKIN_TONE_HEADER_ID = 101
         const val SEARCH_CATEGORY = "Search Results"

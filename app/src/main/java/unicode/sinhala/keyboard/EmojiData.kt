@@ -35,7 +35,7 @@ object EmojiData {
     private var referenceEmojiEntries: Map<String, List<EmojiEntry>> = emptyMap()
 
     val categories = mutableListOf(
-        "Recent", "Favorites", "Smileys", "People", "Animals", "Food", "Travel",
+        "Favorites", "Recent", "Smileys", "People", "Animals", "Food", "Travel",
         "Activities", "Objects", "Symbols", "Flags", "Weather", "Arrows", "Shapes", "Misc"
     )
     val emojis = mutableMapOf<String, List<String>>()

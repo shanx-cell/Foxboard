@@ -71,7 +71,7 @@
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="#FFFFFFFF" />
 
-        <unicode.sinhala.keyboard.EmojiEdgeStretchScrollView
+        <HorizontalScrollView
             android:id="@+id/emoji_categories_scroll"
             android:layout_width="0dp"
             android:layout_height="45dp"
@@ -99,18 +99,8 @@
                     android:src="@drawable/ref_category_search"
                     app:tint="?attr/foreground" />
             </LinearLayout>
-        </unicode.sinhala.keyboard.EmojiEdgeStretchScrollView>
+        </HorizontalScrollView>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/emoji_section_title"
-        android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:gravity="center_vertical"
-        android:paddingStart="14dp"
-        android:text="RECENTLY USAGE"
-        android:textColor="?attr/foreground"
-        android:textSize="14sp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/emoji_grid"

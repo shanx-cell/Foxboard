@@ -31,11 +31,13 @@ import unicode.sinhala.com.BuildConfig
 import unicode.sinhala.com.R
 import unicode.sinhala.keyboard.DonateActivity
 import unicode.sinhala.keyboard.EmojiData
+import unicode.sinhala.keyboard.Prefs
 import unicode.sinhala.keyboard.KeySoundCategory
 import unicode.sinhala.keyboard.KeySoundSettings
 import unicode.sinhala.keyboard.clipboard.ClipboardHistoryManager
 import ime.suggest.PersonalDictionaryStore
 import unicode.sinhala.keyboard.ui.components.EmojiStylePreference
+import unicode.sinhala.keyboard.ui.components.ChoicePreference
 import unicode.sinhala.keyboard.ui.components.PreferenceItem
 import unicode.sinhala.keyboard.ui.components.SettingsCategory
 import unicode.sinhala.keyboard.ui.components.SliderPreference
@@ -145,6 +147,8 @@ fun SettingsScreen() {
             )
         }
 
+        SettingsCategory(title = "Emoji")
+
         val quickEmojiRow = rememberBooleanPreference(context, "emoji_quick_row_enabled", true)
         SwitchPreference(
             title = "Emoji row above keys",
@@ -162,13 +166,24 @@ fun SettingsScreen() {
             onValueChange = { emojiQuickRowSize.value = it }
         )
 
-        val emojiPanelSize = rememberIntPreference(context, "emoji_panel_size", 33)
-        SliderPreference(
-            title = "Emoji Panel Size",
-            value = emojiPanelSize.value,
-            unit = " sp",
-            range = 24f..48f,
-            onValueChange = { emojiPanelSize.value = it }
+        val emojiPanelSize = rememberIntPreference(context, "emoji_panel_size", 30)
+        val selectedEmojiPanelSize = Prefs.normalizeEmojiPanelSize(emojiPanelSize.value)
+        ChoicePreference(
+            title = "Emoji size",
+            summary = "$selectedEmojiPanelSize sp",
+            selectedValue = selectedEmojiPanelSize,
+            options = listOf(22 to "Level 1 (22 sp)", 26 to "Level 2 (26 sp)", 30 to "Level 3 (30 sp)"),
+            onSelected = { emojiPanelSize.value = it }
+        )
+
+        val defaultEmojiTab = rememberIntPreference(context, "default_emoji_tab_type", 1)
+        val selectedDefaultEmojiTab = defaultEmojiTab.value.coerceIn(1, 2)
+        ChoicePreference(
+            title = "Default emoji tab",
+            summary = if (selectedDefaultEmojiTab == 1) "Recent emoji tab" else "Favourite emoji tab",
+            selectedValue = selectedDefaultEmojiTab,
+            options = listOf(1 to "Recent emoji tab", 2 to "Favourite emoji tab"),
+            onSelected = { defaultEmojiTab.value = it }
         )
 
         var emojiStyle by remember { mutableStateOf(EmojiData.style(context)) }

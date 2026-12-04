@@ -114,7 +114,15 @@ class Prefs(context: Context) {
 
         fun getEmojiPanelSize(context: Context): Int {
             val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
-            return prefs.getInt("emoji_panel_size", 33).coerceIn(24, 48)
+            return normalizeEmojiPanelSize(prefs.getInt("emoji_panel_size", 30))
+        }
+
+        fun normalizeEmojiPanelSize(size: Int): Int = listOf(22, 26, 30)
+            .minBy { kotlin.math.abs(it - size) }
+
+        fun getDefaultEmojiTabType(context: Context): Int {
+            val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            return prefs.getInt("default_emoji_tab_type", 1).coerceIn(1, 2)
         }
 
         fun getSwipeToErase(context: Context): Boolean {
