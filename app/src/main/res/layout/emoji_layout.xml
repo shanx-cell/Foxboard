@@ -206,7 +206,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:contentDescription="@string/emoji_stickers_tab"
-            android:padding="9dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/apk_menu_icon_sticker"
             app:tint="?attr/foreground" />

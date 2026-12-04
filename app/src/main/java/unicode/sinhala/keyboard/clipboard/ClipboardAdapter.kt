@@ -2,6 +2,7 @@ package unicode.sinhala.keyboard.clipboard
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.content.res.ColorStateList
 import android.util.Patterns
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -17,7 +18,8 @@ import unicode.sinhala.com.R
 
 class ClipboardAdapter(
     private val onItemClick: (ClipboardItem) -> Unit,
-    private val onItemLongClick: (ClipboardItem) -> Unit
+    private val onItemLongClick: (ClipboardItem) -> Unit,
+    private val darkTheme: Boolean
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private data class Row(val item: ClipboardItem? = null, val header: String? = null) {
@@ -110,7 +112,7 @@ class ClipboardAdapter(
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(parent, 34))
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(parent, 8), 0, dp(parent, 8), 0)
-                setTextColor(Color.WHITE)
+                setTextColor(if (darkTheme) Color.WHITE else Color.rgb(32, 33, 36))
                 textSize = 12f
             }
             return HeaderHolder(header)
@@ -151,6 +153,13 @@ class ClipboardAdapter(
         fun bind(item: ClipboardItem) {
             val displayText = item.text
             tvText.text = displayText
+            if (!darkTheme) {
+                val foreground = ColorStateList.valueOf(Color.rgb(32, 33, 36))
+                tvText.setTextColor(Color.rgb(32, 33, 36))
+                tvType.imageTintList = foreground
+                actionOne.imageTintList = ColorStateList.valueOf(Color.WHITE)
+                actionTwo.imageTintList = ColorStateList.valueOf(Color.WHITE)
+            }
             val clipText = displayText.trim()
             val isUrl = Patterns.WEB_URL.matcher(clipText).matches()
             val isPhone = !isUrl && clipText.matches(Regex("[+0-9][0-9 ().-]{6,}"))

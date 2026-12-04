@@ -26,7 +26,7 @@
             android:padding="10dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_clipboard_back_arrow"
-            android:tint="#FFFFFFFF" />
+            android:tint="?attr/foreground" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -35,7 +35,7 @@
             android:gravity="center_vertical"
             android:paddingStart="10dp"
             android:text="@string/ui_text_editor_4d9abd"
-            android:textColor="#FFFFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -236,7 +236,8 @@
                 android:contentDescription="@string/a11y_delete_before_cursor_25a803"
                 android:padding="16dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_backspace" />
+                android:src="@drawable/ic_backspace"
+                android:tint="?attr/foreground" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

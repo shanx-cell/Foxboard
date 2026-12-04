@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000"
+    android:background="?attr/panelSurface"
     android:paddingStart="0dp"
     android:paddingEnd="0dp"
     android:paddingTop="10dp"
@@ -23,7 +23,7 @@
             android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_clipboard_back_arrow"
-            android:tint="#FFFFFFFF"
+            android:tint="?attr/foreground"
             android:background="@drawable/bg_clipboard_back_button"
             android:focusable="true"
             android:contentDescription="Back" />
@@ -35,7 +35,7 @@
             android:layout_marginStart="44dp"
             android:gravity="center"
             android:text="Stylish Decorations"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/foreground"
             android:textSize="17sp"
             android:textStyle="bold" />
     </FrameLayout>

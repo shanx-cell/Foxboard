@@ -98,6 +98,33 @@ class KeyboardView(
             binding.toolbarEdit,
             binding.toolbarExpand
         ).forEach { it.imageTintList = tint }
+
+        if (!darkTheme) {
+            listOf(
+                binding.clipboardView.btnClearAll,
+                binding.clipboardView.btnCloseClipboard,
+                binding.clipboardView.btnClipboardFilter,
+                binding.clipboardView.btnClipboardShot,
+                binding.clipboardView.btnClipboardSettings,
+                binding.textEditorPanel.editorBack,
+                binding.textEditorPanel.editorDelete,
+                binding.root.findViewById<ImageView>(R.id.btn_feature_back),
+                binding.root.findViewById<ImageView>(R.id.stylish_decorations_back),
+                binding.root.findViewById<ImageView>(R.id.btn_back_text_styles_left),
+                binding.root.findViewById<ImageView>(R.id.btn_close_text_styles)
+            ).forEach { it.imageTintList = tint }
+
+            binding.clipboardView.tvClipboardSelectedText.backgroundTintList =
+                ColorStateList.valueOf(Color.rgb(241, 243, 244))
+            val actionBackground = ColorStateList.valueOf(Color.argb(30, 0, 0, 0))
+            listOf(
+                binding.clipboardView.btnClipboardPin,
+                binding.clipboardView.btnClipboardDelete
+            ).forEach { button ->
+                button.iconTint = tint
+                button.backgroundTintList = actionBackground
+            }
+        }
     }
 
     fun refreshNumberRow() = setupNumberRow()
@@ -991,7 +1018,8 @@ class KeyboardView(
                     rail.translationX = 0f
                     rail.visibility = VISIBLE
                     rail.bringToFront()
-                }
+                },
+                darkTheme = darkTheme
             )
             clipboardAdapter = localClipboardAdapter
 
@@ -1136,6 +1164,12 @@ class KeyboardView(
         fun dp(value: Int) = (value * density).toInt()
         val activeStyle = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getInt("active_text_style", -1)
+        val activeTileColor = if (darkTheme) Color.WHITE else Color.rgb(218, 220, 224)
+        val inactiveTileColor = if (darkTheme) {
+            Color.argb(51, 255, 255, 255)
+        } else {
+            Color.rgb(241, 243, 244)
+        }
         TextStylePresets.all.forEachIndexed { index, preset ->
             val active = if (index == 0) activeStyle < 0 else activeStyle == index
             val tile = FrameLayout(context).apply {
@@ -1145,7 +1179,7 @@ class KeyboardView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 100f * density
-                    setColor(if (active) Color.WHITE else Color.argb(51, 255, 255, 255))
+                    setColor(if (active) activeTileColor else inactiveTileColor)
                 }
                 val selectable = context.obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground))
                 foreground = selectable.getDrawable(0)
@@ -1175,7 +1209,13 @@ class KeyboardView(
                 text = preset.preview
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(if (active) Color.rgb(117, 117, 117) else Color.WHITE)
+                setTextColor(
+                    when {
+                        darkTheme && active -> Color.rgb(117, 117, 117)
+                        darkTheme -> Color.WHITE
+                        else -> primaryTextColor
+                    }
+                )
                 setPadding(dp(8), 0, dp(8), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val params = GridLayout.LayoutParams(
@@ -1220,6 +1260,8 @@ class KeyboardView(
         grid.removeAllViews()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val tileColor = if (darkTheme) Color.rgb(54, 52, 59) else Color.rgb(241, 243, 244)
+        val itemForeground = primaryTextColor
         shortcuts.forEach { shortcut ->
             val item = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -1231,8 +1273,10 @@ class KeyboardView(
                 radius = dp(24).toFloat()
                 cardElevation = 0f
                 strokeWidth = 0
-                setCardBackgroundColor(ColorStateList.valueOf(Color.rgb(54, 52, 59)))
-                rippleColor = ColorStateList.valueOf(Color.WHITE)
+                setCardBackgroundColor(ColorStateList.valueOf(tileColor))
+                rippleColor = ColorStateList.valueOf(
+                    if (darkTheme) Color.WHITE else Color.argb(36, 0, 0, 0)
+                )
                 isClickable = true
                 isFocusable = true
                 contentDescription = shortcut.title
@@ -1260,7 +1304,7 @@ class KeyboardView(
             }
             tile.addView(ImageView(themedContext).apply {
                 setImageResource(shortcut.iconResource)
-                imageTintList = ColorStateList.valueOf(Color.WHITE)
+                imageTintList = ColorStateList.valueOf(itemForeground)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
             }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
             item.addView(tile, LinearLayout.LayoutParams(dp(48), dp(48)))
@@ -1270,7 +1314,7 @@ class KeyboardView(
                 typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setTextColor(Color.WHITE)
+                setTextColor(itemForeground)
                 includeFontPadding = true
                 letterSpacing = 0f
                 isSingleLine = true
@@ -1307,6 +1351,9 @@ class KeyboardView(
         val back = binding.root.findViewById<ImageView>(R.id.stylish_decorations_back)
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val disabledTileColor = if (darkTheme) Color.rgb(245, 245, 245) else Color.rgb(241, 243, 244)
+        val decorationTileColor = if (darkTheme) Color.rgb(45, 45, 45) else Color.rgb(241, 243, 244)
+        val disabledTextColor = if (darkTheme) Color.rgb(75, 75, 75) else secondaryTextColor
 
         back.setOnClickListener { closeStylishDecorationsPanel() }
 
@@ -1320,7 +1367,7 @@ class KeyboardView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(22).toFloat()
-                    setColor(if (isDisable) Color.rgb(245, 245, 245) else Color.rgb(45, 45, 45))
+                    setColor(if (isDisable) disabledTileColor else decorationTileColor)
                 }
                 tag = if (isDisable) -1 else presetIndex
                 contentDescription = if (isDisable) "Disable stylish decorations" else preset?.label
@@ -1333,7 +1380,7 @@ class KeyboardView(
                 tag = "decoration_preview"
                 text = if (isDisable) "Disable" else preset?.preview.orEmpty()
                 gravity = Gravity.CENTER
-                setTextColor(if (isDisable) Color.rgb(75, 75, 75) else Color.WHITE)
+                setTextColor(if (isDisable) disabledTextColor else primaryTextColor)
                 textSize = if (isDisable) 12f else 11f
                 if (isDisable) setTypeface(typeface, Typeface.BOLD)
                 maxLines = 2
@@ -1365,22 +1412,27 @@ class KeyboardView(
     private fun refreshStylishDecorationSelection(grid: GridLayout) {
         val activeDecoration = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getInt("active_decoration", -1)
+        val activeTileColor = if (darkTheme) Color.WHITE else Color.rgb(218, 220, 224)
+        val disabledTileColor = if (darkTheme) Color.rgb(245, 245, 245) else Color.rgb(241, 243, 244)
+        val decorationTileColor = if (darkTheme) Color.rgb(45, 45, 45) else Color.rgb(241, 243, 244)
+        val activeTextColor = if (darkTheme) Color.rgb(117, 117, 117) else primaryTextColor
+        val disabledTextColor = if (darkTheme) Color.rgb(75, 75, 75) else secondaryTextColor
         for (childIndex in 0 until grid.childCount) {
             val tile = grid.getChildAt(childIndex) as? FrameLayout ?: continue
             val decorationIndex = tile.tag as? Int ?: continue
             val active = decorationIndex == activeDecoration
             val backgroundColor = when {
-                active -> Color.WHITE
-                decorationIndex < 0 -> Color.rgb(245, 245, 245)
-                else -> Color.rgb(45, 45, 45)
+                active -> activeTileColor
+                decorationIndex < 0 -> disabledTileColor
+                else -> decorationTileColor
             }
             (tile.background as? GradientDrawable)?.setColor(backgroundColor)
             tile.isSelected = active
             tile.findViewWithTag<TextView>("decoration_preview")?.apply {
                 setTextColor(when {
-                    active -> Color.rgb(117, 117, 117)
-                    decorationIndex < 0 -> Color.rgb(75, 75, 75)
-                    else -> Color.WHITE
+                    active -> activeTextColor
+                    decorationIndex < 0 -> disabledTextColor
+                    else -> primaryTextColor
                 })
                 setPadding(dp(4), 0, dp(if (active) 20 else 4), 0)
             }
