@@ -309,8 +309,7 @@ class KeyboardView(
 
     private data class FeatureShortcut(
         val title: String,
-        val icon: String,
-        val label: String = title
+        val iconResource: Int
     )
 
     val viewBlank1: View get() = binding.blank1
@@ -1166,73 +1165,92 @@ class KeyboardView(
 
     private fun buildFeatureShortcuts() {
         val shortcuts = listOf(
-            FeatureShortcut("Language", "En"),
-            FeatureShortcut("Emoji", "☺"),
-            FeatureShortcut("Stylish Decorations", "✧"),
-            FeatureShortcut("Clipboard", "▢"),
-            FeatureShortcut("Stylish Fonts", "Aa"),
-            FeatureShortcut("Text Editor", "✎"),
-            FeatureShortcut("Menu", "▦")
+            FeatureShortcut("Contact Us", R.drawable.apk_menu_icon_chat),
+            FeatureShortcut("Media Explorer", R.drawable.apk_menu_icon_image),
+            FeatureShortcut("Dictionary", R.drawable.apk_menu_icon_dictionary),
+            FeatureShortcut("Stylish Name Generator", R.drawable.apk_menu_icon_stylish_name_generator),
+            FeatureShortcut("AI (Beta)", R.drawable.apk_menu_icon_ai),
+            FeatureShortcut("Incognito Mode", R.drawable.apk_menu_icon_incognito),
+            FeatureShortcut("Sticker", R.drawable.apk_menu_icon_sticker),
+            FeatureShortcut("Text Stickers", R.drawable.apk_menu_icon_text_stickers),
+            FeatureShortcut("Clipboard", R.drawable.apk_menu_icon_clipboard),
+            FeatureShortcut("Text Editor", R.drawable.apk_menu_icon_text_editor),
+            FeatureShortcut("Emoji", R.drawable.apk_menu_icon_emoji_emotions),
+            FeatureShortcut("Translator", R.drawable.apk_menu_icon_translate),
+            FeatureShortcut("Stylish Fonts", R.drawable.apk_menu_icon_stylish_font),
+            FeatureShortcut("Stylish Decoration", R.drawable.apk_menu_icon_stylish_decoration),
+            FeatureShortcut("Voice Typing", R.drawable.apk_menu_icon_mic),
+            FeatureShortcut("Unicode Converter", R.drawable.apk_menu_ic_unicode_converter),
+            FeatureShortcut("Signature", R.drawable.apk_menu_ic_signature),
+            FeatureShortcut("Quick Text", R.drawable.apk_menu_icon_flash),
+            FeatureShortcut("Paste", R.drawable.apk_menu_icon_paste),
+            FeatureShortcut("Select All", R.drawable.apk_menu_icon_select_all),
+            FeatureShortcut("Copy", R.drawable.apk_menu_icon_content_copy),
+            FeatureShortcut("Cut", R.drawable.apk_menu_icon_cut),
+            FeatureShortcut("Settings", R.drawable.apk_menu_icon_settings)
         )
         val grid = binding.featurePanel.featureItems
         grid.removeAllViews()
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         shortcuts.forEach { shortcut ->
+            val item = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+            }
             val tile = FrameLayout(context).apply {
-                background = AppCompatResources.getDrawable(context, R.drawable.bg_feature_circle)
+                background = AppCompatResources.getDrawable(context, R.drawable.bg_apk_menu_circle)
                 isClickable = true
                 isFocusable = true
-                contentDescription = shortcut.label
-                setOnLongClickListener {
-                    val data = android.content.ClipData.newPlainText("toolbar", shortcut.title)
-                    startDragAndDrop(data, DragShadowBuilder(this), this, 0)
-                    true
-                }
+                contentDescription = shortcut.title
                 setOnClickListener {
                     when (shortcut.title) {
-                        "Language" -> clickListener.functionClick(Function.LANG)
-                        "Emoji" -> toggleEmojiView(true)
+                        "Contact Us" -> clickListener.featureClick("Contact Us")
+                        "Media Explorer" -> clickListener.featureClick("Media Explorer")
+                        "Dictionary" -> clickListener.featureClick("Personal Dictionary")
+                        "Incognito Mode" -> clickListener.featureClick("Incognito Mode")
+                        "Sticker" -> clickListener.featureClick("GIF & Stickers")
                         "Clipboard" -> clickListener.featureClick("Clipboard")
-                        "Stylish Fonts" -> openTextStylePanel()
-                        "Stylish Decorations" -> openStylishDecorationsPanel()
                         "Text Editor" -> clickListener.functionClick(Function.EDIT_TOOLBAR)
-                        "Menu" -> toggleFeaturePanel()
+                        "Emoji" -> toggleEmojiView(true)
+                        "Stylish Fonts" -> openTextStylePanel()
+                        "Stylish Decoration" -> openStylishDecorationsPanel()
+                        "Voice Typing" -> clickListener.featureClick("Voice Typing")
+                        "Paste" -> clickListener.functionClick(Function.PASTE)
+                        "Select All" -> clickListener.functionClick(Function.SELECT_ALL)
+                        "Copy" -> clickListener.functionClick(Function.COPY)
+                        "Cut" -> clickListener.functionClick(Function.CUT)
+                        "Settings" -> clickListener.featureClick("Settings")
+                        else -> clickListener.featureClick(shortcut.title)
                     }
                 }
             }
-            val iconResource = when (shortcut.title) {
-                "Emoji" -> R.drawable.ic_emoji_smile
-                "Stylish Decorations" -> R.drawable.ic_photo_style
-                "Clipboard" -> R.drawable.ic_clipboard
-                "Stylish Fonts" -> R.drawable.ic_stylish_font
-                "Text Editor" -> R.drawable.ic_text_editor
-                else -> 0
-            }
-            if (iconResource != 0) {
-                tile.addView(ImageView(context).apply {
-                    setImageResource(iconResource)
-                    imageTintList = ColorStateList.valueOf(Color.WHITE)
-                    scaleType = ImageView.ScaleType.CENTER_INSIDE
-                    setPadding(dp(15), dp(15), dp(15), dp(15))
-                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
-            } else {
-                tile.addView(TextView(context).apply {
-                    text = shortcut.icon
-                    textSize = if (shortcut.icon == "Aa") 23f else 20f
-                    gravity = Gravity.CENTER
-                    setTextColor(Color.WHITE)
-                }, FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER))
-            }
+            tile.addView(ImageView(context).apply {
+                setImageResource(shortcut.iconResource)
+                imageTintList = ColorStateList.valueOf(Color.WHITE)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+            }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+            item.addView(tile, LinearLayout.LayoutParams(dp(48), dp(48)))
+            item.addView(TextView(context).apply {
+                text = shortcut.title
+                textSize = 12f
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                gravity = Gravity.CENTER
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setTextColor(Color.WHITE)
+                includeFontPadding = true
+            }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(5)
+            })
             val params = GridLayout.LayoutParams(
-                GridLayout.spec(0, 1f),
+                GridLayout.spec(GridLayout.UNDEFINED),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f)
             ).apply {
                 width = 0
-                height = dp(72)
-                setMargins(dp(2), dp(6), dp(2), dp(6))
+                height = LayoutParams.WRAP_CONTENT
             }
-            grid.addView(tile, params)
+            grid.addView(item, params)
         }
     }
 
