@@ -1804,10 +1804,15 @@ class KeyboardView(
             binding.lN, binding.lM
         )
         val density = resources.displayMetrics.density
+        val horizontalInset = 8f * density
+        val verticalInset = 6f * density
         letterKeys.forEach {
-            // Keep every secondary glyph inside its key at the same density-scaled inset.
-            val inset = 8f * density
-            it.setSecondaryLabelMetrics(rightPadding = inset, topPadding = inset, sizeScale = 0.38f)
+            // Keep every secondary glyph inside its key with a consistent, slightly higher placement.
+            it.setSecondaryLabelMetrics(
+                rightPadding = horizontalInset,
+                topPadding = verticalInset,
+                sizeScale = 0.38f
+            )
         }
     }
 
