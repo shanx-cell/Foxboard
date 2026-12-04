@@ -48,19 +48,19 @@
 
         <ImageView
             android:id="@+id/tv_clip_action_one"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:background="@drawable/bg_clipboard_action_circle"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="centerInside" />
 
         <ImageView
             android:id="@+id/tv_clip_action_two"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_clipboard_action_circle"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="centerInside"
             android:visibility="gone" />
     </LinearLayout>
