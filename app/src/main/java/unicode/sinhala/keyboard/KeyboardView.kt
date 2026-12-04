@@ -79,6 +79,8 @@ class KeyboardView(
     private val secondaryTextColor: Int
         get() = if (darkTheme) Color.LTGRAY else Color.rgb(95, 99, 104)
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     fun refreshNumberRow() = setupNumberRow()
 
     private fun setupNumberRow() {
@@ -1208,7 +1210,7 @@ class KeyboardView(
                 radius = dp(24).toFloat()
                 cardElevation = 0f
                 strokeWidth = 0
-                cardBackgroundColor = ColorStateList.valueOf(Color.rgb(54, 52, 59))
+                setCardBackgroundColor(ColorStateList.valueOf(Color.rgb(54, 52, 59)))
                 rippleColor = ColorStateList.valueOf(Color.WHITE)
                 isClickable = true
                 isFocusable = true
