@@ -91,6 +91,7 @@ class KeyboardView(
         listOf(
             binding.backspace,
             binding.btnEmoji,
+            binding.emojiView.btnEmojiPanelStickers,
             binding.toolbarTextTools,
             binding.btnClipboard,
             binding.toolbarFont,
