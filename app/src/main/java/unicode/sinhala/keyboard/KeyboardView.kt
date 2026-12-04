@@ -214,6 +214,7 @@ class KeyboardView(
     private var calculatorExpression = ""
     private var featureMenuOpen = false
     private var stylishPanelAnimationToken = 0
+    private var emojiPanelAnimationToken = 0
     private val glidePath = StringBuilder()
     private var glideTracking = false
     private var glideActive = false
@@ -2341,6 +2342,7 @@ class KeyboardView(
         if (emojiSearchModeActive) exitEmojiSearchMode()
         if (visible == emojiPanel.isVisible) return
 
+        val animationToken = ++emojiPanelAnimationToken
         emojiPanel.animate().cancel()
         binding.calculatorView.root.animate().cancel()
         binding.textStylePanel.visibility = GONE
@@ -2375,9 +2377,15 @@ class KeyboardView(
             setKeyboardRowsVisible(false)
             setEmojiQuickAccessVisible(false)
             emojiPanel.visibility = VISIBLE
-            emojiPanel.alpha = 1f
+            emojiPanel.alpha = 0f
             emojiPanel.translationX = 0f
-            emojiPanel.translationY = 0f
+            emojiPanel.translationY = dp(18).toFloat()
+            emojiPanel.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(180L)
+                .setInterpolator(DecelerateInterpolator(1.5f))
+                .start()
         } else {
             val searchField = binding.emojiView.emojiSearch
             (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
@@ -2386,9 +2394,19 @@ class KeyboardView(
             searchField.clearFocus()
             binding.emojiView.emojiTopBar.visibility = GONE
             binding.emojiView.emojiSearchControl.visibility = GONE
-            emojiPanel.visibility = GONE
-            emojiPanel.alpha = 1f
-            emojiPanel.translationY = 0f
+            emojiPanel.animate()
+                .alpha(0f)
+                .translationY(dp(18).toFloat())
+                .setDuration(150L)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    if (animationToken == emojiPanelAnimationToken) {
+                        emojiPanel.visibility = GONE
+                        emojiPanel.alpha = 1f
+                        emojiPanel.translationY = 0f
+                    }
+                }
+                .start()
             if (isNumpadMode) {
                 binding.numpadView.root.visibility = VISIBLE
                 setKeyboardRowsVisible(false)
