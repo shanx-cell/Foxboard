@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import androidx.core.content.edit
 
-/** Unicode RGI emoji catalogue loaded from assets/emoji/emoji_data.json. */
+/** Emoji picker record carrying a glyph, category, display name, and search keywords. */
 data class EmojiEntry(
     val emoji: String,
     val category: String,
@@ -32,12 +32,26 @@ object EmojiData {
     private var loaded = false
     private var allEntries: List<EmojiEntry> = emptyList()
     private var skinToneVariants: Map<String, Map<String, String>> = emptyMap()
+    private var referenceEmojiEntries: Map<String, List<EmojiEntry>> = emptyMap()
 
     val categories = mutableListOf(
         "Recent", "Favorites", "Smileys", "People", "Animals", "Food", "Travel",
         "Activities", "Objects", "Symbols", "Flags", "Weather", "Arrows", "Shapes", "Misc"
     )
     val emojis = mutableMapOf<String, List<String>>()
+
+    /** Category names in Foxboard mapped to the corresponding reference APK CLDR groups. */
+    private val referenceEmojiGroups = linkedMapOf(
+        "Smileys" to "Smileys & Emotion",
+        "People" to "People & Body",
+        "Animals" to "Animals & Nature",
+        "Food" to "Food & Drink",
+        "Travel" to "Travel & Places",
+        "Activities" to "Activities",
+        "Objects" to "Objects",
+        "Symbols" to "Symbols",
+        "Flags" to "Flags"
+    )
 
     /**
      * The four trailing categories mirror the reference APK's SPECIAL 1–4 lists.
@@ -109,6 +123,8 @@ object EmojiData {
                 )
             }
         }
+        val catalogueByEmoji = catalogueEntries.associateBy { it.emoji }
+        referenceEmojiEntries = loadReferenceEmojiEntries(context, catalogueByEmoji)
         val referenceSpecialEntries = referenceSpecialCodePoints.flatMap { (category, codePoints) ->
             codePoints.map { codePoint ->
                 val glyph = String(Character.toChars(codePoint))
@@ -120,11 +136,15 @@ object EmojiData {
                 )
             }
         }
-        allEntries = catalogueEntries + referenceSpecialEntries
+        allEntries = (
+            catalogueEntries + referenceEmojiEntries.values.flatten() + referenceSpecialEntries
+        ).distinctBy { it.emoji }
         skinToneVariants = buildSkinToneVariants(allEntries)
         categories.filter { it != "Recent" && it != "Favorites" }.forEach { category ->
             emojis[category] = if (category in referenceSpecialCodePoints) {
                 customCategoryEntries(category).map { it.emoji }
+            } else if (category in referenceEmojiGroups) {
+                referenceEmojiEntries[category].orEmpty().map { it.emoji }
             } else {
                 allEntries.filter { it.category == category }.map { it.emoji }
             }
@@ -142,8 +162,51 @@ object EmojiData {
             "Favorites" -> favoriteEmojis(context)
                 .mapNotNull { value -> allEntries.firstOrNull { it.emoji == value } }
             in referenceSpecialCodePoints -> customCategoryEntries(category)
+            in referenceEmojiGroups -> referenceEmojiEntries[category].orEmpty()
             else -> allEntries.filter { it.category == category }
         }
+    }
+
+    /** Reads the APK's CLDR-ordered, fully-qualified emoji entries and mirrors its filters. */
+    private fun loadReferenceEmojiEntries(
+        context: Context,
+        catalogueByEmoji: Map<String, EmojiEntry>
+    ): Map<String, List<EmojiEntry>> {
+        val categoryByGroup = referenceEmojiGroups.entries.associate { (category, group) -> group to category }
+        val groupedEntries = referenceEmojiGroups.keys.associateWith { mutableListOf<EmojiEntry>() }.toMutableMap()
+        var currentGroup: String? = null
+
+        context.assets.open("emoji/emoji-test.txt").bufferedReader().useLines { lines ->
+            lines.forEach { line ->
+                if (line.startsWith("# group:")) {
+                    currentGroup = line.substringAfter("# group:").trim()
+                    return@forEach
+                }
+                val group = currentGroup ?: return@forEach
+                val category = categoryByGroup[group] ?: return@forEach
+                if (line.isBlank() || line.startsWith("#")) return@forEach
+                val semicolon = line.indexOf(';')
+                if (semicolon < 0) return@forEach
+                val status = line.substring(semicolon + 1).substringBefore('#').trim()
+                if (status != "fully-qualified" || "skin tone" in line) return@forEach
+
+                val codePoints = line.substring(0, semicolon).trim().split(Regex("\\s+"))
+                val emoji = codePoints.joinToString("") { value ->
+                    String(Character.toChars(value.toInt(16)))
+                }
+                val fallbackName = codePoints.joinToString("+") { value ->
+                    "U+${value.toInt(16).toString(16).uppercase()}"
+                }
+                val entry = catalogueByEmoji[emoji]?.copy(category = category) ?: EmojiEntry(
+                    emoji = emoji,
+                    category = category,
+                    name = fallbackName,
+                    keywords = listOf(emoji, category.lowercase())
+                )
+                groupedEntries.getValue(category).add(entry)
+            }
+        }
+        return groupedEntries.mapValues { (_, entries) -> entries.toList() }
     }
 
     private fun customCategoryEntries(category: String): List<EmojiEntry> =
