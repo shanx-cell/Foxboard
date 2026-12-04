@@ -11,44 +11,31 @@
     <LinearLayout
         android:id="@+id/emoji_top_bar"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="48dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp"
         android:background="?attr/emojiSurface"
         android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/emoji_search_shell"
-            android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_toolbar_circle"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="8dp">
+        <ImageView
+            android:id="@+id/btn_emoji_search_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_clipboard_back_arrow"
+            app:tint="?attr/foreground" />
 
-            <EditText
-                android:id="@+id/emoji_search"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="@string/emoji_search_prompt"
-                android:importantForAutofill="no"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:maxLines="1"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:singleLine="true"
-                android:textColor="?attr/foreground"
-                android:textColorHint="?attr/foreground_2"
-                android:textSize="14sp"
-                tools:targetApi="o" />
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/emoji_search_title"
+            android:textColor="?attr/foreground"
+            android:textSize="18sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -124,6 +111,61 @@
         android:textColor="?attr/foreground_2"
         android:textSize="14sp"
         android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/emoji_search_control"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/emoji_search_shell"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_toolbar_circle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp">
+
+            <EditText
+                android:id="@+id/emoji_search"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:hint="@string/emoji_search_prompt"
+                android:importantForAutofill="no"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:singleLine="true"
+                android:textColor="?attr/foreground"
+                android:textColorHint="?attr/foreground_2"
+                android:textSize="14sp"
+                tools:targetApi="o" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btn_emoji_search_submit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/hint_search_emoji_338eae"
+            android:focusable="true"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ref_category_search"
+            app:tint="?attr/foreground" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/emojiBottomBar"

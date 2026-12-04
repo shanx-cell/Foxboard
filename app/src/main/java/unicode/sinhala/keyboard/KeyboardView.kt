@@ -22,8 +22,6 @@ import android.view.animation.DecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -32,6 +30,7 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +48,7 @@ import unicode.sinhala.keyboard.clipboard.ClipboardItem
 import kotlin.math.max
 import kotlin.math.min
 import androidx.core.graphics.drawable.toDrawable
+import android.view.inputmethod.EditorInfo
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class KeyboardView(
@@ -200,6 +200,9 @@ class KeyboardView(
 
     private lateinit var binding: KeyboardLayoutBinding
     private lateinit var emojiAdapter: EmojiAdapter
+    private lateinit var emojiSearchAdapter: EmojiSearchAdapter
+    private lateinit var emojiGridLayoutManager: GridLayoutManager
+    private var emojiSearchModeActive = false
     private var clipboardAdapter: ClipboardAdapter? = null
     private var selectedClipboardItem: ClipboardItem? = null
     private var showPinnedClipboardOnly = false
@@ -767,6 +770,7 @@ class KeyboardView(
                 }
             )
             emojiAdapter = localEmojiAdapter
+            emojiSearchAdapter = EmojiSearchAdapter(contextThemeWrapper, clickListener, darkTheme)
             val emojiSize = Prefs.getEmojiPanelSize(context)
             val emojiColumns = emojiGridColumnCount(emojiSize)
             val emojiLayoutManager = GridLayoutManager(context, emojiColumns)
@@ -776,6 +780,7 @@ class KeyboardView(
             }
             emojiLayoutManager.spanSizeLookup.isSpanIndexCacheEnabled = true
             emojiLayoutManager.spanSizeLookup.isSpanGroupIndexCacheEnabled = true
+            emojiGridLayoutManager = emojiLayoutManager
             emojiGrid.layoutManager = emojiLayoutManager
             emojiGrid.itemAnimator = null
             emojiGrid.adapter = localEmojiAdapter
@@ -845,28 +850,22 @@ class KeyboardView(
                 }
             })
 
-            binding.emojiView.emojiSearch.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    val query = s?.toString().orEmpty()
-                    if (query.isBlank()) {
-                        localEmojiAdapter.updateSections(buildEmojiSections())
-                        renderEmojiEmptyState(false)
-                        emojiGrid.post { syncCategoryToVisibleContent() }
-                    } else {
-                        val entries = EmojiData.search(context, query).map { it.emoji }
-                        localEmojiAdapter.showSearchResults(entries)
-                        renderEmojiEmptyState(entries.isEmpty(), searching = true)
-                    }
-                }
-                override fun afterTextChanged(s: Editable?) = Unit
-            })
             binding.emojiView.emojiSearchShell.setOnClickListener {
                 binding.emojiView.emojiSearch.requestFocus()
                 binding.emojiView.emojiSearch.setSelection(binding.emojiView.emojiSearch.length())
                 binding.emojiView.emojiSearch.post {
                     (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
                         ?.showSoftInput(binding.emojiView.emojiSearch, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+            binding.emojiView.emojiSearch.setOnEditorActionListener { _, actionId, event ->
+                if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                    event?.keyCode == KeyEvent.KEYCODE_ENTER
+                ) {
+                    submitEmojiSearch()
+                    true
+                } else {
+                    false
                 }
             }
 
@@ -915,8 +914,13 @@ class KeyboardView(
             }
             binding.emojiView.btnAbc.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiCategorySearch.setOnClickListener {
-                toggleEmojiSearch()
+                enterEmojiSearch()
             }
+            binding.emojiView.btnEmojiSearchBack.setOnClickListener {
+                exitEmojiSearchMode()
+                toggleEmojiView(false)
+            }
+            binding.emojiView.btnEmojiSearchSubmit.setOnClickListener { submitEmojiSearch() }
             binding.emojiView.btnEmojiKeyboard.setOnClickListener { toggleEmojiView(false) }
             binding.emojiView.btnEmojiPanelEmojis.setOnClickListener {
                 animateEmojiBottomTab(binding.emojiView.btnEmojiPanelEmojis)
@@ -1489,13 +1493,18 @@ class KeyboardView(
         }
     }
 
-    private fun renderEmojiEmptyState(empty: Boolean, searching: Boolean = false) {
+    private fun renderEmojiEmptyState(
+        empty: Boolean,
+        searching: Boolean = false,
+        searchLanding: Boolean = false
+    ) {
         if (!::binding.isInitialized) return
         binding.emojiView.emojiGrid.visibility = if (empty) GONE else VISIBLE
         binding.emojiView.emojiEmptyState.visibility = if (empty) VISIBLE else GONE
         if (empty) {
             binding.emojiView.emojiEmptyState.text = when {
                 searching -> "No emoji found"
+                searchLanding -> context.getString(R.string.emoji_search_empty_recent)
                 selectedEmojiCategory == "Recent" -> "No recent emoji yet"
                 else -> "No emoji available"
             }
@@ -2255,51 +2264,81 @@ class KeyboardView(
         requestLayout()
     }
 
-    private fun toggleEmojiSearch() {
-        if (!::binding.isInitialized) return
-        val searchBar = binding.emojiView.emojiTopBar
-        val searchField = binding.emojiView.emojiSearch
-        val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+    private fun enterEmojiSearch() {
+        if (!::binding.isInitialized || emojiSearchModeActive || !::emojiSearchAdapter.isInitialized) return
+        emojiSearchModeActive = true
+        val emojiView = binding.emojiView
+        val searchField = emojiView.emojiSearch
 
-        if (searchBar.isVisible) {
-            inputMethodManager?.hideSoftInputFromWindow(searchField.windowToken, 0)
-            searchField.setText("")
-            searchField.clearFocus()
-            searchBar.animate().cancel()
-            searchBar.animate()
-                .alpha(0f)
-                .translationY(-10f * resources.displayMetrics.density)
-                .setDuration(150L)
-                .setInterpolator(DecelerateInterpolator())
-                .withEndAction {
-                    searchBar.visibility = GONE
-                    searchBar.alpha = 1f
-                    searchBar.translationY = 0f
-                }
-                .start()
-        } else {
-            searchBar.visibility = VISIBLE
-            searchBar.alpha = 0f
-            searchBar.translationY = -10f * resources.displayMetrics.density
-            searchBar.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(220L)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-            searchField.requestFocus()
-            searchField.setSelection(searchField.text.length)
-            searchField.post {
-                if (searchBar.isVisible) {
-                    inputMethodManager?.showSoftInput(searchField, InputMethodManager.SHOW_IMPLICIT)
-                }
+        emojiView.emojiCategoryBar.visibility = GONE
+        emojiView.emojiBottomBar.visibility = GONE
+        emojiView.emojiTopBar.visibility = VISIBLE
+        emojiView.emojiSearchControl.visibility = VISIBLE
+        emojiView.emojiGrid.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
+        emojiView.emojiGrid.adapter = emojiSearchAdapter
+
+        val recent = EmojiData.recentEmojis(context).take(20)
+        emojiSearchAdapter.submitEmojis(recent)
+        renderEmojiEmptyState(recent.isEmpty(), searchLanding = true)
+
+        searchField.setText("")
+        searchField.requestFocus()
+        searchField.post {
+            if (emojiSearchModeActive) {
+                (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                    ?.showSoftInput(searchField, InputMethodManager.SHOW_IMPLICIT)
             }
+        }
+    }
+
+    private fun submitEmojiSearch() {
+        if (!emojiSearchModeActive || !::emojiSearchAdapter.isInitialized) return
+        val searchField = binding.emojiView.emojiSearch
+        val query = searchField.text?.toString()?.trim().orEmpty()
+        val results = if (query.isBlank()) {
+            EmojiData.recentEmojis(context).take(20)
+        } else {
+            EmojiData.search(context, query).map { it.emoji }
+        }
+        emojiSearchAdapter.submitEmojis(results)
+        renderEmojiEmptyState(
+            empty = results.isEmpty(),
+            searching = query.isNotBlank(),
+            searchLanding = query.isBlank()
+        )
+        (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.hideSoftInputFromWindow(searchField.windowToken, 0)
+        searchField.clearFocus()
+    }
+
+    private fun exitEmojiSearchMode() {
+        if (!::binding.isInitialized || !emojiSearchModeActive) return
+        emojiSearchModeActive = false
+        val emojiView = binding.emojiView
+        val searchField = emojiView.emojiSearch
+        (context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.hideSoftInputFromWindow(searchField.windowToken, 0)
+        searchField.setText("")
+        searchField.clearFocus()
+
+        emojiView.emojiTopBar.visibility = GONE
+        emojiView.emojiSearchControl.visibility = GONE
+        emojiView.emojiCategoryBar.visibility = VISIBLE
+        emojiView.emojiBottomBar.visibility = VISIBLE
+        emojiView.emojiGrid.layoutManager = emojiGridLayoutManager
+        emojiView.emojiGrid.adapter = emojiAdapter
+        emojiAdapter.updateSections(buildEmojiSections())
+        renderEmojiEmptyState(false)
+        val selectedPosition = emojiAdapter.positionForCategory(selectedEmojiCategory)
+        if (selectedPosition >= 0) {
+            emojiGridLayoutManager.scrollToPositionWithOffset(selectedPosition, 0)
         }
     }
 
     fun toggleEmojiView(visible: Boolean) {
         if (!::binding.isInitialized) return
         val emojiPanel = binding.emojiView.root
+        if (emojiSearchModeActive) exitEmojiSearchMode()
         if (visible == emojiPanel.isVisible) return
 
         emojiPanel.animate().cancel()
@@ -2317,6 +2356,10 @@ class KeyboardView(
         if (visible) {
             clickListener.menuStateChanged(false)
             binding.emojiView.emojiCategoriesScroll.visibility = VISIBLE
+            binding.emojiView.emojiCategoryBar.visibility = VISIBLE
+            binding.emojiView.emojiBottomBar.visibility = VISIBLE
+            binding.emojiView.emojiTopBar.visibility = GONE
+            binding.emojiView.emojiSearchControl.visibility = GONE
             val initialCategory = preferredInitialEmojiCategory()
             binding.emojiView.emojiCategories.children
                 .firstOrNull { it.tag == initialCategory }
@@ -2342,6 +2385,7 @@ class KeyboardView(
             searchField.setText("")
             searchField.clearFocus()
             binding.emojiView.emojiTopBar.visibility = GONE
+            binding.emojiView.emojiSearchControl.visibility = GONE
             emojiPanel.visibility = GONE
             emojiPanel.alpha = 1f
             emojiPanel.translationY = 0f

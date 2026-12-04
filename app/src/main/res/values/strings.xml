@@ -48,6 +48,8 @@
     <string name="a11y_undo_ad53fc">Undo</string>
     <string name="hint_search_emoji_338eae">Search emoji</string>
     <string name="emoji_search_prompt">Search</string>
+    <string name="emoji_search_title">Emoji Search</string>
+    <string name="emoji_search_empty_recent">No recent emojis yet. Search by keyword.</string>
     <string name="emoji_add_to_favorites">Add to favorites</string>
     <string name="emoji_remove_from_favorites">Remove from favorites</string>
     <string name="emoji_skin_tone_header">Skin tone</string>
