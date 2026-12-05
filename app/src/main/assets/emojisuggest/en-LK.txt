@@ -1,0 +1,38 @@
+☕ tea,chai,coffee,kopi,kaapi
+🍵 tea,green tea,chai,thé
+🫖 tea,teapot,chai
+🫘 coffee,beans,bean,kopi
+😊 happy,happiness,sathuta,sathutai,සතුට,සතුටු,සතුටින්
+😄 happy,haha,sathuta,sathutai,සතුට,හිනාව,හිනා
+😁 happy,grin,sathuta,සතුට,සිනාව
+❤️ love,adarei,adarai,prema,ආදරය,ආදරෙයි,ප්‍රේමය
+🥰 love,adarei,adarai,affection,ආදරය,ආදරෙයි
+😍 love,adarei,romantic,ආදරය,ආදර
+🍕 pizza,pizza slice,pizzas
+🍽️ pizza,dinner,meal,food,kema,kaema,කෑම,ආහාර
+🐱 cat,cats,kitten,poosa,පූසා,බළලා
+🐈 cat,kitten,poosa,පූසා,බළලා
+🎂 birthday,cake,bday,janmadinaya,උපන්දිනය,උපන්දිනයක්
+🎉 birthday,party,celebrate,janmadinaya,උපන්දිනය,සාදය
+🎁 birthday,gift,present,තෑගි,තෑග්ග,බඩු
+😴 sleep,sleepy,nidaganna,ninda,nidimatha,නිදා,නින්ද,නිදිමත
+💤 sleep,sleepy,ninda,නිදා,නින්ද
+🛌 sleep,bed,rest,nidaganna,නිදාගන්න
+🐶 dog,dogs,puppy,balla,බල්ලා
+🐼 panda,panda bear
+🐻 bear
+🌧️ rain,raining,wessa,වැස්ස
+☀️ sun,sunny,ira,ඉර,හිරු
+🌙 moon,night,ra,හඳ,සඳ,රෑ
+🚗 car,vehicle,drive,වාහනය
+🏠 home,house,gedara,ගෙදර
+⚽ football,soccer,sports
+🏏 cricket,cricket bat,ක්‍රිකට්
+🙏 thank,thanks,please,istuthi,ස්තූතියි,ස්තුතියි
+👍 yes,ok,good,හරි,ඔව්
+😭 sad,cry,dukai,දුක,අඬනවා
+😢 sad,crying,duka,දුක,කඳුළු
+🔥 fire,hot,awesome,ගිනි
+💧 water,watura,වතුර,ජලය
+🌸 flower,flowers,mal,මල්,මල
+🎵 music,song,sinduwa,සින්දුව,සංගීතය

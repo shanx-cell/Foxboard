@@ -367,17 +367,19 @@ fun SettingsScreen() {
         }
         PreferenceItem(
             title = "Clear learned prediction data",
-            summary = "Delete locally learned word frequencies and phrases; keep custom dictionary words",
+            summary = "Delete locally learned word frequencies, phrases, and emoji preferences; keep custom dictionary words",
             onClick = { showClearLearnedDataDialog = true }
         )
         if (showClearLearnedDataDialog) {
             AlertDialog(
                 onDismissRequest = { showClearLearnedDataDialog = false },
                 title = { Text("Clear learned prediction data?") },
-                text = { Text("This removes locally learned word and phrase counts. Words you added to the personal dictionary are kept.") },
+                text = { Text("This removes locally learned word, phrase, and emoji preference data. Words you added to the personal dictionary are kept.") },
                 confirmButton = {
                     TextButton(onClick = {
                         personalDictionaryStore.clearLearnedData()
+                        context.getSharedPreferences("emoji_suggestion_learning", android.content.Context.MODE_PRIVATE)
+                            .edit().clear().apply()
                         learnedWords = emptyList()
                         showClearLearnedDataDialog = false
                         Toast.makeText(context, "Learned prediction data cleared", Toast.LENGTH_SHORT).show()

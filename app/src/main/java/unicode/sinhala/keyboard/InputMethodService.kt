@@ -642,18 +642,23 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                     val currentWord = beforeText.takeLastWhile(::isWordCharacter)
                     val contextText = beforeText.dropLast(currentWord.length.coerceAtMost(beforeText.length))
                     val previousWords = extractWordTokens(contextText).takeLast(2)
-                    val matches = suggestionEngine?.suggestForBar(
+                    val engine = suggestionEngine
+                    val matches = engine?.suggestForBar(
                         normalizedToken,
                         previousWords,
                         3,
                         includePersonalization = shouldLearnPredictionData()
-                    ).orEmpty()
-                        .map(::formatSuggestionForKeyboardCase)
+                    ).orEmpty().map(::formatSuggestionForKeyboardCase)
+                    val emojis = engine?.suggestEmojis(normalizedToken, previousWords, 3).orEmpty()
                     if (requestId != suggestionRequestId) return@launch
-                    if (matches.isNotEmpty()) {
-                        topBarController?.showSuggestions(matches, suggestionTextViews) { suggestion ->
-                            onSuggestionClicked(suggestion)
-                        }
+                    if (matches.isNotEmpty() || emojis.isNotEmpty()) {
+                        topBarController?.showSuggestions(
+                            matches,
+                            suggestionTextViews,
+                            emojis,
+                            onClick = ::onSuggestionClicked,
+                            onEmojiClick = { emoji -> onEmojiSuggestionClicked(emoji, normalizedToken) }
+                        )
                     } else {
                         topBarController?.showNormal()
                     }
@@ -793,6 +798,19 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         }
         if (start >= 0) words += text.substring(start)
         return words
+    }
+
+    private fun onEmojiSuggestionClicked(emoji: String, token: String) {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+        val after = ic.getTextAfterCursor(2, 0)?.toString().orEmpty()
+        val needsLeadingSpace = before.lastOrNull()?.let { it.isLetterOrDigit() } == true
+        val needsTrailingSpace = after.firstOrNull()?.let { it.isLetterOrDigit() } == true || after.isEmpty()
+        val insertion = (if (needsLeadingSpace) " " else "") + emoji + (if (needsTrailingSpace) " " else "")
+        if (ic.commitText(insertion, 1)) {
+            if (shouldLearnPredictionData()) suggestionEngine?.recordEmojiSelection(emoji, token)
+            topBarController?.showNormal()
+        }
     }
 
     private fun onSuggestionClicked(suggestion: String) {

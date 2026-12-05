@@ -2683,6 +2683,11 @@ class KeyboardView(
     val numpadActionView: ImageView get() = binding.numpadView.numAction
     // suggestionContainer in the binding is a generated binding object; use its root view when a View is expected
     val suggestionContainerView: View get() = binding.suggestionContainer.root
+    fun getEmojiSuggestionTextViews(): List<TextView> = listOf(
+        binding.suggestionContainer.emojiSuggestion1,
+        binding.suggestionContainer.emojiSuggestion2,
+        binding.suggestionContainer.emojiSuggestion3
+    )
     fun getSuggestionTextViews(): List<TextView> {
         val list = ArrayList<TextView>()
         // Use the root view of the suggestion container binding to access children

@@ -21,8 +21,12 @@ class TopBarController(
         R.id.suggestion_2,
         R.id.suggestion_3
     ).mapNotNull { id -> suggestionContainer?.findViewById(id) }
+    private val emojiGroup: View? = suggestionContainer?.findViewById(R.id.emoji_suggestion_group)
+    private val emojiTextViews: List<TextView> = listOf(
+        R.id.emoji_suggestion_1, R.id.emoji_suggestion_2, R.id.emoji_suggestion_3
+    ).mapNotNull { id -> suggestionContainer?.findViewById(id) }
     private val dividers: List<View> = (suggestionContainer as? ViewGroup)?.let { root ->
-        (0 until root.childCount).map { root.getChildAt(it) }.filter { it !is TextView }
+        (0 until root.childCount).map { root.getChildAt(it) }.filter { it !is TextView && it !is LinearLayout }
     }.orEmpty()
     private var menuOpen = false
 
@@ -35,6 +39,8 @@ class TopBarController(
         setSuggestionLayout(compact = false)
         (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER_VERTICAL
         chipClipboardSuggestion?.visibility = View.GONE
+        emojiGroup?.visibility = View.GONE
+        emojiTextViews.forEach { it.visibility = View.GONE }
         suggestionContainer?.visibility = View.GONE
         setToolbarButtonsVisible(!menuOpen)
         setMenuToggleVisible(true)
@@ -75,6 +81,8 @@ class TopBarController(
         setSuggestionLayout(compact = false)
         (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER
         suggestionTextViews.forEach { it.visibility = View.GONE }
+        emojiGroup?.visibility = View.GONE
+        emojiTextViews.forEach { it.visibility = View.GONE }
         suggestionContainer?.visibility = View.VISIBLE
         setToolbarButtonsVisible(false)
         setMenuToggleVisible(false)
@@ -98,10 +106,16 @@ class TopBarController(
         showNormal()
     }
 
-    fun showSuggestions(suggestions: List<String>, suggestionTextViews: List<TextView>, onClick: (String) -> Unit) {
+    fun showSuggestions(
+        suggestions: List<String>,
+        suggestionTextViews: List<TextView>,
+        emojiSuggestions: List<String> = emptyList(),
+        onClick: (String) -> Unit,
+        onEmojiClick: (String) -> Unit = {}
+    ) {
         if (menuOpen) return
         if (chipClipboardSuggestion?.visibility == View.VISIBLE) {
-            if (suggestions.any { it.isNotEmpty() }) chipClipboardSuggestion?.visibility = View.GONE
+            if (suggestions.any { it.isNotEmpty() } || emojiSuggestions.any { it.isNotEmpty() }) chipClipboardSuggestion?.visibility = View.GONE
             else return
         }
 
@@ -110,7 +124,19 @@ class TopBarController(
         setToolbarButtonsVisible(false)
         setMenuToggleVisible(false)
         suggestionContainer?.visibility = View.VISIBLE
-        setDividersVisible(true)
+        dividers.forEachIndexed { index, divider ->
+            val left = suggestionTextViews.getOrNull(index)?.let { suggestions.getOrNull(index).orEmpty().isNotEmpty() } == true
+            val right = suggestionTextViews.getOrNull(index + 1)?.let { suggestions.getOrNull(index + 1).orEmpty().isNotEmpty() } == true
+            divider.visibility = if (left && right) View.VISIBLE else View.GONE
+        }
+        emojiTextViews.forEachIndexed { index, tv ->
+            val emoji = emojiSuggestions.getOrNull(index).orEmpty()
+            tv.text = emoji
+            tv.contentDescription = if (emoji.isEmpty()) "" else "Suggested emoji $emoji"
+            tv.visibility = if (emoji.isEmpty()) View.GONE else View.VISIBLE
+            tv.setOnClickListener { if (emoji.isNotEmpty()) onEmojiClick(emoji) }
+        }
+        emojiGroup?.visibility = if (emojiSuggestions.isEmpty()) View.GONE else View.VISIBLE
         for (i in 0 until 3) {
             val tv = suggestionTextViews.getOrNull(i)
             val text = suggestions.getOrNull(i).orEmpty()

@@ -78,4 +78,15 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
+    <LinearLayout
+        android:id="@+id/emoji_suggestion_group"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView android:id="@+id/emoji_suggestion_1" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:textSize="21sp" android:contentDescription="Emoji suggestion" android:visibility="gone" />
+        <TextView android:id="@+id/emoji_suggestion_2" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:textSize="21sp" android:contentDescription="Emoji suggestion" android:visibility="gone" />
+        <TextView android:id="@+id/emoji_suggestion_3" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:textSize="21sp" android:contentDescription="Emoji suggestion" android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

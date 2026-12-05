@@ -37,6 +37,7 @@ class SuggestionEngine(private val context: Context) {
     private val englishFrequency = RankedVocabulary()
     private val sinhalaFrequency = RankedVocabulary()
     private val personalDictionary = PersonalDictionaryStore(context.applicationContext)
+    private val emojiLearning = context.applicationContext.getSharedPreferences("emoji_suggestion_learning", Context.MODE_PRIVATE)
 
     @Volatile private var learningIndex = LearningIndexSnapshot(
         version = Long.MIN_VALUE,
@@ -62,7 +63,10 @@ class SuggestionEngine(private val context: Context) {
         private const val SINHALA_FILE = "sinhala.json"
         private const val ENGLISH_FREQUENCY_FILE = "english_frequency.tsv.gz"
         private const val SINHALA_FREQUENCY_FILE = "sinhala_frequency.tsv.gz"
-        private const val EMOJI_SUGGESTIONS_FILE = "emojisuggest/si-LK.txt"
+        private val EMOJI_SUGGESTIONS_FILES = listOf(
+            "emojisuggest/en-LK.txt",
+            "emojisuggest/si-LK.txt"
+        )
         private const val PREFIX_CANDIDATE_LIMIT = 128
         private const val FUZZY_PENALTY = 3.5
     }
@@ -107,24 +111,26 @@ class SuggestionEngine(private val context: Context) {
     private fun loadEmojiSuggestions(): Int {
         var loaded = 0
         emojiSuggestions.clear()
-        try {
-            context.assets.open(EMOJI_SUGGESTIONS_FILE).bufferedReader(Charsets.UTF_8).useLines { lines ->
-                lines.forEach { line ->
-                    val separator = line.indexOf(' ')
-                    if (separator <= 0) return@forEach
-                    val emoji = line.substring(0, separator).trim()
-                    val keywords = line.substring(separator + 1)
-                        .split(',')
-                        .map(::normalizeWord)
-                        .filter(String::isNotEmpty)
-                    if (emoji.isNotEmpty() && keywords.isNotEmpty()) {
-                        emojiSuggestions[emoji] = keywords
-                        loaded++
+        EMOJI_SUGGESTIONS_FILES.forEach { file ->
+            try {
+                context.assets.open(file).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                    lines.forEach lineLoop@{ line ->
+                        val separator = line.indexOf(' ')
+                        if (separator <= 0) return@lineLoop
+                        val emoji = line.substring(0, separator).trim()
+                        val keywords = line.substring(separator + 1)
+                            .split(',')
+                            .map(::normalizeWord)
+                            .filter(String::isNotEmpty)
+                        if (emoji.isNotEmpty() && keywords.isNotEmpty()) {
+                            emojiSuggestions[emoji] = (emojiSuggestions[emoji].orEmpty() + keywords).distinct()
+                            loaded++
+                        }
                     }
                 }
+            } catch (error: Exception) {
+                Log.w(TAG, "Unable to load $file", error)
             }
-        } catch (error: Exception) {
-            Log.w(TAG, "Unable to load $EMOJI_SUGGESTIONS_FILE", error)
         }
         return loaded
     }
@@ -232,19 +238,45 @@ class SuggestionEngine(private val context: Context) {
             if (visible.size >= limit) visible.removeAt(visible.lastIndex)
             visible.add(0, exactKnownWord)
         }
-        if (query.codePointCount(0, query.length) >= 2 && visible.size < limit) {
-            emojiMatches(query).forEach { emoji ->
-                if (visible.size < limit && emoji !in visible) visible += emoji
-            }
-        }
         return visible.take(limit)
     }
 
-    private fun emojiMatches(query: String): List<String> = emojiSuggestions.asSequence()
-        .filter { (_, keywords) -> keywords.any { it.startsWith(query) || it.contains(query) } }
-        .map { it.key }
-        .take(PREFIX_CANDIDATE_LIMIT)
-        .toList()
+    /** Separate emoji channel: never displaces or reduces the three normal word suggestions. */
+    fun suggestEmojis(token: String, previousWords: List<String> = emptyList(), limit: Int = 3): List<String> {
+        if (!initialized.get() || limit <= 0) return emptyList()
+        val query = normalizeWord(token)
+        val context = previousWords.map(::normalizeWord).filter(String::isNotEmpty).takeLast(2)
+        if (query.isEmpty() && context.isEmpty()) return emptyList()
+        val terms = listOf(query) + context.asReversed()
+        val matches = emojiSuggestions.entries.mapNotNull { (emoji, keywords) ->
+            val matchedTerm = terms.firstOrNull { term ->
+                if (term.isEmpty()) false
+                else keywords.any { keyword ->
+                    keyword == term || (term.length >= 2 && keyword.startsWith(term)) ||
+                        (term.length >= 3 && term.startsWith(keyword))
+                }
+            } ?: return@mapNotNull null
+            val exactMatch = keywords.any { it == matchedTerm }
+            val personal = emojiLearning.getInt(emojiLearningKey(matchedTerm, emoji), 0)
+            val score = (if (matchedTerm == query) 100 else 65) + (if (exactMatch) 20 else 0) + personal.coerceAtMost(30)
+            emoji to score
+        }
+        return matches.sortedWith(compareByDescending<Pair<String, Int>> { it.second }
+            .thenBy { emojiSuggestions.keys.indexOf(it.first) })
+            .map { it.first }.distinct().take(limit)
+    }
+
+    /** Stores only an emoji and its matched local keyword, never the surrounding typed text. */
+    fun recordEmojiSelection(emoji: String, token: String) {
+        val query = normalizeWord(token)
+        if (query.isEmpty() || emoji !in emojiSuggestions) return
+        val key = emojiLearningKey(query, emoji)
+        emojiLearning.edit().putInt(key, (emojiLearning.getInt(key, 0) + 1).coerceAtMost(100)).apply()
+    }
+
+    fun clearEmojiLearning() = emojiLearning.edit().clear().apply()
+
+    private fun emojiLearningKey(term: String, emoji: String) = "${term}_$emoji"
 
     /** Suggests a correction only when the frequency-ranked winner is clearly stronger. */
     fun suggestCorrection(token: String, includePersonalization: Boolean = true): String? {
