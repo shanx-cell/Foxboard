@@ -36,3 +36,6 @@
 💧 water,watura,වතුර,ජලය
 🌸 flower,flowers,mal,මල්,මල
 🎵 music,song,sinduwa,සින්දුව,සංගීතය
+🖊️ pen,ballpoint pen,writing pen,pana,paena,පෑන,පෑනක්
+🖋️ pen,fountain pen,ink pen,pana,පෑන
+✒️ pen,nib,fountain pen,pana,පෑන
