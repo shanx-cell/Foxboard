@@ -1075,6 +1075,7 @@ class KeyboardView(
                 binding.numpadView.num7, binding.numpadView.num8, binding.numpadView.num9,
                 binding.numpadView.num0
             )
+            val numpadEmphasisTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
             for (btn in numButtons) {
                 btn.clickListener = { tag ->
@@ -1084,8 +1085,7 @@ class KeyboardView(
                     contextThemeWrapper,
                     R.drawable.key_background_emphasis
                 )
-                // Keep every label in the 123 keypad at the same regular weight as the alphabet keys.
-                btn.typeface = KeyboardTypography.regular(context)
+                btn.typeface = numpadEmphasisTypeface
             }
 
             val numericSymbolButtons = listOf(
@@ -1101,7 +1101,7 @@ class KeyboardView(
                     contextThemeWrapper,
                     R.drawable.key_background_emphasis
                 )
-                btn.typeface = KeyboardTypography.regular(context)
+                btn.typeface = numpadEmphasisTypeface
             }
             val operatorButtons = listOf(
                 binding.numpadView.numPlus, binding.numpadView.numMinus,
@@ -1110,8 +1110,7 @@ class KeyboardView(
             for (btn in operatorButtons) {
                 btn.background = null
             }
-            binding.numpadView.numSymbolToggle.typeface =
-                KeyboardTypography.regular(context)
+            binding.numpadView.numSymbolToggle.typeface = numpadEmphasisTypeface
             binding.numpadView.numSymbolToggle.background = AppCompatResources.getDrawable(
                 contextThemeWrapper,
                 R.drawable.key_background_emphasis
