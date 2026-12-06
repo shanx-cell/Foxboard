@@ -1349,9 +1349,7 @@ class KeyboardView(
         val back = binding.root.findViewById<ImageView>(R.id.stylish_decorations_back)
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
-        val disabledTileColor = if (darkTheme) Color.rgb(245, 245, 245) else Color.rgb(241, 243, 244)
         val decorationTileColor = if (darkTheme) Color.rgb(45, 45, 45) else Color.rgb(241, 243, 244)
-        val disabledTextColor = if (darkTheme) Color.rgb(75, 75, 75) else secondaryTextColor
 
         back.setOnClickListener { closeStylishDecorationsPanel() }
 
@@ -1365,10 +1363,22 @@ class KeyboardView(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(22).toFloat()
-                    setColor(if (isDisable) disabledTileColor else decorationTileColor)
+                    setColor(decorationTileColor)
                 }
                 tag = if (isDisable) -1 else presetIndex
                 contentDescription = if (isDisable) "Disable stylish decorations" else preset?.label
+                isClickable = true
+                isFocusable = true
+                setOnTouchListener { view, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> view.animate().cancel().also {
+                            view.animate().scaleX(0.96f).scaleY(0.96f).setDuration(70L).start()
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> view.animate()
+                            .scaleX(1f).scaleY(1f).setDuration(120L).start()
+                    }
+                    false
+                }
                 setOnClickListener {
                     clickListener.decorationClick(if (isDisable) null else presetIndex)
                     refreshStylishDecorationSelection(grid)
@@ -1378,7 +1388,7 @@ class KeyboardView(
                 tag = "decoration_preview"
                 text = if (isDisable) "Disable" else preset?.preview.orEmpty()
                 gravity = Gravity.CENTER
-                setTextColor(if (isDisable) disabledTextColor else primaryTextColor)
+                setTextColor(primaryTextColor)
                 textSize = if (isDisable) 12f else 11f
                 if (isDisable) setTypeface(typeface, Typeface.BOLD)
                 maxLines = 2
@@ -1410,28 +1420,19 @@ class KeyboardView(
     private fun refreshStylishDecorationSelection(grid: GridLayout) {
         val activeDecoration = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getInt("active_decoration", -1)
+            .takeIf { it == -1 || it in DecorationPresets.all.indices } ?: -1
         val activeTileColor = if (darkTheme) Color.WHITE else Color.rgb(218, 220, 224)
-        val disabledTileColor = if (darkTheme) Color.rgb(245, 245, 245) else Color.rgb(241, 243, 244)
         val decorationTileColor = if (darkTheme) Color.rgb(45, 45, 45) else Color.rgb(241, 243, 244)
         val activeTextColor = if (darkTheme) Color.rgb(117, 117, 117) else primaryTextColor
-        val disabledTextColor = if (darkTheme) Color.rgb(75, 75, 75) else secondaryTextColor
         for (childIndex in 0 until grid.childCount) {
             val tile = grid.getChildAt(childIndex) as? FrameLayout ?: continue
             val decorationIndex = tile.tag as? Int ?: continue
             val active = decorationIndex == activeDecoration
-            val backgroundColor = when {
-                active -> activeTileColor
-                decorationIndex < 0 -> disabledTileColor
-                else -> decorationTileColor
-            }
+            val backgroundColor = if (active) activeTileColor else decorationTileColor
             (tile.background as? GradientDrawable)?.setColor(backgroundColor)
             tile.isSelected = active
             tile.findViewWithTag<TextView>("decoration_preview")?.apply {
-                setTextColor(when {
-                    active -> activeTextColor
-                    decorationIndex < 0 -> disabledTextColor
-                    else -> primaryTextColor
-                })
+                setTextColor(if (active) activeTextColor else primaryTextColor)
                 setPadding(dp(4), 0, dp(if (active) 20 else 4), 0)
             }
             tile.findViewWithTag<ImageView>("decoration_selection_check")?.visibility =
