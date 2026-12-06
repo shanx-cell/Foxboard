@@ -117,8 +117,7 @@ class Prefs(context: Context) {
             return normalizeEmojiPanelSize(prefs.getInt("emoji_panel_size", 30))
         }
 
-        fun normalizeEmojiPanelSize(size: Int): Int = listOf(22, 26, 30)
-            .minBy { kotlin.math.abs(it - size) }
+        fun normalizeEmojiPanelSize(size: Int): Int = size.coerceIn(18, 48)
 
         fun getDefaultEmojiTabType(context: Context): Int {
             val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)

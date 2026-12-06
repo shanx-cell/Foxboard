@@ -168,12 +168,12 @@ fun SettingsScreen() {
 
         val emojiPanelSize = rememberIntPreference(context, "emoji_panel_size", 30)
         val selectedEmojiPanelSize = Prefs.normalizeEmojiPanelSize(emojiPanelSize.value)
-        ChoicePreference(
-            title = "Emoji size",
-            summary = "$selectedEmojiPanelSize sp",
-            selectedValue = selectedEmojiPanelSize,
-            options = listOf(22 to "Level 1 (22 sp)", 26 to "Level 2 (26 sp)", 30 to "Level 3 (30 sp)"),
-            onSelected = { emojiPanelSize.value = it }
+        SliderPreference(
+            title = "Emoji panel size",
+            value = selectedEmojiPanelSize,
+            unit = " sp",
+            range = 18f..48f,
+            onValueChange = { emojiPanelSize.value = it }
         )
 
         val defaultEmojiTab = rememberIntPreference(context, "default_emoji_tab_type", 1)
