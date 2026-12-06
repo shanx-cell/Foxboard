@@ -14,7 +14,7 @@ object TextStylePresets {
     )
 
     val all = listOf(
-        Preset("Default", "Abc"),
+        Preset("Default", "Default"),
         Preset("Style 1", "𝐀𝐛𝐜", mapOf(
             'A' to "𝐀",
             'B' to "𝐁",

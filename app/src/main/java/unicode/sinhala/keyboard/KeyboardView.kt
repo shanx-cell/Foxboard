@@ -1214,7 +1214,7 @@ class KeyboardView(
                         else -> primaryTextColor
                     }
                 )
-                setPadding(dp(8), 0, dp(8), 0)
+                setPadding(dp(if (index == 0) 24 else 8), 0, dp(8), 0)
             }, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED),

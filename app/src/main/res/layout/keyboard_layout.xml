@@ -189,8 +189,8 @@
                 android:textStyle="bold" />
             <ImageView
                 android:id="@+id/btn_close_text_styles"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:background="@drawable/bg_clipboard_back_button"
                 android:contentDescription="Stylish Decorations"
                 android:padding="8dp"
