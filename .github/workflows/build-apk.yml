@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -45,7 +45,16 @@ jobs:
             --out "$signed" "$unsigned"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$signed"
           stat -c 'Optimized APK size: %s bytes' "$signed"
+      - name: Save APK to a private draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="apk-build-${GITHUB_SHA:0:7}"
+          gh release create "$tag" app/build/outputs/apk/unicode/release/foxboard-release.apk \
+            --target "$GITHUB_SHA" --draft --title "Foxboard APK ${GITHUB_SHA:0:7}" \
+            --notes "Optimized release APK from the isolated build-fix branch. Draft only; not published."
       - name: Upload optimized APK
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: foxboard-optimized-release-apk
