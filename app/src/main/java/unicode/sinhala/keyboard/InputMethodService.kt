@@ -115,6 +115,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     private var topBarController: TopBarController? = null
     private var suggestionTextViews: List<TextView> = emptyList()
     private var suggestionsEnabled = true
+    private var incognitoModeEnabled = false
     private var suggestionRequestId = 0L
     private var activeTextStyle: Int = -1
     private var activeDecoration: Int = -1
@@ -418,6 +419,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 keyboardView.toolbarExpandView
             )
             suggestionTextViews = keyboardView.getSuggestionTextViews()
+            keyboardView.setIncognitoModeEnabled(incognitoModeEnabled)
+            topBarController?.setIncognitoModeEnabled(incognitoModeEnabled)
 
             return keyboardView
         } catch (t: Throwable) {
@@ -485,6 +488,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 keyboardView.toolbarExpandView
             )
             suggestionTextViews = keyboardView.getSuggestionTextViews()
+            keyboardView.setIncognitoModeEnabled(incognitoModeEnabled)
+            topBarController?.setIncognitoModeEnabled(incognitoModeEnabled)
             setInputView(keyboardView)
         } catch (error: Throwable) {
             Log.e("IME", "Could not apply selected keyboard theme", error)
@@ -627,8 +632,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
     // Helper to request suggestions for a token
     private fun requestSuggestionsForToken(token: String) {
-        // Do not auto-hide suggestions once opened. Only disable suggestions for password fields or when disabled in prefs.
-        if (!suggestionsEnabled || isInPasswordField()) {
+        // Incognito and password fields must never surface typed text in the suggestion bar.
+        if (incognitoModeEnabled || !suggestionsEnabled || isInPasswordField()) {
             topBarController?.showNormal()
             return
         }
@@ -781,7 +786,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             inputClass == InputType.TYPE_CLASS_PHONE ||
             (inputClass == InputType.TYPE_CLASS_TEXT && sensitiveTextVariation)
         val optedOutByEditor = editorInfo.imeOptions.and(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
-        return suggestionsEnabled && !sensitiveField && !optedOutByEditor &&
+        return !incognitoModeEnabled && suggestionsEnabled && !sensitiveField && !optedOutByEditor &&
             getSharedPreferences("prefs", MODE_PRIVATE).getBoolean("personalized_learning_enabled", true)
     }
 
@@ -1562,11 +1567,14 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             "Cut" -> functionClick(Function.CUT)
             "Hide keyboard" -> functionClick(Function.HIDE_KEYBOARD)
             "Incognito Mode" -> {
-                suggestionsEnabled = !suggestionsEnabled
-                if (!suggestionsEnabled) topBarController?.showNormal()
+                incognitoModeEnabled = !incognitoModeEnabled
+                suggestionRequestId++
+                debouncer?.cancel()
+                if (::keyboardView.isInitialized) keyboardView.setIncognitoModeEnabled(incognitoModeEnabled)
+                topBarController?.setIncognitoModeEnabled(incognitoModeEnabled)
                 Toast.makeText(
                     this,
-                    if (suggestionsEnabled) "Incognito mode off" else "Incognito mode on",
+                    if (incognitoModeEnabled) "Incognito mode on" else "Incognito mode off",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -1861,7 +1869,9 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
                 val contextToLearn = completedWordContext
                 if (wordToLearn != null && shouldLearnPredictionData()) {
                     serviceScope.launch {
-                        suggestionEngine?.recordCompletedWord(wordToLearn, contextToLearn)
+                        if (shouldLearnPredictionData()) {
+                            suggestionEngine?.recordCompletedWord(wordToLearn, contextToLearn)
+                        }
                     }
                 }
             }
@@ -1871,7 +1881,9 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             val contextToLearn = completedWordContext
             if (wordToLearn != null && shouldLearnPredictionData()) {
                 serviceScope.launch {
-                    suggestionEngine?.recordCompletedWord(wordToLearn, contextToLearn)
+                    if (shouldLearnPredictionData()) {
+                        suggestionEngine?.recordCompletedWord(wordToLearn, contextToLearn)
+                    }
                 }
             }
         }

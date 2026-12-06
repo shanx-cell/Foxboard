@@ -30,6 +30,7 @@ class TopBarController(
         (0 until root.childCount).map { root.getChildAt(it) }.filter { it !is TextView && it !is LinearLayout }
     }.orEmpty()
     private var menuOpen = false
+    private var incognitoModeEnabled = false
 
     private fun applyColors(tv: TextView?) {
         if (tv == null) return
@@ -43,9 +44,26 @@ class TopBarController(
         emojiGroup?.visibility = View.GONE
         emojiTextViews.forEach { it.visibility = View.GONE }
         suggestionContainer?.visibility = View.GONE
-        setToolbarButtonsVisible(!menuOpen)
+        setToolbarButtonsVisible(!menuOpen && !incognitoModeEnabled)
         setMenuToggleVisible(true)
         setDividersVisible(false)
+    }
+
+    fun setIncognitoModeEnabled(enabled: Boolean) {
+        incognitoModeEnabled = enabled
+        if (enabled) {
+            chipClipboardSuggestion?.visibility = View.GONE
+            suggestionTextViews.forEach { it.visibility = View.GONE }
+            emojiGroup?.visibility = View.GONE
+            emojiTextViews.forEach { it.visibility = View.GONE }
+            suggestionContainer?.visibility = View.GONE
+            setToolbarButtonsVisible(false)
+            // Keep the menu toggle accessible so Incognito can be switched off again.
+            setMenuToggleVisible(true)
+            setDividersVisible(false)
+        } else {
+            showNormal()
+        }
     }
 
     fun setMenuOpen(open: Boolean) {
@@ -101,7 +119,7 @@ class TopBarController(
     }
 
     fun showClipboardSuggestion(text: String, onClick: (String) -> Boolean) {
-        if (menuOpen || text.isBlank()) return
+        if (menuOpen || incognitoModeEnabled || text.isBlank()) return
         setSuggestionLayout(compact = false)
         (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER
         suggestionTextViews.forEach { it.visibility = View.GONE }
@@ -137,7 +155,7 @@ class TopBarController(
         onClick: (String) -> Unit,
         onEmojiClick: (String) -> Unit = {}
     ) {
-        if (menuOpen) return
+        if (menuOpen || incognitoModeEnabled) return
         if (chipClipboardSuggestion?.visibility == View.VISIBLE) {
             if (suggestions.any { it.isNotEmpty() } || emojiSuggestions.any { it.isNotEmpty() }) chipClipboardSuggestion?.visibility = View.GONE
             else return

@@ -264,6 +264,11 @@ class KeyboardView(
     private var selectedEmojiCategory = "Recent"
     private var calculatorExpression = ""
     private var featureMenuOpen = false
+    private var incognitoModeEnabled = false
+    private var incognitoModeTile: MaterialCardView? = null
+    private var incognitoModeIcon: ImageView? = null
+    private var incognitoModeDefaultTileColor = Color.TRANSPARENT
+    private var incognitoModeDefaultForeground = Color.TRANSPARENT
     private var stylishPanelAnimationToken = 0
     private var emojiPanelAnimationToken = 0
     private var emojiBottomBarAnimationToken = 0
@@ -1299,11 +1304,22 @@ class KeyboardView(
                     }
                 }
             }
-            tile.addView(ImageView(themedContext).apply {
+            if (shortcut.title == "Incognito Mode") {
+                incognitoModeTile = tile
+                incognitoModeDefaultTileColor = tileColor
+                incognitoModeDefaultForeground = itemForeground
+                updateIncognitoModeTile()
+            }
+            val icon = ImageView(themedContext).apply {
                 setImageResource(shortcut.iconResource)
                 imageTintList = ColorStateList.valueOf(itemForeground)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
-            }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
+            }
+            if (shortcut.title == "Incognito Mode") {
+                incognitoModeIcon = icon
+                updateIncognitoModeTile()
+            }
+            tile.addView(icon, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
             item.addView(tile, LinearLayout.LayoutParams(dp(48), dp(48)))
             item.addView(MaterialTextView(themedContext).apply {
                 text = shortcut.title
@@ -1570,6 +1586,28 @@ class KeyboardView(
     }
 
     val isFeatureMenuOpen: Boolean get() = featureMenuOpen
+
+    fun setIncognitoModeEnabled(enabled: Boolean) {
+        incognitoModeEnabled = enabled
+        updateIncognitoModeTile()
+    }
+
+    private fun updateIncognitoModeTile() {
+        val tile = incognitoModeTile ?: return
+        val active = incognitoModeEnabled
+        tile.isSelected = active
+        tile.contentDescription = if (active) "Incognito Mode, on" else "Incognito Mode"
+        tile.setCardBackgroundColor(
+            ColorStateList.valueOf(
+                if (active) Color.rgb(18, 63, 207) else incognitoModeDefaultTileColor
+            )
+        )
+        tile.strokeWidth = if (active) dp(1).coerceAtLeast(1) else 0
+        tile.strokeColor = Color.rgb(47, 101, 255)
+        incognitoModeIcon?.imageTintList = ColorStateList.valueOf(
+            if (active) Color.WHITE else incognitoModeDefaultForeground
+        )
+    }
 
     fun openTextStylePanel() {
         if (binding.textStylePanel.visibility != VISIBLE) toggleTextStylePanel()
