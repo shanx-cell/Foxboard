@@ -10,7 +10,9 @@ data class ClipboardItem(
     val id: String = UUID.randomUUID().toString(),
     val text: String,
     val timestamp: Long = System.currentTimeMillis(),
-    val isPinned: Boolean = false
+    val isPinned: Boolean = false,
+    val useCount: Int = 0,
+    val lastUsedAt: Long = 0L
 )
 
 object ClipboardHistoryManager {
@@ -78,6 +80,13 @@ object ClipboardHistoryManager {
         val newItem = result.addedItem ?: return null
         saveItemsInternal(context, result.items)
         return newItem
+    }
+
+    @Synchronized
+    fun markUsed(context: Context, id: String) {
+        val currentItems = getItems(context)
+        val updatedItems = markClipboardItemUsed(currentItems, id, System.currentTimeMillis())
+        if (updatedItems !== currentItems) saveItemsInternal(context, updatedItems)
     }
 
     @Synchronized

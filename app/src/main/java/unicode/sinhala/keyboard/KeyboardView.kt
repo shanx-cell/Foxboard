@@ -1,6 +1,7 @@
 package unicode.sinhala.keyboard
 
 import android.annotation.SuppressLint
+import android.graphics.drawable.RippleDrawable
 import android.widget.GridLayout
 import android.graphics.drawable.GradientDrawable
 import android.content.Context
@@ -25,12 +26,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -49,6 +52,7 @@ import unicode.sinhala.com.databinding.KeyboardLayoutBinding
 import unicode.sinhala.keyboard.clipboard.ClipboardAdapter
 import unicode.sinhala.keyboard.clipboard.ClipboardHistoryManager
 import unicode.sinhala.keyboard.clipboard.ClipboardItem
+import unicode.sinhala.keyboard.clipboard.filterClipboardItems
 import kotlin.math.max
 import kotlin.math.min
 import androidx.core.graphics.drawable.toDrawable
@@ -257,6 +261,11 @@ class KeyboardView(
     private var clipboardAdapter: ClipboardAdapter? = null
     private var selectedClipboardItem: ClipboardItem? = null
     private var showPinnedClipboardOnly = false
+    private val clipboardCategories = listOf(
+        "All", "Recent", "Recent Used", "Frequently Used", "Links", "Emails", "Phone Numbers", "Pinned"
+    )
+    private var selectedClipboardCategory = "All"
+    private var clipboardSearchQuery = ""
     private var flashboardCollapsed = false
     private var flashboardVisibilitySnapshot: List<Pair<View, Int>>? = null
     private var keyboardBackgroundBeforeFlashboard: android.graphics.drawable.Drawable? = null
@@ -1030,16 +1039,19 @@ class KeyboardView(
             binding.clipboardView.clipboardRecycler.layoutManager =
                 StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
             binding.clipboardView.clipboardRecycler.adapter = localClipboardAdapter
+            renderClipboardCategories()
 
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
             binding.clipboardView.btnCloseClipboard.setOnClickListener { toggleClipboardView(false) }
             binding.clipboardView.btnClipboardFilter.setOnClickListener {
                 showPinnedClipboardOnly = !showPinnedClipboardOnly
+                selectedClipboardCategory = if (showPinnedClipboardOnly) "Pinned" else "All"
                 binding.clipboardView.btnClipboardFilter.isSelected = showPinnedClipboardOnly
+                renderClipboardCategories()
                 refreshClipboardList()
             }
             binding.clipboardView.btnClipboardShot.setOnClickListener {
-                refreshClipboardList()
+                showClipboardSearchDialog()
             }
             binding.clipboardView.btnClipboardSettings.setOnClickListener {
                 clickListener.featureClick("Settings")
@@ -2062,10 +2074,9 @@ class KeyboardView(
         val isEnabled = ClipboardHistoryManager.isEnabled(context)
         binding.clipboardView.switchClipboardToggle.isChecked = isEnabled
         val allItems = ClipboardHistoryManager.getItems(context)
-        val items = if (showPinnedClipboardOnly) {
-            allItems.filter { it.isPinned }
-        } else {
-            allItems
+        val category = if (showPinnedClipboardOnly) "Pinned" else selectedClipboardCategory
+        val items = filterClipboardItems(allItems, category).filter { item ->
+            clipboardSearchQuery.isBlank() || item.text.contains(clipboardSearchQuery, ignoreCase = true)
         }
 
         if (items.isEmpty() || !isEnabled) {
@@ -2073,10 +2084,19 @@ class KeyboardView(
             binding.clipboardView.tvEmptyClipboard.visibility = VISIBLE
             binding.clipboardView.tvEmptyClipboard.text = if (!isEnabled) {
                 "Clipboard history is paused."
-            } else if (showPinnedClipboardOnly) {
-                "No pinned clips"
+            } else if (clipboardSearchQuery.isNotBlank()) {
+                "No clips found"
             } else {
-                "Copied text will show up here"
+                when (category) {
+                    "Recent" -> "No recent clips"
+                    "Recent Used" -> "No recently used clips"
+                    "Frequently Used" -> "No frequently used clips"
+                    "Links" -> "No links"
+                    "Emails" -> "No emails"
+                    "Phone Numbers" -> "No phone numbers"
+                    "Pinned" -> "No pinned clips"
+                    else -> "Copied text will show up here"
+                }
             }
             binding.clipboardView.clipboardRecycler.visibility = GONE
         } else {
@@ -2084,10 +2104,101 @@ class KeyboardView(
             binding.clipboardView.clipboardRecycler.visibility = VISIBLE
             clipboardAdapter?.submitList(
                 items,
-                sectionPinnedItems = !showPinnedClipboardOnly,
+                sectionPinnedItems = category == "All",
                 clearSelection = true
             )
         }
+    }
+
+    private fun renderClipboardCategories() {
+        if (!::binding.isInitialized) return
+        val row = binding.clipboardView.clipboardCategories
+        row.removeAllViews()
+        var selectedChip: TextView? = null
+
+        clipboardCategories.forEach { category ->
+            val selected = category == selectedClipboardCategory
+            val chip = TextView(context).apply {
+                text = if (selected) "✓ $category" else category
+                textSize = 12f
+                setAllCaps(false)
+                gravity = Gravity.CENTER
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                setTextColor(if (selected) Color.WHITE else primaryTextColor)
+                contentDescription = if (selected) "$category, selected" else category
+                val fillColor = when {
+                    selected -> Color.rgb(103, 80, 164)
+                    darkTheme -> Color.rgb(54, 54, 58)
+                    else -> Color.rgb(242, 243, 247)
+                }
+                val strokeColor = if (selected) {
+                    Color.rgb(103, 80, 164)
+                } else if (darkTheme) {
+                    Color.rgb(90, 90, 96)
+                } else {
+                    Color.rgb(224, 225, 230)
+                }
+                val chipBackground = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(18).toFloat()
+                    setColor(fillColor)
+                    setStroke(dp(1).coerceAtLeast(1), strokeColor)
+                }
+                background = RippleDrawable(
+                    ColorStateList.valueOf(Color.argb(36, 103, 80, 164)),
+                    chipBackground,
+                    null
+                )
+                setOnClickListener {
+                    selectedClipboardCategory = category
+                    showPinnedClipboardOnly = category == "Pinned"
+                    binding.clipboardView.btnClipboardFilter.isSelected = showPinnedClipboardOnly
+                    renderClipboardCategories()
+                    refreshClipboardList()
+                }
+            }
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(34)
+            ).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
+            row.addView(chip, params)
+            if (selected) selectedChip = chip
+        }
+
+        selectedChip?.let { chip ->
+            binding.clipboardView.clipboardCategoryScroll.post {
+                val scroll = binding.clipboardView.clipboardCategoryScroll
+                val maxScroll = (row.width - scroll.width).coerceAtLeast(0)
+                val target = (chip.left - (scroll.width - chip.width) / 2).coerceIn(0, maxScroll)
+                scroll.smoothScrollTo(target, 0)
+            }
+        }
+    }
+
+    private fun showClipboardSearchDialog() {
+        val input = EditText(context).apply {
+            hint = "Search clips"
+            setSingleLine(true)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setText(clipboardSearchQuery)
+            setSelection(text.length)
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Search clips")
+            .setView(input)
+            .setPositiveButton("Search") { _, _ ->
+                clipboardSearchQuery = input.text?.toString()?.trim().orEmpty()
+                refreshClipboardList()
+            }
+            .setNeutralButton("Clear") { _, _ ->
+                clipboardSearchQuery = ""
+                refreshClipboardList()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun setupCalculator() {

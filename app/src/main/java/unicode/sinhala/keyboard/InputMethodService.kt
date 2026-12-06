@@ -1762,6 +1762,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
 
     override fun clipboardItemClick(item: ClipboardItem) {
         if (!pasteClipboardItem(item)) return
+        ClipboardHistoryManager.markUsed(this, item.id)
         if (::keyboardView.isInitialized) {
             keyboardView.toggleClipboardView(false)
         }
