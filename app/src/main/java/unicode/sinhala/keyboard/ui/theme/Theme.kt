@@ -23,37 +23,37 @@ import androidx.core.view.WindowCompat
 const val SETTINGS_BLACK_MODE_KEY = "settings_black_mode_enabled"
 
 private val BlackColorScheme = darkColorScheme(
-    primary = Color(0xFF55D3C7),
-    onPrimary = Color(0xFF06211F),
-    secondary = Color(0xFF78DED4),
-    onSecondary = Color(0xFF082321),
-    tertiary = Color(0xFFA6E9E1),
-    background = Color(0xFF070B0C),
-    onBackground = Color(0xFFEEF5F3),
-    surface = Color(0xFF131A1B),
-    onSurface = Color(0xFFEAF2F0),
-    surfaceVariant = Color(0xFF202A2B),
-    onSurfaceVariant = Color(0xFFA7B6B4),
-    outline = Color(0xFF536260),
-    outlineVariant = Color(0xFF2C3938),
-    error = Color(0xFFFFB4AB)
+    primary = Color(0xFF0A84FF),
+    onPrimary = Color.White,
+    secondary = Color(0xFF30D158),
+    onSecondary = Color(0xFF071B0D),
+    tertiary = Color(0xFF64D2FF),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFF5F5F7),
+    surface = Color(0xFF1C1C1E),
+    onSurface = Color(0xFFF5F5F7),
+    surfaceVariant = Color(0xFF2C2C2E),
+    onSurfaceVariant = Color(0xFFAEAEB2),
+    outline = Color(0xFF48484A),
+    outlineVariant = Color(0xFF38383A),
+    error = Color(0xFFFF453A)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF168D87),
+    primary = Color(0xFF007AFF),
     onPrimary = Color.White,
-    secondary = Color(0xFF087F78),
+    secondary = Color(0xFF30A14E),
     onSecondary = Color.White,
-    tertiary = Color(0xFF43AFA5),
-    background = Color(0xFFF4F8F7),
-    onBackground = Color(0xFF1B2928),
+    tertiary = Color(0xFF5856D6),
+    background = Color(0xFFF2F2F7),
+    onBackground = Color(0xFF1C1C1E),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1B2928),
-    surfaceVariant = Color(0xFFE9F1F0),
-    onSurfaceVariant = Color(0xFF667876),
-    outline = Color(0xFFC4D1CF),
-    outlineVariant = Color(0xFFDFE8E6),
-    error = Color(0xFFBA1A1A)
+    onSurface = Color(0xFF1C1C1E),
+    surfaceVariant = Color(0xFFE5E5EA),
+    onSurfaceVariant = Color(0xFF7A7A80),
+    outline = Color(0xFFD1D1D6),
+    outlineVariant = Color(0xFFE5E5EA),
+    error = Color(0xFFD70015)
 )
 
 @Composable

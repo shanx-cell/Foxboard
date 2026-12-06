@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -91,21 +93,40 @@ fun SettingsScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(bottom = 32.dp)
+            .padding(bottom = 26.dp)
     ) {
-        Text(
-            text = "Personalize your keyboard experience",
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 2.dp)
-        )
+        Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 2.dp)) {
+            Text(
+                text = "Settings",
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Personalize your keyboard experience",
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 3.dp)
+            )
+        }
 
-        AppearanceSettingsSection(context, blackMode)
-        KeyboardSettingsSection(context)
+        SettingsGroup(title = "Appearance", icon = Icons.Outlined.Palette) {
+            item {
+                SwitchPreference(
+                    title = "Black Mode",
+                    summary = "Use a true-black appearance for the settings panel",
+                    checked = blackMode.value,
+                    onCheckedChange = { blackMode.value = it }
+                )
+            }
+        }
+
         LanguagesSettingsSection(context)
+        KeyboardSettingsSection(context)
+        EmojiSettingsSection(context)
+        KeyboardDimensionsSettingsSection(context)
         GesturesAndFeedbackSettingsSection(context)
         PredictionAndLearningSettingsSection(context)
-        EmojiSettingsSection(context)
         SmartClipboardSettingsSection(context)
         SupportAndAboutSettingsSection(context)
     }
@@ -154,6 +175,7 @@ private fun KeyboardSettingsSection(context: Context) {
     var showThemePicker by remember { mutableStateOf(false) }
 
     val numberRow = rememberBooleanPreference(context, "number_row_enabled", false)
+    val keyBorders = rememberBooleanPreference(context, "key_borders", true)
 
     SettingsGroup(title = "Keyboard", icon = Icons.Outlined.Keyboard) {
         item {
@@ -169,6 +191,13 @@ private fun KeyboardSettingsSection(context: Context) {
                 summary = "Show 0–9 on a dedicated row above the letter keys",
                 checked = numberRow.value,
                 onCheckedChange = { numberRow.value = it }
+            )
+        }
+        item {
+            SwitchPreference(
+                title = "Key borders",
+                checked = keyBorders.value,
+                onCheckedChange = { keyBorders.value = it }
             )
         }
     }
@@ -262,20 +291,11 @@ private fun EmojiSettingsSection(context: Context) {
 }
 
 @Composable
-private fun AppearanceSettingsSection(context: Context, blackMode: MutableState<Boolean>) {
+private fun KeyboardDimensionsSettingsSection(context: Context) {
     val heightPercentage = rememberIntPreference(context, "height_percentage", 100)
     val textSize = rememberIntPreference(context, "text_size", 28)
-    val keyBorders = rememberBooleanPreference(context, "key_borders", true)
 
-    SettingsGroup(title = "Appearance", icon = Icons.Outlined.Palette) {
-        item {
-            SwitchPreference(
-                title = "Black Mode",
-                summary = "Use a true-black appearance for the settings panel",
-                checked = blackMode.value,
-                onCheckedChange = { blackMode.value = it }
-            )
-        }
+    SettingsGroup(title = "Keyboard Dimensions", icon = Icons.Outlined.Straighten) {
         item {
             SliderPreference(
                 title = "Keyboard height",
@@ -292,14 +312,6 @@ private fun AppearanceSettingsSection(context: Context, blackMode: MutableState<
                 unit = " sp",
                 range = 20f..40f,
                 onValueChange = { textSize.value = it }
-            )
-        }
-        item {
-            SwitchPreference(
-                title = "Key borders",
-                summary = "Show outlines around keyboard keys",
-                checked = keyBorders.value,
-                onCheckedChange = { keyBorders.value = it }
             )
         }
     }
@@ -323,7 +335,7 @@ private fun GesturesAndFeedbackSettingsSection(context: Context) {
     val doubleSpacePeriod = rememberBooleanPreference(context, "double_space_period", true)
     val smartAutocorrect = rememberBooleanPreference(context, "smart_autocorrect_enabled", false)
 
-    SettingsGroup(title = "Typing & Feedback", icon = Icons.Outlined.TouchApp) {
+    SettingsGroup(title = "Gestures & Feedback", icon = Icons.Outlined.TouchApp) {
         item {
             SwitchPreference(
                 title = "Swipe left on Backspace to erase",
@@ -413,7 +425,7 @@ private fun PredictionAndLearningSettingsSection(context: Context) {
     var showManageLearnedWordsDialog by remember { mutableStateOf(false) }
     var showClearLearnedDataDialog by remember { mutableStateOf(false) }
 
-    SettingsGroup(title = "Typing & Suggestions", icon = Icons.Outlined.AutoAwesome) {
+    SettingsGroup(title = "Prediction & Learning", icon = Icons.Outlined.AutoAwesome) {
         item {
             SwitchPreference(
                 title = "Personalized suggestions",
@@ -505,7 +517,7 @@ private fun SmartClipboardSettingsSection(context: Context) {
     var expirationHours by remember { mutableIntStateOf(ClipboardHistoryManager.getExpirationHours(context)) }
     var showExpirationDialog by remember { mutableStateOf(false) }
 
-    SettingsGroup(title = "Clipboard", icon = Icons.Outlined.ContentPaste) {
+    SettingsGroup(title = "Smart Clipboard", icon = Icons.Outlined.ContentPaste) {
         item {
             SwitchPreference(
                 title = "Clipboard suggestions",

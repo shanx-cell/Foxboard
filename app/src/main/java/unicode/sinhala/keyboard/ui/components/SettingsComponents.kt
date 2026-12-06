@@ -2,7 +2,6 @@ package unicode.sinhala.keyboard.ui.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -25,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import unicode.sinhala.keyboard.EmojiStyle
 import unicode.sinhala.keyboard.EmojiTypeface
+
+private val SettingsGreen = Color(0xFF30D158)
 
 /** A grouped, rounded settings card. Each item call adds a subtle inset divider. */
 class SettingsGroupScope internal constructor() {
@@ -35,7 +35,7 @@ class SettingsGroupScope internal constructor() {
         if (itemCount > 0) {
             HorizontalDivider(
                 modifier = Modifier.padding(start = 16.dp),
-                thickness = 0.7.dp,
+                thickness = 0.5.dp,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
         }
@@ -58,20 +58,20 @@ fun SettingsGroup(
             .animateContentSize(animationSpec = tween(durationMillis = 180))
     ) {
         Row(
-            modifier = Modifier.padding(start = 2.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = 2.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(30.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                 }
             }
@@ -86,11 +86,10 @@ fun SettingsGroup(
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
-            shadowElevation = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) 3.dp else 0.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
+            shadowElevation = 1.dp
         ) {
             Column {
                 SettingsGroupScope().content()
@@ -150,9 +149,9 @@ fun SwitchPreference(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedBorderColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = Color.White,
+                checkedTrackColor = SettingsGreen,
+                checkedBorderColor = SettingsGreen,
                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
                 uncheckedBorderColor = MaterialTheme.colorScheme.outline
