@@ -284,13 +284,22 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             if (!text.isNullOrBlank()) {
                 val newClip = ClipboardHistoryManager.addClip(this, text)
                 if (newClip != null) {
+                    clipboardSuggestionDismissed = false
                     showClipboardChip(newClip)
                 }
             }
         }
     }
 
+    private var clipboardSuggestionDismissed = false
     private var clipboardChipRequestId = 0L
+
+    private fun dismissClipboardPreviewOnInput() {
+        clipboardSuggestionDismissed = true
+        clipboardChipRequestId++
+        topBarController?.dismissClipboardSuggestionIfVisible()
+    }
+
     private fun checkAndShowRecentClipboardChip() {
         val requestId = ++clipboardChipRequestId
         serviceScope.launch(Dispatchers.IO) {
@@ -313,6 +322,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     private fun showClipboardChip(item: ClipboardItem) {
+        if (clipboardSuggestionDismissed) return
         if (!getSharedPreferences("prefs", MODE_PRIVATE)
                 .getBoolean("clipboard_suggestions_enabled", true)
         ) return
@@ -348,6 +358,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             )
             if (!pasted) return false
 
+            dismissClipboardPreviewOnInput()
             if (::keyboardView.isInitialized) {
                 keyboardView.refreshClipboardList()
             }
@@ -680,6 +691,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun letterOrSymbolClick(tag: String) {
+        dismissClipboardPreviewOnInput()
         playKeypressSound(if (keyboardSymbolsActive) KeySoundCategory.SYMBOL else KeySoundCategory.ALPHABET)
         when {
             keyboardLayout == KeyboardLayout.SINGLISH && !keyboardSymbolsActive -> {
@@ -1346,6 +1358,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun functionClick(type: Function, isRepeat: Boolean) {
+        dismissClipboardPreviewOnInput()
         when (type) {
             Function.ACTION -> playKeypressSound(KeySoundCategory.ENTER)
             Function.BACKSPACE -> if (!isRepeat) playKeypressSound(KeySoundCategory.BACKSPACE)
@@ -1624,6 +1637,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     override fun commitGlideWord(word: String) {
         val connection = currentInputConnection ?: return
         if (word.isBlank()) return
+        dismissClipboardPreviewOnInput()
         connection.commitText(word, 1)
         requestSuggestionsForToken(word)
         consumeOneShotShift()
@@ -1753,6 +1767,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun specialClick(tag: String) {
+        dismissClipboardPreviewOnInput()
         val category = if (tag == " " || tag == "32" || tag == ". ") {
             KeySoundCategory.SPACEBAR
         } else {
@@ -2011,7 +2026,10 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             val text = selectedText.toString()
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
             clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
-            if (text.isNotBlank()) showClipboardChip(ClipboardItem(text = text))
+            if (text.isNotBlank()) {
+                clipboardSuggestionDismissed = false
+                showClipboardChip(ClipboardItem(text = text))
+            }
         }
     }
 
@@ -2035,6 +2053,7 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             if (clip.itemCount == 0) return
             val text = clip.getItemAt(0).text?.toString() ?: return
             ic.commitText(text, 1)
+            dismissClipboardPreviewOnInput()
         } catch (t: Throwable) {
             Log.e("IME", "Unable to paste clipboard text", t)
         }

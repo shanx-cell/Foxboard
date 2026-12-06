@@ -148,6 +148,10 @@ class TopBarController(
         showNormal()
     }
 
+    fun dismissClipboardSuggestionIfVisible() {
+        if (chipClipboardSuggestion?.visibility == View.VISIBLE) showNormal()
+    }
+
     fun showSuggestions(
         suggestions: List<String>,
         suggestionTextViews: List<TextView>,
