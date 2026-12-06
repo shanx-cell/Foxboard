@@ -26,6 +26,8 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;35.0.0"
+      - name: Run unit tests
+        run: ./gradlew :app:testUnicodeDebugUnitTest --stacktrace --no-daemon
       - name: Build optimized release APK
         run: ./gradlew :app:assembleUnicodeRelease --no-daemon
       - name: Sign release APK for installation
