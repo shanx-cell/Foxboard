@@ -108,7 +108,6 @@ class KeyboardView(
                 binding.clipboardView.btnClipboardSettings,
                 binding.textEditorPanel.editorBack,
                 binding.textEditorPanel.editorDelete,
-                binding.root.findViewById<ImageView>(R.id.btn_feature_back),
                 binding.root.findViewById<ImageView>(R.id.stylish_decorations_back),
                 binding.root.findViewById<ImageView>(R.id.btn_back_text_styles_left),
                 binding.root.findViewById<ImageView>(R.id.btn_close_text_styles)
@@ -674,7 +673,6 @@ class KeyboardView(
             binding.flashboardPill.setOnClickListener { restoreFromFlashboard() }
             binding.textEditorPanel.root.layoutParams.height = rowHeight * 6
             binding.textEditorPanel.editorBack.setOnClickListener { clickListener.functionClick(Function.EDIT_TOOLBAR) }
-            binding.featurePanel.btnFeatureBack.setOnClickListener { toggleFeaturePanel() }
             setRepeatingEditorControl(binding.textEditorPanel.editorCursorLeft) { clickListener.functionClick(Function.CURSOR_LEFT) }
             setRepeatingEditorControl(binding.textEditorPanel.editorCursorRight) { clickListener.functionClick(Function.CURSOR_RIGHT) }
             setRepeatingEditorControl(binding.textEditorPanel.editorCursorUp) { clickListener.functionClick(Function.CURSOR_UP) }
@@ -1550,7 +1548,7 @@ class KeyboardView(
         if (show) binding.featurePanel.root.bringToFront()
         featureMenuOpen = show
         applyFeatureMenuState(show)
-        clickListener.menuStateChanged(false)
+        clickListener.menuStateChanged(show)
         if (show) {
             setEmojiQuickAccessVisible(false)
             setKeyboardRowsVisible(false)

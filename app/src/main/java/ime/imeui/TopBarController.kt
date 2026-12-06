@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import unicode.sinhala.com.R
@@ -48,7 +49,9 @@ class TopBarController(
     }
 
     fun setMenuOpen(open: Boolean) {
+        val changed = menuOpen != open
         menuOpen = open
+        if (changed) animateMenuToggle(open)
         if (open) {
             chipClipboardSuggestion?.visibility = View.GONE
             suggestionContainer?.visibility = View.GONE
@@ -58,6 +61,27 @@ class TopBarController(
         } else {
             showNormal()
         }
+    }
+
+    private fun animateMenuToggle(open: Boolean) {
+        val icon = menuToggle as? ImageView ?: return
+        icon.animate().cancel()
+        icon.alpha = 1f
+        icon.rotation = 0f
+        icon.animate()
+            .alpha(0f)
+            .rotation(if (open) 45f else -45f)
+            .setDuration(110L)
+            .withEndAction {
+                if (menuOpen != open) return@withEndAction
+                icon.setImageResource(if (open) R.drawable.ic_menu_close else R.drawable.ic_menu_grid)
+                icon.contentDescription = icon.context.getString(
+                    if (open) R.string.keyboard_a11y_close_menu else R.string.keyboard_a11y_menu_button
+                )
+                icon.rotation = if (open) -45f else 45f
+                icon.animate().alpha(1f).rotation(0f).setDuration(150L).start()
+            }
+            .start()
     }
 
     private fun setToolbarButtonsVisible(visible: Boolean) {
