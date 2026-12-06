@@ -1,103 +1,103 @@
-☕ tea,chai,coffee,kopi,kaapi
-🍵 tea,green tea,chai,thé
+☕ tea,chai,coffee
+🍵 tea,green tea,chai
 🫖 tea,teapot,chai
-🫘 coffee,beans,bean,kopi
-😊 happy,happiness,sathuta,sathutai,සතුට,සතුටු,සතුටින්
-😄 happy,haha,sathuta,sathutai,සතුට,හිනාව,හිනා
-😁 happy,grin,sathuta,සතුට,සිනාව
-❤️ love,adarei,adarai,prema,ආදරය,ආදරෙයි,ප්‍රේමය
-🥰 love,adarei,adarai,affection,ආදරය,ආදරෙයි
-😍 love,adarei,romantic,ආදරය,ආදර
+🫘 coffee,beans,bean
+😊 happy,happiness
+😄 happy,haha
+😁 happy,grin
+❤️ love
+🥰 love,affection
+😍 love,romantic
 🍕 pizza,pizza slice,pizzas
-🍽️ pizza,dinner,meal,food,kema,kaema,කෑම,ආහාර
-🐱 cat,cats,kitten,poosa,පූසා,බළලා
-🐈 cat,kitten,poosa,පූසා,බළලා
-🎂 birthday,cake,bday,janmadinaya,උපන්දිනය,උපන්දිනයක්
-🎉 birthday,party,celebrate,janmadinaya,උපන්දිනය,සාදය
-🎁 birthday,gift,present,තෑගි,තෑග්ග,බඩු
-😴 sleep,sleepy,nidaganna,ninda,nidimatha,නිදා,නින්ද,නිදිමත
-💤 sleep,sleepy,ninda,නිදා,නින්ද
-🛌 sleep,bed,rest,nidaganna,නිදාගන්න
-🐶 dog,dogs,puppy,balla,බල්ලා
+🍽️ pizza,dinner,meal,food
+🐱 cat,cats,kitten
+🐈 cat,kitten
+🎂 birthday,cake,bday
+🎉 birthday,party,celebrate
+🎁 birthday,gift,present
+😴 sleep,sleepy
+💤 sleep,sleepy
+🛌 sleep,bed,rest
+🐶 dog,dogs,puppy
 🐼 panda,panda bear
 🐻 bear
-🌧️ rain,raining,wessa,වැස්ස
-☀️ sun,sunny,ira,ඉර,හිරු
-🌙 moon,night,ra,හඳ,සඳ,රෑ
-🚗 car,vehicle,drive,වාහනය
-🏠 home,house,gedara,ගෙදර
+🌧️ rain,raining
+☀️ sun,sunny
+🌙 moon,night
+🚗 car,vehicle,drive
+🏠 home,house
 ⚽ football,soccer,sports
-🏏 cricket,cricket bat,ක්‍රිකට්
-🙏 thank,thanks,please,istuthi,ස්තූතියි,ස්තුතියි
-👍 yes,ok,good,හරි,ඔව්
-😭 sad,cry,dukai,දුක,අඬනවා
-😢 sad,crying,duka,දුක,කඳුළු
-🔥 fire,hot,awesome,ගිනි
-💧 water,watura,වතුර,ජලය
-🌸 flower,flowers,mal,මල්,මල
-🎵 music,song,sinduwa,සින්දුව,සංගීතය
-🖊️ pen,ballpoint pen,writing pen,pana,paena,පෑන,පෑනක්
-🖋️ pen,fountain pen,ink pen,pana,පෑන
-✒️ pen,nib,fountain pen,pana,පෑන
-😀 smile,smiling,happy face,sathuta,සිනහව,හිනාව
-😂 laugh,laughing,funny,lol,හිනා,හිනා යනවා
-🤣 laughing,lol,rofl,funny,හාහා
-😉 wink,flirt,ඇහැක් ගහනවා
-😅 nervous,relieved,sweat,අවුල්
-🥳 party,celebrate,celebration,congrats,ජයවේවා
-🤩 excited,starstruck,amazing,නියමයි
-🤗 hug,hugs,virtual hug,ආදරෙන් වැළඳගන්න
-😇 angel,blessed,innocent,පින්වන්ත
-😎 cool,sunglasses,stylish,කූල්
-🤔 think,thinking,idea,මතක්,හිතනවා
-😡 angry,mad,annoyed,තරහ,කේන්ති
-🥺 please,pleading,puppy eyes,අනේ
-🤝 handshake,deal,agreement,meet,අතට අත
-👏 clap,clapping,applause,well done,අත්පුඩි
-🙌 hooray,celebrate,praise,ජය
-💪 strong,strength,gym,workout,බලය
-✅ done,complete,correct,check,හරි
-❌ wrong,no,cancel,cross,වැරදි
-💯 perfect,100,awesome,සියයට සියයක්
+🏏 cricket,cricket bat
+🙏 thank,thanks,please
+👍 yes,ok,good
+😭 sad,cry
+😢 sad,crying
+🔥 fire,hot,awesome
+💧 water
+🌸 flower,flowers
+🎵 music,song
+🖊️ pen,ballpoint pen,writing pen
+🖋️ pen,fountain pen,ink pen
+✒️ pen,nib,fountain pen
+😀 smile,smiling,happy face
+😂 laugh,laughing,funny,lol
+🤣 laughing,lol,rofl,funny
+😉 wink,flirt
+😅 nervous,relieved,sweat
+🥳 party,celebrate,celebration,congrats
+🤩 excited,starstruck,amazing
+🤗 hug,hugs,virtual hug
+😇 angel,blessed,innocent
+😎 cool,sunglasses,stylish
+🤔 think,thinking,idea
+😡 angry,mad,annoyed
+🥺 please,pleading,puppy eyes
+🤝 handshake,deal,agreement,meet
+👏 clap,clapping,applause,well done
+🙌 hooray,celebrate,praise
+💪 strong,strength,gym,workout
+✅ done,complete,correct,check
+❌ wrong,no,cancel,cross
+💯 perfect,100,awesome
 🍔 burger,hamburger,fast food
 🍟 fries,french fries,chips
 🌭 hotdog,hot dog,sausage
 🍿 popcorn,movie snack
-🍚 rice,bath,batha,බත්,බත
-🍛 curry,rice and curry,hodi,කරි,හොදි
-🍜 noodles,ramen,noodle,kottu
+🍚 rice
+🍛 curry,rice and curry
+🍜 noodles,ramen,noodle
 🍝 pasta,spaghetti
-🍳 egg,fried egg,breakfast,biththara,බිත්තර
-🥚 egg,eggs,biththara,බිත්තර
-🍞 bread,toast,paan,පාන්
+🍳 egg,fried egg,breakfast
+🥚 egg,eggs
+🍞 bread,toast,paan
 🥪 sandwich,sandwiches
-🍗 chicken,chicken leg,kukul mas,කුකුල් මස්
-🍖 meat,meat bone,mas,මස්
+🍗 chicken,chicken leg
+🍖 meat,meat bone
 🥗 salad,vegetables,healthy food
 🍎 apple,apples
-🍌 banana,kesel,කෙසෙල්
+🍌 banana
 🍉 watermelon,watermelon
 🍓 strawberry,berries
 🍇 grapes,grape
-🥭 mango,amba,අඹ
-🥥 coconut,pol,පොල්
+🥭 mango
+🥥 coconut
 🍦 ice cream,icecream,gelato
-🍫 chocolate,choco,චොකලට්
+🍫 chocolate,choco
 🍩 donut,doughnut
-🍪 cookie,biscuit,biscuits,බිස්කට්
-🥛 milk,kiri,කිරි
+🍪 cookie,biscuit,biscuits
+🥛 milk
 🧃 juice,fruit juice
 🥤 drink,soft drink,soda
-🍯 honey,mee pani,මී පැණි
-🧂 salt,lunu,ලුණු
+🍯 honey
+🧂 salt
 🐭 mouse,mice
 🐹 hamster
-🐰 rabbit,bunny,බනි
+🐰 rabbit,bunny
 🐻 bear,teddy bear
 🐨 koala
 🐯 tiger,tigers
 🦁 lion
-🐮 cow,cows,gona,ගවයා
+🐮 cow,cows
 🐷 pig,piggy
 🐸 frog
 🐵 monkey,ape
@@ -108,112 +108,111 @@
 🐝 bee,honeybee
 🐢 turtle,tortoise
 🐍 snake,snakes
-🐟 fish,fishy,malu,මාළු
+🐟 fish,fishy
 🐬 dolphin
 🐳 whale
 🐙 octopus
 🐴 horse
-🐘 elephant,aliya,අලියා
+🐘 elephant
 🦚 peacock,peafowl
 🦌 deer
 🦮 guide dog,service dog
-🐕 dog,dogs,puppy,balla,බල්ලා
+🐕 dog,dogs,puppy
 🐕‍🦺 service dog
-🛺 tuk tuk,tuk-tuk,threewheel,three wheeler,trishaw,ත්‍රීවීල්,ත්‍රිරෝද
-🚌 bus,buses,bus eka,බස්,බස් එක
-🚕 taxi,cab,taxi eka
+🛺 auto rickshaw,auto-rickshaw,autorickshaw,three wheeler,three-wheeler
+🚌 bus,buses
+🚕 taxi,cab
 🚙 suv,car,jeep
 🏍️ motorbike,motorcycle,bike,motor bike
-🛵 scooter,scooty,scooter
-🚲 bicycle,bike,cycling,බයිසිකලය
-🚶 walk,walking,stroll,ඇවිදිනවා
-🏃 run,running,jog,jogging,දුවනවා
-🚆 train,railway,rail,දුම්රිය
-✈️ airplane,plane,flight,travel,ගමන,ගුවන් යානය
+🛵 scooter,scooter
+🚲 bicycle,bike,cycling
+🚶 walk,walking,stroll
+🏃 run,running,jog,jogging
+🚆 train,railway,rail
+✈️ airplane,plane,flight,travel
 🛫 takeoff,departure,flight
 🛬 landing,arrival,flight
 ⛵ boat,sailing,boat ride
 🛳️ ship,cruise,ship
-🏖️ beach,seaside,holiday,vacation,මුහුද,වෙරළ
-🏫 school,schooling,pasala,පාසල,ඉස්කෝලේ
-🎒 school,bag,backpack,book bag,පාසල් බෑගය
-📚 book,books,reading,study,පාඩම්,පොත්
-✏️ pencil,pencils,write,writing,ලිවීම,පෑන
-📖 read,reading,book,study,කියවීම
-🎓 graduation,graduate,university,degree,උපාධිය
-💼 work,office,job,business,wada,වැඩ,රැකියාව
-🏢 office,building,workplace,කාර්යාලය
-💻 laptop,computer,work,study,ලැප්ටොප්
+🏖️ beach,seaside,holiday,vacation
+🏫 school,schooling
+🎒 school,bag,backpack,book bag
+📚 book,books,reading,study
+✏️ pencil,pencils,write,writing
+📖 read,reading,book,study
+🎓 graduation,graduate,university,degree
+💼 work,office,job,business
+🏢 office,building,workplace
+💻 laptop,computer,work,study
 🖥️ computer,desktop,pc,screen
-📱 phone,mobile,cellphone,smartphone,ෆෝන්,දුරකථනය
-🔋 battery,charge,charging,බැටරි
-📷 camera,photo,picture,photography,කැමරාව
+📱 phone,mobile,cellphone,smartphone
+🔋 battery,charge,charging
+📷 camera,photo,picture,photography
 📺 tv,television,watching tv
 🎧 headphones,earphones,music,headset
-🛒 shopping,cart,groceries,market,කඩේ,වෙළඳසැල
-💰 money,cash,salli,salli,සල්ලි,මුදල්
+🛒 shopping,cart,groceries,market
+💰 money,cash
 💳 card,credit card,bank card
-🏦 bank,banking,බැංකුව
-🏥 hospital,doctor,clinic,health,රෝහල
-💊 medicine,pill,tablet,බෙහෙත්
-🩺 doctor,medical,health,වෛද්‍ය
-🏡 home,house,home sweet home,gedara,ගෙදර
-🛏️ bed,sleep,bedroom,නිදිය
-🚿 shower,bathroom,bath,නානවා
-🧹 broom,clean,cleaning,sweep,අතුගානවා
-🧺 laundry,washing,basket,රෙදි
-🗑️ trash,garbage,bin,කුණු
-🔑 key,keys,lock,යතුර
+🏦 bank,banking
+🏥 hospital,doctor,clinic,health
+💊 medicine,pill,tablet
+🩺 doctor,medical,health
+🏡 home,house,home sweet home
+🛏️ bed,sleep,bedroom
+🚿 shower,bathroom
+🧹 broom,clean,cleaning,sweep
+🧺 laundry,washing,basket
+🗑️ trash,garbage,bin
+🔑 key,keys,lock
 🕯️ candle,candles,light
-💡 light,idea,bright,විදුලි බල්බය
-⏰ alarm,clock,time,appointment,එලාම්
-📅 calendar,date,schedule,දිනය
-⏳ wait,waiting,hourglass,රැඳී සිටින්න
+💡 light,idea,bright
+⏰ alarm,clock,time,appointment
+📅 calendar,date,schedule
+⏳ wait,waiting,hourglass
 🌈 rainbow,colourful,after rain
 🌤️ partly sunny,good weather,cloudy
 ⛈️ thunderstorm,storm,thunder,lightning
-❄️ snow,cold,ice,සීතල
-☔ umbrella,rainy,rain,කුඩය
+❄️ snow,cold,ice
+☔ umbrella,rainy,rain
 🌻 sunflower,sunflower
-🌳 tree,trees,nature,ගස
+🌳 tree,trees,nature
 🏞️ nature,park,landscape
-🌊 sea,ocean,wave,beach,මුහුද,රළ
-💐 bouquet,flowers,gift,මල් පොකුර
-🌹 rose,roses,flower,රෝස මල
-🏏 cricket,cricket bat,ක්‍රිකට්
+🌊 sea,ocean,wave,beach
+💐 bouquet,flowers,gift
+🌹 rose,roses,flower
+🏏 cricket,cricket bat
 🏀 basketball,basketball game
 🏸 badminton,badminton racket
 🏐 volleyball
 🏋️ gym,weightlifting,workout,exercise
 🧘 yoga,meditation,relax
 🎮 game,gaming,video game
-🎬 movie,film,cinema,චිත්‍රපටය
+🎬 movie,film,cinema
 📺 movie,watch,tv
 🎤 microphone,singing,concert
-🎸 guitar,music,ගිටාරය
+🎸 guitar,music
 🎹 piano,music,piano keys
-🎂 cake,birthday,cake day,කේක්
-💍 wedding,marriage,engagement,ring,විවාහය
+🎂 cake,birthday,cake day
+💍 wedding,marriage,engagement,ring
 🥂 cheers,toast,celebration
-🫶 love,care,heart hands,ආදරය
-🇱🇰 sri lanka,srilanka,lanka,ශ්‍රී ලංකාව,ලංකාව
-
-👋 hello,hi,hey,good morning,goodbye,bye,ayubowan,ආයුබෝවන්,හෙලෝ,හායි,බායි
-🌅 morning,sunrise,good morning,උදෑසන
-🌃 night,good night,nighttime,රෑ,සුබ රාත්‍රියක්
-🫡 respect,salute,yes sir,හරි
-🤦 facepalm,mistake,embarrassed,අයියෝ
-🤷 shrug,idk,dunno,not sure,දන්නේ නැහැ
-😬 awkward,grimace,nervous,අපහසුයි
-🥹 touched,emotional,proud,thankful,සතුටු කඳුළු
-😋 yummy,tasty,delicious,hungry,රසයි,රස
-🙏 pray,prayer,namaste,please,thank you,ස්තුතියි,ස්තූතියි
-💬 chat,message,text,conversation,චැට්,පණිවිඩය
-📩 email,mail,inbox,send message,ඊමේල්
-👶 baby,babies,child,newborn,ළදරුවා
-🧸 teddy bear,toy,plush,ටෙඩි
-👨‍👩‍👧‍👦 family,family time,parents,පවුල
-🎄 christmas,xmas,holiday,නත්තල්
-🎊 congrats,congratulations,celebrate,සුබ පැතුම්
-🧋 bubble tea,boba,milk tea,බබල් ටී
-🧃 juice,juice box,drink,යුෂ
+🫶 love,care,heart hands
+🇱🇰 sri lanka
+👋 hello,hi,hey,good morning,goodbye,bye
+🌅 morning,sunrise,good morning
+🌃 night,good night,nighttime
+🫡 respect,salute,yes sir
+🤦 facepalm,mistake,embarrassed
+🤷 shrug,idk,dunno,not sure
+😬 awkward,grimace,nervous
+🥹 touched,emotional,proud,thankful
+😋 yummy,tasty,delicious,hungry
+🙏 pray,prayer,please,thank you
+💬 chat,message,text,conversation
+📩 email,mail,inbox,send message
+👶 baby,babies,child,newborn
+🧸 teddy bear,toy,plush
+👨‍👩‍👧‍👦 family,family time,parents
+🎄 christmas,xmas,holiday
+🎊 congrats,congratulations,celebrate
+🧋 bubble tea,boba,milk tea
+🧃 juice,juice box,drink

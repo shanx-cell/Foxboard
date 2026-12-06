@@ -63,10 +63,9 @@ class SuggestionEngine(private val context: Context) {
         private const val SINHALA_FILE = "sinhala.json"
         private const val ENGLISH_FREQUENCY_FILE = "english_frequency.tsv.gz"
         private const val SINHALA_FREQUENCY_FILE = "sinhala_frequency.tsv.gz"
-        private val EMOJI_SUGGESTIONS_FILES = listOf(
-            "emojisuggest/en-LK.txt",
-            "emojisuggest/si-LK.txt"
-        )
+        // Emoji suggestion keywords are intentionally English-only. The Sinhala asset is
+        // retained for other uses, but is not loaded into the emoji predictor.
+        private val EMOJI_SUGGESTIONS_FILES = listOf("emojisuggest/en-LK.txt")
         private const val PREFIX_CANDIDATE_LIMIT = 128
         private const val FUZZY_PENALTY = 3.5
     }
