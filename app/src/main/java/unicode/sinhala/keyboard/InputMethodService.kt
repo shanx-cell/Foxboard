@@ -51,6 +51,7 @@ import ime.suggest.SuggestionEngine
 import ime.suggest.PersonalDictionaryStore
 import ime.suggest.LanguageDetector
 import ime.imeui.DebouncedInputHandler
+import ime.imeui.IncognitoModePolicy
 import ime.imeui.TopBarController
 import ime.imeui.TextEditingUtils
 import android.widget.TextView
@@ -644,7 +645,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     // Helper to request suggestions for a token
     private fun requestSuggestionsForToken(token: String) {
         // Incognito and password fields must never surface typed text in the suggestion bar.
-        if (incognitoModeEnabled || !suggestionsEnabled || isInPasswordField()) {
+        if (!IncognitoModePolicy.canShowSuggestions(incognitoModeEnabled) ||
+            !suggestionsEnabled || isInPasswordField()) {
             topBarController?.showNormal()
             return
         }
@@ -798,7 +800,8 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
             inputClass == InputType.TYPE_CLASS_PHONE ||
             (inputClass == InputType.TYPE_CLASS_TEXT && sensitiveTextVariation)
         val optedOutByEditor = editorInfo.imeOptions.and(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
-        return !incognitoModeEnabled && suggestionsEnabled && !sensitiveField && !optedOutByEditor &&
+        return IncognitoModePolicy.canRememberTypedWords(incognitoModeEnabled) &&
+            suggestionsEnabled && !sensitiveField && !optedOutByEditor &&
             getSharedPreferences("prefs", MODE_PRIVATE).getBoolean("personalized_learning_enabled", true)
     }
 

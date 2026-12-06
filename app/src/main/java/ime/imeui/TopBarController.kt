@@ -44,7 +44,7 @@ class TopBarController(
         emojiGroup?.visibility = View.GONE
         emojiTextViews.forEach { it.visibility = View.GONE }
         suggestionContainer?.visibility = View.GONE
-        setToolbarButtonsVisible(!menuOpen && !incognitoModeEnabled)
+        setToolbarButtonsVisible(!menuOpen)
         setMenuToggleVisible(true)
         setDividersVisible(false)
     }
@@ -57,8 +57,8 @@ class TopBarController(
             emojiGroup?.visibility = View.GONE
             emojiTextViews.forEach { it.visibility = View.GONE }
             suggestionContainer?.visibility = View.GONE
-            setToolbarButtonsVisible(false)
-            // Keep the menu toggle accessible so Incognito can be switched off again.
+            setToolbarButtonsVisible(true)
+            // Keep all toolbar controls accessible while Incognito suppresses suggestions.
             setMenuToggleVisible(true)
             setDividersVisible(false)
         } else {
@@ -119,7 +119,7 @@ class TopBarController(
     }
 
     fun showClipboardSuggestion(text: String, onClick: (String) -> Boolean) {
-        if (menuOpen || incognitoModeEnabled || text.isBlank()) return
+        if (menuOpen || !IncognitoModePolicy.canShowSuggestions(incognitoModeEnabled) || text.isBlank()) return
         setSuggestionLayout(compact = false)
         (suggestionContainer as? LinearLayout)?.gravity = Gravity.CENTER
         suggestionTextViews.forEach { it.visibility = View.GONE }
@@ -159,7 +159,7 @@ class TopBarController(
         onClick: (String) -> Unit,
         onEmojiClick: (String) -> Unit = {}
     ) {
-        if (menuOpen || incognitoModeEnabled) return
+        if (menuOpen || !IncognitoModePolicy.canShowSuggestions(incognitoModeEnabled)) return
         if (chipClipboardSuggestion?.visibility == View.VISIBLE) {
             if (suggestions.any { it.isNotEmpty() } || emojiSuggestions.any { it.isNotEmpty() }) chipClipboardSuggestion?.visibility = View.GONE
             else return
