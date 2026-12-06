@@ -20,11 +20,11 @@
 
         <ImageView
             android:id="@+id/btn_emoji_search_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/a11y_return_to_alphabet_keyboard_d1feef"
-            android:padding="10dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_clipboard_back_arrow"
             app:tint="?attr/foreground" />

@@ -19,11 +19,11 @@
 
         <ImageView
             android:id="@+id/editor_back"
-            android:layout_width="50dp"
-            android:layout_height="match_parent"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
             android:background="@android:color/transparent"
             android:contentDescription="@string/a11y_back_to_keyboard"
-            android:padding="10dp"
+            android:padding="8dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="?attr/foreground" />

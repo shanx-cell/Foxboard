@@ -34,9 +34,9 @@
 
         <ImageView
             android:id="@+id/btn_close_clipboard"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:padding="7dp"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:padding="8dp"
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="?attr/foreground"
             android:background="@drawable/bg_clipboard_back_button"
