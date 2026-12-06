@@ -221,7 +221,7 @@ class KeyboardView(
 
     interface ClickListener {
         fun letterOrSymbolClick(tag: String)
-        fun emojiClick(tag: String)
+        fun emojiClick(tag: String, recordRecent: Boolean = true)
         fun numberClick(tag: String, literal: Boolean = false)
         fun functionClick(type: Function, isRepeat: Boolean = false)
         fun canDeleteText(): Boolean
@@ -1674,9 +1674,7 @@ class KeyboardView(
                 setPadding(3, 0, 3, 0)
                 contentDescription = "Insert $emoji"
                 setOnClickListener {
-                    clickListener.emojiClick(emoji)
-                    EmojiData.addRecentEmoji(context, emoji)
-                    refreshQuickEmojiRow()
+                    clickListener.emojiClick(emoji, recordRecent = false)
                 }
             }
             val params = LayoutParams(itemSizePx, LayoutParams.MATCH_PARENT)

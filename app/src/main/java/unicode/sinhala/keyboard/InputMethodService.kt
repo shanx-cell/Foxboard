@@ -1300,14 +1300,16 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         vibrate()
     }
 
-    override fun emojiClick(tag: String) {
+    override fun emojiClick(tag: String, recordRecent: Boolean) {
         playKeypressSound(KeySoundCategory.SPECIAL)
         val ic = currentInputConnection
         if (ic != null) {
             try {
                 ic.commitText(tag, 1)
-                EmojiData.addRecentEmoji(this, tag)
-                if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRow()
+                if (recordRecent) {
+                    EmojiData.addRecentEmoji(this, tag)
+                    if (::keyboardView.isInitialized) keyboardView.refreshQuickEmojiRow()
+                }
             } catch (t: Throwable) {
                 Log.e("IME", "emoji commit failed", t)
             }
