@@ -149,7 +149,7 @@ internal fun filterClipboardItems(items: List<ClipboardItem>, category: String):
 }
 
 private val CLIP_LINK_REGEX = Regex(
-    "(?i)(?:https?://|www\\.)[^\\s<>]+|\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/[^\\s<>]*)?"
+    "(?i)(?:https?://|www\\.)[^\\s<>]+|(?<![@\\w])(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/[^\\s<>]*)?"
 )
 private val CLIP_EMAIL_REGEX = Regex("[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}", RegexOption.IGNORE_CASE)
 private val CLIP_PHONE_REGEX = Regex("(?<!\\w)\\+?\\d[\\d\\s().-]{5,}\\d(?!\\w)")
