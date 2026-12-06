@@ -85,6 +85,17 @@ class KeyboardView(
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+    private fun animateSelectedTile(view: View) {
+        view.animate().cancel()
+        view.scaleX = 0.96f
+        view.scaleY = 0.96f
+        view.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(120L)
+            .start()
+    }
+
     private fun applyThemeIconTints() {
         val themedContext = keyboardThemeContext ?: context
         val foreground = TypedValue()
@@ -1171,7 +1182,7 @@ class KeyboardView(
         super.onDetachedFromWindow()
     }
 
-    private fun buildTextStyleOptions() {
+    private fun buildTextStyleOptions(animateChosen: Boolean = false) {
         val grid = binding.textStyleGrid
         grid.removeAllViews()
         val density = resources.displayMetrics.density
@@ -1210,7 +1221,7 @@ class KeyboardView(
                 }
                 setOnClickListener {
                     clickListener.textStyleClick(if (index == 0) null else index)
-                    buildTextStyleOptions()
+                    buildTextStyleOptions(animateChosen = true)
                 }
             }
             tile.addView(ImageView(context).apply {
@@ -1241,6 +1252,7 @@ class KeyboardView(
                 setMargins((4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
             }
             grid.addView(tile, params)
+            if (animateChosen && active) animateSelectedTile(tile)
         }
     }
 
@@ -1408,7 +1420,7 @@ class KeyboardView(
                 }
                 setOnClickListener {
                     clickListener.decorationClick(if (isDisable) null else presetIndex)
-                    refreshStylishDecorationSelection(grid)
+                    refreshStylishDecorationSelection(grid, animateChosen = true)
                 }
             }
             tile.addView(TextView(context).apply {
@@ -1444,7 +1456,7 @@ class KeyboardView(
         refreshStylishDecorationSelection(grid)
     }
 
-    private fun refreshStylishDecorationSelection(grid: GridLayout) {
+    private fun refreshStylishDecorationSelection(grid: GridLayout, animateChosen: Boolean = false) {
         val activeDecoration = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .getInt("active_decoration", -1)
             .takeIf { it == -1 || it in DecorationPresets.all.indices } ?: -1
@@ -1458,6 +1470,7 @@ class KeyboardView(
             val backgroundColor = if (active) activeTileColor else decorationTileColor
             (tile.background as? GradientDrawable)?.setColor(backgroundColor)
             tile.isSelected = active
+            if (animateChosen && active) animateSelectedTile(tile)
             tile.findViewWithTag<TextView>("decoration_preview")?.apply {
                 setTextColor(if (active) activeTextColor else primaryTextColor)
                 setPadding(dp(4), 0, dp(if (active) 20 else 4), 0)

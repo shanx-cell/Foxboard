@@ -73,7 +73,7 @@ class TopBarController(
         if (open) {
             chipClipboardSuggestion?.visibility = View.GONE
             suggestionContainer?.visibility = View.GONE
-            setToolbarButtonsVisible(false)
+            setToolbarButtonsVisible(true)
             setMenuToggleVisible(true)
             setDividersVisible(false)
         } else {
