@@ -27,7 +27,7 @@ fun MainScreen(
         topBar = {
             if (isKeyboardEnabled && isKeyboardSelected) {
                 TopAppBar(
-                    title = { Text("Fox Keyboard") },
+                    title = { Text("Foxboard") },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         titleContentColor = MaterialTheme.colorScheme.onSurface
