@@ -32,18 +32,29 @@ jobs:
         run: ./gradlew :app:assembleUnicodeRelease --no-daemon
       - name: Sign release APK for installation
         shell: bash
+        env:
+          FOXBOARD_SIGNING_KEYSTORE_BASE64: ${{ secrets.FOXBOARD_SIGNING_KEYSTORE_BASE64 }}
+          FOXBOARD_SIGNING_STORE_PASSWORD: ${{ secrets.FOXBOARD_SIGNING_STORE_PASSWORD }}
+          FOXBOARD_SIGNING_KEY_ALIAS: ${{ secrets.FOXBOARD_SIGNING_KEY_ALIAS }}
+          FOXBOARD_SIGNING_KEY_PASSWORD: ${{ secrets.FOXBOARD_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [[ -z "${FOXBOARD_SIGNING_KEYSTORE_BASE64:-}" || -z "${FOXBOARD_SIGNING_STORE_PASSWORD:-}" || -z "${FOXBOARD_SIGNING_KEY_ALIAS:-}" || -z "${FOXBOARD_SIGNING_KEY_PASSWORD:-}" ]]; then
+            echo "::error::Missing one or more required repository secrets: FOXBOARD_SIGNING_KEYSTORE_BASE64, FOXBOARD_SIGNING_STORE_PASSWORD, FOXBOARD_SIGNING_KEY_ALIAS, FOXBOARD_SIGNING_KEY_PASSWORD"
+            exit 1
+          fi
           unsigned="app/build/outputs/apk/unicode/release/app-unicode-release-unsigned.apk"
           signed="app/build/outputs/apk/unicode/release/foxboard-release.apk"
-          password="$(openssl rand -hex 16)"
-          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/foxboard-ci.jks" \
-            -alias foxboard-ci -keyalg RSA -keysize 2048 -validity 3650 \
-            -storepass "$password" -keypass "$password" \
-            -dname "CN=Foxboard CI,O=Foxboard,C=LK"
+          keystore="$RUNNER_TEMP/foxboard-release.p12"
+          printf '%s' "$FOXBOARD_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          chmod 600 "$keystore"
+          keytool -list -keystore "$keystore" -storetype PKCS12 \
+            -storepass "$FOXBOARD_SIGNING_STORE_PASSWORD" \
+            -alias "$FOXBOARD_SIGNING_KEY_ALIAS" >/dev/null
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
-            --ks "$RUNNER_TEMP/foxboard-ci.jks" --ks-key-alias foxboard-ci \
-            --ks-pass "pass:$password" --key-pass "pass:$password" \
+            --ks "$keystore" --ks-type PKCS12 --ks-key-alias "$FOXBOARD_SIGNING_KEY_ALIAS" \
+            --ks-pass "pass:$FOXBOARD_SIGNING_STORE_PASSWORD" \
+            --key-pass "pass:$FOXBOARD_SIGNING_KEY_PASSWORD" \
             --out "$signed" "$unsigned"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$signed"
           stat -c 'Optimized APK size: %s bytes' "$signed"
