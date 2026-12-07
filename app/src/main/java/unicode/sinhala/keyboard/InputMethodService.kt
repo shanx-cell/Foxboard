@@ -839,18 +839,14 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
         debouncer?.cancel()
         val before = ic.getTextBeforeCursor(100, 0)?.toString() ?: ""
         val after = ic.getTextAfterCursor(100, 0)?.toString() ?: ""
-        val leftWord = before.takeLastWhile(::isWordCharacter)
-        val rightWord = after.takeWhile(::isWordCharacter)
-        val isNextWordPrediction = leftWord.isEmpty() && rightWord.isEmpty() &&
-            (before.isEmpty() || before.last().isWhitespace())
-        if (leftWord.isEmpty() && rightWord.isEmpty() && !isNextWordPrediction) return
-        val previousWords = extractWordTokens(if (isNextWordPrediction) before else before.dropLast(leftWord.length)).takeLast(2)
+        val replacement = SuggestionReplacementPolicy.plan(before, after) ?: return
+        val previousWords = extractWordTokens(
+            if (replacement.isNextWordPrediction) before else before.dropLast(replacement.deleteBefore)
+        ).takeLast(2)
         val selectedWord = suggestion.trim()
         if (selectedWord.isEmpty()) return
-        val deleteBefore = if (isNextWordPrediction) 0 else leftWord.length
-        val deleteAfter = rightWord.length + after.drop(rightWord.length).takeWhile { it.isWhitespace() }.length
-        if (deleteBefore > 0 || deleteAfter > 0) {
-            ic.deleteSurroundingText(deleteBefore, deleteAfter)
+        if (replacement.deleteBefore > 0 || replacement.deleteAfter > 0) {
+            ic.deleteSurroundingText(replacement.deleteBefore, replacement.deleteAfter)
         }
         ic.commitText("$selectedWord ", 1)
         topBarController?.showNormal()
