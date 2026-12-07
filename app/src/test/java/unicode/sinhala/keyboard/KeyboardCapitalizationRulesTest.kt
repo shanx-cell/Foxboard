@@ -28,6 +28,14 @@ class KeyboardCapitalizationRulesTest {
     }
 
     @Test
+    fun numbersAfterWordsDoNotAutomaticallyCapitalizeFollowingText() {
+        listOf("hello5", "hello5 ", "hello 5 ", "hello 5  ", "hello 5 Test")
+            .forEach { text ->
+                assertFalse("Unexpected capitalization after: $text", KeyboardCapitalizationRules.shouldCapitalize(text))
+            }
+    }
+
+    @Test
     fun leadingSymbolsStayLowercaseAfterSpaces() {
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("@hello"))
         assertFalse(KeyboardCapitalizationRules.shouldCapitalize("@ "))

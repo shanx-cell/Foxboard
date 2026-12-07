@@ -34,7 +34,8 @@ internal object KeyboardCapitalizationRules {
             return hasSeparatingSpace || !hasNumberOrOperator
         }
 
-        if (hasSeparatingSpace && (previousCharacter.isDigit() || previousCharacter.isCapitalizingSymbol())) {
+        // A number after a word and space is still a continuation, not a sentence boundary.
+        if (hasSeparatingSpace && previousCharacter.isCapitalizingSymbol()) {
             return true
         }
 
