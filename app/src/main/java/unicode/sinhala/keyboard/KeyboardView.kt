@@ -1101,7 +1101,8 @@ class KeyboardView(
                 refreshClipboardList()
             }
             binding.clipboardView.btnClipboardShot.setOnClickListener {
-                showClipboardSearchDialog()
+                clipboardSearchQuery = ""
+                refreshClipboardList()
             }
             binding.clipboardView.btnClipboardSettings.setOnClickListener {
                 clickListener.featureClick("Settings")

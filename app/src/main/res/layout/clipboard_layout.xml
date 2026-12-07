@@ -6,11 +6,14 @@
     android:orientation="vertical"
     android:background="?attr/panelSurface">
 
-    <!-- Clips header: back on the left, centered title, search and settings on the right. -->
-    <FrameLayout
+    <!-- Clips header: restore the original filter, clipboard, and settings controls. -->
+    <LinearLayout
         android:id="@+id/clipboard_header"
         android:layout_width="match_parent"
-        android:layout_height="48dp">
+        android:layout_height="45dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="4dp">
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_clipboard_toggle"
@@ -37,54 +40,50 @@
             android:src="@drawable/ic_clipboard_back_arrow"
             android:tint="?attr/foreground"
             android:background="@drawable/bg_clipboard_back_button"
-            android:layout_gravity="start|center_vertical"
             android:contentDescription="Back" />
 
         <TextView
-            android:id="@+id/tv_clipboard_title"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center"
+            android:layout_weight="1"
+            android:layout_marginStart="5dp"
             android:text="Clips"
             android:textColor="?attr/foreground"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textSize="20sp" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_gravity="end|center_vertical"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingEnd="6dp">
-
-            <ImageView
-                android:id="@+id/btn_clipboard_shot"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
-                android:padding="8dp"
-                android:src="@drawable/ic_search"
-                android:tint="?attr/foreground"
-                android:contentDescription="Search clips" />
-
-            <ImageView
-                android:id="@+id/btn_clipboard_settings"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
-                android:padding="8dp"
-                android:src="@drawable/ic_clipboard_settings"
-                android:tint="?attr/foreground"
-                android:contentDescription="Clip settings" />
-        </LinearLayout>
-
-        <!-- Retained compatibility controls; the category rail replaces the old filter button. -->
         <ImageView
             android:id="@+id/btn_clipboard_filter"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="3dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_clipboard_filter"
+            android:tint="?attr/foreground"
+            android:background="@drawable/bg_clipboard_selection_action"
             android:contentDescription="Filter clips" />
-    </FrameLayout>
+
+        <ImageView
+            android:id="@+id/btn_clipboard_shot"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="3dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_clipboard"
+            android:tint="?attr/foreground"
+            android:background="@drawable/bg_clipboard_selection_action"
+            android:contentDescription="Clipboard" />
+
+        <ImageView
+            android:id="@+id/btn_clipboard_settings"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="3dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_clipboard_settings"
+            android:tint="?attr/foreground"
+            android:background="@drawable/bg_clipboard_selection_action"
+            android:contentDescription="Clip settings" />
+    </LinearLayout>
 
     <!-- Privacy Notice Banner -->
     <TextView
