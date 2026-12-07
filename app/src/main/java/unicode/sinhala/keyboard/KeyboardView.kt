@@ -214,22 +214,61 @@ class KeyboardView(
         numberRowView?.visibility = if (visible && numberRowConfiguredEnabled == true) VISIBLE else GONE
     }
 
+    private fun resetPanelView(view: View) {
+        view.animate().cancel()
+        view.visibility = GONE
+        view.alpha = 1f
+        view.translationX = 0f
+        view.translationY = 0f
+    }
+
     private fun restoreMainKeyboard() {
+        if (!::binding.isInitialized) return
+        stylishPanelAnimationToken++
+        emojiPanelAnimationToken++
+        listOf(
+            binding.featurePanel.root,
+            binding.textStylePanel,
+            binding.editToolbar.root,
+            binding.root.findViewById<View>(R.id.stylish_decorations_panel),
+            binding.emojiView.root,
+            binding.clipboardView.root,
+            binding.numpadView.root,
+            binding.calculatorView.root,
+            binding.textEditorPanel.root
+        ).forEach(::resetPanelView)
         isNumpadMode = false
-        binding.numpadView.root.visibility = GONE
+        featureMenuOpen = false
+        applyFeatureMenuState(false)
+        binding.topBar.visibility = VISIBLE
+        binding.btnEmoji.setImageResource(R.drawable.ic_emoji)
+        binding.btnClipboard.setImageResource(R.drawable.ic_clipboard)
+        clickListener.menuStateChanged(false)
         setKeyboardRowsVisible(true)
         setEmojiQuickAccessVisible(true)
     }
 
+    fun resetPanelsForKeyboardResume() {
+        restoreMainKeyboard()
+    }
+
     override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean {
-        if (event.keyCode == KeyEvent.KEYCODE_BACK &&
-            event.action == KeyEvent.ACTION_UP &&
-            ::binding.isInitialized &&
-            (binding.calculatorView.root.isVisible || binding.emojiView.root.isVisible)
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP &&
+            ::binding.isInitialized
         ) {
-            if (binding.calculatorView.root.isVisible) toggleCalculatorView(false)
-            else toggleEmojiView(false)
-            return true
+            if (binding.textEditorPanel.root.isVisible) {
+                toggleTextEditor()
+                return true
+            }
+            if (binding.root.findViewById<View>(R.id.stylish_decorations_panel).isVisible) {
+                closeStylishDecorationsPanel()
+                return true
+            }
+            if (binding.calculatorView.root.isVisible || binding.emojiView.root.isVisible) {
+                if (binding.calculatorView.root.isVisible) toggleCalculatorView(false)
+                else toggleEmojiView(false)
+                return true
+            }
         }
         return super.dispatchKeyEventPreIme(event)
     }
@@ -2465,22 +2504,23 @@ class KeyboardView(
 
     fun toggleTextEditor() {
         if (!::binding.isInitialized) return
-        val visible = binding.textEditorPanel.root.visibility != VISIBLE
-        if (visible) {
-            setPanelHeight(binding.textEditorPanel.root, keyboardReplacementHeight())
+        val show = binding.textEditorPanel.root.visibility != VISIBLE
+        if (!show) {
+            restoreMainKeyboard()
+            return
         }
+        setPanelHeight(binding.textEditorPanel.root, keyboardReplacementHeight())
         binding.textStylePanel.visibility = GONE
         binding.editToolbar.root.visibility = GONE
         binding.featurePanel.root.visibility = GONE
-        binding.topBar.visibility = if (visible) GONE else VISIBLE
-        if (visible) clickListener.menuStateChanged(false)
-        setEmojiQuickAccessVisible(!visible)
-        setKeyboardRowsVisible(!visible)
+        binding.topBar.visibility = GONE
+        clickListener.menuStateChanged(false)
+        setEmojiQuickAccessVisible(false)
+        setKeyboardRowsVisible(false)
         binding.numpadView.root.visibility = GONE
         binding.emojiView.root.visibility = GONE
         binding.clipboardView.root.visibility = GONE
-        binding.textEditorPanel.root.visibility = if (visible) VISIBLE else GONE
-        if (visible) animatePanelInFromRight(binding.textEditorPanel.root)
+        animatePanelInFromRight(binding.textEditorPanel.root)
     }
 
     val isTextEditorVisible: Boolean

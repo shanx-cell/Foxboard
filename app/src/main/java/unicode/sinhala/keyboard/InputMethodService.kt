@@ -215,6 +215,9 @@ class InputMethodService : android.inputmethodservice.InputMethodService(),
     }
 
     override fun onWindowHidden() {
+        if (::keyboardView.isInitialized) {
+            keyboardView.resetPanelsForKeyboardResume()
+        }
         window?.window?.setVolumeControlStream(AudioManager.USE_DEFAULT_STREAM_TYPE)
         super.onWindowHidden()
     }
