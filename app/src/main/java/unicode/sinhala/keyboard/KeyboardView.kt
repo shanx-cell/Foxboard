@@ -1094,11 +1094,13 @@ class KeyboardView(
             binding.btnClipboard.setOnClickListener { toggleClipboardView(binding.clipboardView.root.visibility != VISIBLE) }
             binding.clipboardView.btnCloseClipboard.setOnClickListener { toggleClipboardView(false) }
             binding.clipboardView.btnClipboardFilter.setOnClickListener {
-                showPinnedClipboardOnly = !showPinnedClipboardOnly
-                selectedClipboardCategory = if (showPinnedClipboardOnly) "Pinned" else "All"
-                binding.clipboardView.btnClipboardFilter.isSelected = showPinnedClipboardOnly
-                renderClipboardCategories()
-                refreshClipboardList()
+                val categoryRow = binding.clipboardView.clipboardCategoryScroll
+                val showCategories = categoryRow.visibility != VISIBLE
+                categoryRow.visibility = if (showCategories) VISIBLE else GONE
+                binding.clipboardView.btnClipboardFilter.isSelected = showCategories
+                binding.clipboardView.btnClipboardFilter.contentDescription =
+                    if (showCategories) "Hide clip categories" else "Show clip categories"
+                if (showCategories) renderClipboardCategories()
             }
             binding.clipboardView.btnClipboardShot.setOnClickListener {
                 clipboardSearchQuery = ""
@@ -2205,7 +2207,6 @@ class KeyboardView(
                 setOnClickListener {
                     selectedClipboardCategory = category
                     showPinnedClipboardOnly = category == "Pinned"
-                    binding.clipboardView.btnClipboardFilter.isSelected = showPinnedClipboardOnly
                     renderClipboardCategories()
                     refreshClipboardList()
                 }
@@ -2834,6 +2835,9 @@ class KeyboardView(
         if (visible) {
             binding.topBar.visibility = GONE
             setEmojiQuickAccessVisible(false)
+            binding.clipboardView.clipboardCategoryScroll.visibility = GONE
+            binding.clipboardView.btnClipboardFilter.isSelected = false
+            binding.clipboardView.btnClipboardFilter.contentDescription = "Show clip categories"
         }
         if (visible) {
             clickListener.menuStateChanged(false)

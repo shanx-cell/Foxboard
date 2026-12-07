@@ -104,7 +104,8 @@
         android:fillViewport="false"
         android:clipToPadding="false"
         android:paddingHorizontal="8dp"
-        android:scrollbars="none">
+        android:scrollbars="none"
+        android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/clipboard_categories"
